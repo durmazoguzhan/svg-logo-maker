@@ -1864,19 +1864,19 @@
    "surfaces": [
     {
      "group_match": "^shadows$",
-     "shows": "lockup",
+     "shows": "icon",
      "logo": "mono-ink",
      "blur": 10,
      "alpha": 0.35
     },
     {
      "group_match": "^effects$",
-     "shows": "lockup",
+     "shows": "icon",
      "shade": 0.5
     },
     {
      "match": "your logo here",
-     "shows": "lockup"
+     "shows": "icon"
     }
    ],
    "size_mb": 17,

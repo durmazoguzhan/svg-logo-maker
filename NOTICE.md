@@ -62,7 +62,8 @@ mrmockup.com and psdsuckers.com. They are not in this repository: `mockup.py`
 downloads each one onto the user's machine when a run needs it and writes only
 the flattened image with the user's design, which all three licences allow.
 `skills/svg-logo-maker/assets/scenes/SOURCES.md` lists every item and quotes
-each licence.
+each licence. The README images in `docs/img/` are such flattened images, made
+with a logo this plugin drew.
 
 The two offline scenes in that folder (`card-desk-pair.jpg`, `card-hand.jpg`)
 were generated for this repository with

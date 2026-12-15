@@ -16,7 +16,7 @@
   <img alt="API anahtarı yok" src="https://img.shields.io/badge/API%20key-none-9F5A39">
 </p>
 
-![İstanbul'daki Kestrel kahve kavurmacısı için tek çalıştırmada çıkan dört logo konsepti](docs/img/hero.png)
+![İstanbul'daki Kestrel kahve kavurmacısı için tek çalıştırmada çıkan altı logo konsepti](docs/img/hero.png)
 
 ## Kurulum
 
@@ -41,7 +41,7 @@ yana görürsün. Yukarıdaki dört konsept bu cümleyle yapılan tek bir çalı
 
 | Karşılaştırdığın konseptler | Gerçek sahnelerde | Bütün kit |
 |:--:|:--:|:--:|
-| ![](docs/img/gallery.png) | ![](docs/img/mockups.jpg) | ![](docs/img/identity.png) |
+| ![Bir konseptin galeri sayfası](docs/img/gallery.png) | ![Seçilen logo dokuz sektör mockup'ında](docs/img/mockups.jpg) | ![Kartvizit, antetli kağıt, zarf, sosyal medya gönderisi ve e-posta imzası](docs/img/identity.png) |
 | her logo büyük, koyu zeminde, tek renkte, gerçek 16 px boyutunda | sektörüne uygun fotoğraf mockup'ları | kartvizit, antetli kağıt, zarf, sosyal medya görselleri, kılavuz |
 
 Ayrıca ana SVG dosyasını ve renk varyantlarını, favicon'ları, gerçek bir `.ico`

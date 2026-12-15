@@ -869,7 +869,9 @@ def cached_psds(item) -> list[Path]:
     d = item_dir(item)
     if not d.is_dir():
         return []
-    files = [p for p in d.rglob("*") if p.suffix.lower() in (".psd", ".psb") and "__MACOSX" not in p.parts]
+    # is_file() follows links, so a link to a deleted file counts as not downloaded and is fetched again
+    files = [p for p in d.rglob("*")
+             if p.suffix.lower() in (".psd", ".psb") and "__MACOSX" not in p.parts and p.is_file()]
     # a loose .psb next to a .psd is usually a linked smart-object source, not a scene
     return sorted(files, key=lambda p: (p.suffix.lower() != ".psd", str(p)))
 

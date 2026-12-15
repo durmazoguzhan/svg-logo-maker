@@ -16,7 +16,7 @@
   <img alt="No API key" src="https://img.shields.io/badge/API%20key-none-9F5A39">
 </p>
 
-![Four logo concepts for Kestrel, a coffee roastery in Istanbul, from one run](docs/img/hero.png)
+![Six logo concepts for Kestrel, a coffee roastery in Istanbul, from one run](docs/img/hero.png)
 
 ## Install
 
@@ -40,7 +40,7 @@ side. The four above came out of one run of that prompt in 23 minutes.
 
 | Concepts you compare | In real scenes | The whole kit |
 |:--:|:--:|:--:|
-| ![](docs/img/gallery.png) | ![](docs/img/mockups.jpg) | ![](docs/img/identity.png) |
+| ![One concept's gallery page](docs/img/gallery.png) | ![The chosen logo in nine sector mockups](docs/img/mockups.jpg) | ![Business card, letterhead, envelope, social post and email signature](docs/img/identity.png) |
 | each mark large, on dark, in one colour, at true 16 px | photographic mockups matched to your sector | business card, letterhead, envelope, social, guidelines |
 
 You also get the master SVG and its colour variants, favicons and a real `.ico`,
