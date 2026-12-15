@@ -253,10 +253,22 @@ SAFE_TAGS = {"svg", "g", "path", "rect", "circle", "ellipse", "line", "polyline"
              "symbol", "style", "text", "tspan"}
 
 
+CSS_FUNCTIONS = {"rgb", "rgba", "hsl", "hsla", "var", "calc", "url"}
+# Every page the browser renders from these templates carries this policy.
+CSP_META = ('<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; '
+            'style-src \'unsafe-inline\'; img-src file: data:; font-src file: data:">')
+
+
 def _fetches(css: str) -> bool:
-    """True when CSS could load something: any url() that is not a local #id, an import, an escape."""
-    flat = re.sub(r"[\s'\"]", "", css.lower())
-    if "\\" in flat or "@import" in flat or "expression(" in flat or "javascript:" in flat:
+    """True unless CSS is plain presentation: colours, var(), calc() and url(#local-id) only.
+
+    An allowlist, because the fetching forms keep growing (image-set, cross-fade,
+    src(), escapes, quoted strings); a logo's CSS never needs them.
+    """
+    flat = re.sub(r"\s", "", css.lower())
+    if any(c in flat for c in ("\\", "'", '"', "@")):
+        return True
+    if any(f not in CSS_FUNCTIONS for f in re.findall(r"([a-z0-9_-]+)\(", flat)):
         return True
     return any(not m.startswith("#") for m in re.findall(r"url\(([^)]*)\)", flat))
 
@@ -272,7 +284,8 @@ def clean(el: ET.Element) -> None:
     for child in list(el):
         ns = child.tag[1:].split("}")[0] if child.tag.startswith("{") else SVG_NS
         local = child.tag.split("}")[-1].lower()
-        if ns not in KEEP_NS or local not in SAFE_TAGS or (local == "style" and _fetches(child.text or "")):
+        if ns not in KEEP_NS or local not in SAFE_TAGS or (
+                local == "style" and (len(child) or _fetches("".join(child.itertext())))):
             el.remove(child)
             continue
         clean(child)
@@ -889,7 +902,7 @@ def raster_logo(mark: Mark, png: Path, width_px: int, ground: str | None = None)
         return
     h = round(float(m.group(2)))
     tmp = png.with_suffix(".html")
-    tmp.write_text(f'<!doctype html><body style="margin:0;background:{ground or "#fff"}">{svg}</body>')
+    tmp.write_text(f'<!doctype html><head>{CSP_META}</head><body style="margin:0;background:{ground or "#fff"}">{svg}</body>')
     browser.screenshot(tmp, png, width_px, h)
     tmp.unlink()
     note("no SVG rasteriser: the e-mail logo PNGs have an opaque background")
@@ -914,7 +927,7 @@ def do_signature(r: Renderer, b: dict, m: dict, ctx: dict) -> None:
     snippet = fill(f"{host}/email-signature-logo.png", f"{host}/email-signature-icon.png")
     (r.out / "email-signature.html").write_text(snippet)
     preview = fill("email-signature-logo.png", "email-signature-icon.png")
-    pv = (f'<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;padding:40px;'
+    pv = (f'<!doctype html><html><head><meta charset="utf-8">{CSP_META}</head><body style="margin:0;padding:40px;'
           f'background:#fff">{preview}</body></html>')
     p = r.out / "email-signature-preview.html"
     p.write_text(pv)

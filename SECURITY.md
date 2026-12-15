@@ -48,8 +48,8 @@ The plausible risks:
   person's own file, into HTML a headless browser renders with file access:
   `identity.py` keeps only drawing elements (an allowlist compared in lower
   case, because the HTML parser reads `<SCRIPT>` as `<script>`), drops event
-  attributes, non-local `href`s and any CSS with a non-local `url()`, an
-  import or an escape, and the pages carry a Content-Security-Policy whose
+  attributes, non-local `href`s and any CSS using a function other than
+  colours, `var()`, `calc()` and `url(#id)`, or a quoted string or an escape, and the pages carry a Content-Security-Policy whose
   default is `'none'`. CI feeds it a logo full of them.
 - **Markup injection into the rendered pages.** The gallery, the stationery
   and the social images are HTML built from `brand.json` and rendered by a
