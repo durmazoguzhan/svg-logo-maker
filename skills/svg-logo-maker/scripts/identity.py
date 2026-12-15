@@ -246,8 +246,19 @@ def parse_svg(path: Path) -> ET.Element:
     return _variants.with_implicit_fill(root)
 
 
-ACTIVE_TAGS = {"script", "foreignObject", "iframe", "embed", "object", "animate", "set",
-               "animateTransform", "animateMotion", "a"}
+# Only drawing elements reach a page; anything else (script, foreignObject, a,
+# animation, image, iframe, in any letter case) is dropped with its children.
+SAFE_TAGS = {"svg", "g", "path", "rect", "circle", "ellipse", "line", "polyline", "polygon",
+             "defs", "lineargradient", "radialgradient", "stop", "clippath", "mask", "use",
+             "symbol", "style", "text", "tspan"}
+
+
+def _fetches(css: str) -> bool:
+    """True when CSS could load something: any url() that is not a local #id, an import, an escape."""
+    flat = re.sub(r"[\s'\"]", "", css.lower())
+    if "\\" in flat or "@import" in flat or "expression(" in flat or "javascript:" in flat:
+        return True
+    return any(not m.startswith("#") for m in re.findall(r"url\(([^)]*)\)", flat))
 
 
 def clean(el: ET.Element) -> None:
@@ -255,30 +266,27 @@ def clean(el: ET.Element) -> None:
 
     The logo may be the person's own file and is inlined into pages that a
     headless browser renders with file access, so a script or an external
-    reference in it must never reach the page.
+    reference in it must never reach the page. Names are compared in lower
+    case, because the HTML parser reads <SCRIPT> as <script>.
     """
     for child in list(el):
         ns = child.tag[1:].split("}")[0] if child.tag.startswith("{") else SVG_NS
-        local = child.tag.split("}")[-1]
-        if ns not in KEEP_NS or local in ("metadata", "title", "desc") or local in ACTIVE_TAGS:
-            el.remove(child)
-            continue
-        if local == "style" and any(s in (child.text or "").lower()
-                                    for s in ("@import", "url(http", "url(file", "url(//")):
+        local = child.tag.split("}")[-1].lower()
+        if ns not in KEEP_NS or local not in SAFE_TAGS or (local == "style" and _fetches(child.text or "")):
             el.remove(child)
             continue
         clean(child)
     for k in list(el.attrib):
-        local = k.split("}")[-1]
-        value = el.attrib[k].strip().lower()
+        local = k.split("}")[-1].lower()
+        value = el.attrib[k]
         if k.startswith("{") and k[1:].split("}")[0] not in KEEP_NS:
             del el.attrib[k]
-        elif local.lower().startswith("on"):
+        elif local.startswith("on"):
             del el.attrib[k]
-        elif local == "href" and not value.startswith("#"):
+        elif local == "href" and not value.strip().startswith("#"):
             # only same-document references (gradients, <use> of a local id) survive
             del el.attrib[k]
-        elif "javascript:" in value or "url(http" in value or "url(file" in value:
+        elif _fetches(value):
             del el.attrib[k]
 
 

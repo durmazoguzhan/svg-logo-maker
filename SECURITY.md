@@ -46,10 +46,11 @@ The plausible risks:
   `check.py` reports external references and embedded rasters as errors partly
   for this reason. The identity pages inline the logo, which may be the
   person's own file, into HTML a headless browser renders with file access:
-  `identity.py` strips scripts, event attributes, `foreignObject`, links,
-  animation, non-local `href`s and CSS that fetches, and the pages carry a
-  Content-Security-Policy that blocks scripts and connections. CI feeds it a
-  logo full of them.
+  `identity.py` keeps only drawing elements (an allowlist compared in lower
+  case, because the HTML parser reads `<SCRIPT>` as `<script>`), drops event
+  attributes, non-local `href`s and any CSS with a non-local `url()`, an
+  import or an escape, and the pages carry a Content-Security-Policy whose
+  default is `'none'`. CI feeds it a logo full of them.
 - **Markup injection into the rendered pages.** The gallery, the stationery
   and the social images are HTML built from `brand.json` and rendered by a
   headless browser with file access. A brand name or contact line that reaches
