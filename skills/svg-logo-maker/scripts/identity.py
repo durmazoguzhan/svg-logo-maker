@@ -246,17 +246,39 @@ def parse_svg(path: Path) -> ET.Element:
     return _variants.with_implicit_fill(root)
 
 
+ACTIVE_TAGS = {"script", "foreignObject", "iframe", "embed", "object", "animate", "set",
+               "animateTransform", "animateMotion", "a"}
+
+
 def clean(el: ET.Element) -> None:
-    """Drop editor namespaces and metadata; they are noise inline in HTML."""
+    """Drop editor namespaces and metadata, and everything that could run or fetch.
+
+    The logo may be the person's own file and is inlined into pages that a
+    headless browser renders with file access, so a script or an external
+    reference in it must never reach the page.
+    """
     for child in list(el):
         ns = child.tag[1:].split("}")[0] if child.tag.startswith("{") else SVG_NS
         local = child.tag.split("}")[-1]
-        if ns not in KEEP_NS or local in ("metadata", "title", "desc"):
+        if ns not in KEEP_NS or local in ("metadata", "title", "desc") or local in ACTIVE_TAGS:
+            el.remove(child)
+            continue
+        if local == "style" and any(s in (child.text or "").lower()
+                                    for s in ("@import", "url(http", "url(file", "url(//")):
             el.remove(child)
             continue
         clean(child)
     for k in list(el.attrib):
+        local = k.split("}")[-1]
+        value = el.attrib[k].strip().lower()
         if k.startswith("{") and k[1:].split("}")[0] not in KEEP_NS:
+            del el.attrib[k]
+        elif local.lower().startswith("on"):
+            del el.attrib[k]
+        elif local == "href" and not value.startswith("#"):
+            # only same-document references (gradients, <use> of a local id) survive
+            del el.attrib[k]
+        elif "javascript:" in value or "url(http" in value or "url(file" in value:
             del el.attrib[k]
 
 

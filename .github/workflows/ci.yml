@@ -104,6 +104,21 @@ jobs:
             --identity-dir "$out/identity" --out "$out/mockups" --count 4
           test "$(ls "$out"/mockups/*.jpg | wc -l)" -ge 1
 
+      - name: A logo with scripts in it reaches no page
+        run: |
+          S=skills/svg-logo-maker/scripts
+          out=$(mktemp -d)
+          # The person's own logo is inlined into pages a browser renders with file access.
+          printf '%s' '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" onload="fetch(1)">
+            <style>@import url(http://127.0.0.1:9/a.css);</style><script>fetch("file:///etc/hostname")</script>
+            <foreignObject width="9" height="9"/><image href="http://127.0.0.1:9/i.png" width="5" height="5"/>
+            <g id="icon"><rect x="96" y="96" width="320" height="320" fill="#1B1B1B" onclick="alert(2)"/></g></svg>' > "$out/evil.svg"
+          python3 -c 'import json,sys; b=json.load(open("tests/fixtures/demo-brand/brand.json")); b["logo"]={"lockup":sys.argv[1],"icon":sys.argv[1]}; json.dump(b,open(sys.argv[2],"w"))' "$out/evil.svg" "$out/brand.json"
+          python3 $S/identity.py --brand "$out/brand.json" --out "$out/identity"
+          # source/ holds the pages the browser actually rendered
+          test "$(ls "$out"/identity/source/*.html | wc -l)" -ge 10
+          test "$(cat "$out"/identity/*.html "$out"/identity/source/*.html | grep -c -i -E '<script|onload=|onclick=|foreignobject|127\.0\.0\.1')" -eq 0
+
       - name: Needle points are measured, not missed
         run: |
           S=skills/svg-logo-maker/scripts
