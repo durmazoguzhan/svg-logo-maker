@@ -50,6 +50,14 @@ jobs:
             test -e "$path" || { echo "SKILL.md references a missing path: $path"; exit 1; }
           done < /tmp/refs
 
+      - name: Every image the READMEs show exists
+        run: |
+          grep -ohE '\]\((docs|brand)/[^)]+\)' README.md README.tr.md | sed -E 's/^\]\(|\)$//g' | sort -u > /tmp/imgs
+          test -s /tmp/imgs
+          while read -r path; do
+            test -f "$path" || { echo "a README shows a missing image: $path"; exit 1; }
+          done < /tmp/imgs
+
       - name: The example logo passes its own linter
         run: |
           python3 skills/svg-logo-maker/scripts/check.py \
