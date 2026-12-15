@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "name": "svg-logo-maker",
+  "tagline": "Logos drawn as code",
+  "sector": "software",
+  "paper_standard": "iso",
+  "palette": {
+    "ink": "#14171A",
+    "paper": "#FAF7F2",
+    "accent": "#108864"
+  },
+  "type": {
+    "display": {"family": "Lato", "weight": 700},
+    "text": {"family": "Lato", "weight": 400}
+  },
+  "logo": {
+    "lockup": "../../../brand/logo.svg",
+    "lockup_reversed": "../../../brand/logo-reversed.svg",
+    "icon": "../../../brand/icon.svg",
+    "mono_dark": "../../../brand/logo-mono-dark.svg",
+    "mono_light": "../../../brand/logo-mono-light.svg"
+  },
+  "contact": {
+    "person": "Alex Morgan",
+    "role": "Founder",
+    "email": "alex@example.com",
+    "phone": "+1 555 0100",
+    "web": "example.com",
+    "address": "1 Example Street, Springfield"
+  }
+}

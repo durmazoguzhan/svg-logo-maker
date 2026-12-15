@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Dale & Brook, a field-optics shop for birders (made-up brand).
+       Move: a monogram that makes a picture. Lowercase d and b set
+       back to back: bowl, stem, stem, bowl. Read as letters it is "db";
+       read as an object it is a pair of binoculars seen from the front,
+       the two bowls are the objective lenses and the two stems the
+       central hinge. Neither letter is distorted to get the picture.
+
+       Grid: 4-unit steps, one stroke weight everywhere: 44.
+       Bowls: outer r 96, counter r 52 (96 - 44). Counters are kept large
+       (104 across) because they are the lenses; a heavier ring would
+       turn the bowls into dots at 16 px.
+       Stems: 44 wide, full height 112..416 (ascender = 1.6 x bowl height
+       of 192, a normal lowercase proportion).
+       The 32-unit channel between the stems is the one gap that matters:
+       it keeps d and b two letters (and the hinge a hinge). 32 lands at
+       1 px at 16 px, the gap floor (1/16 of the mark's width, 26 here),
+       so at favicon size the channel still shows as a hairline slit
+       and the two stems stay two stems. -->
+  <g id="icon" fill="#24453A">
+    <g id="d">
+      <!-- bowl: ring as one even-odd path (outer circle, inner circle) -->
+      <path fill-rule="evenodd" d="
+        M48,320 A96,96 0 1 0 240,320 A96,96 0 1 0 48,320 Z
+        M92,320 A52,52 0 1 0 196,320 A52,52 0 1 0 92,320 Z"/>
+      <!-- stem: right edge flush with the bowl's right extreme (x 240);
+           top end is a half-round of r 22 so it reads as an eyepiece -->
+      <path d="M196,416 V134 A22,22 0 0 1 240,134 V416 Z"/>
+    </g>
+    <g id="b">
+      <path fill-rule="evenodd" d="
+        M272,320 A96,96 0 1 0 464,320 A96,96 0 1 0 272,320 Z
+        M316,320 A52,52 0 1 0 420,320 A52,52 0 1 0 316,320 Z"/>
+      <path d="M272,416 V134 A22,22 0 0 1 316,134 V416 Z"/>
+    </g>
+  </g>
+</svg>

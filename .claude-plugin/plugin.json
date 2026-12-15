@@ -1,7 +1,7 @@
 {
   "name": "svg-logo-maker",
-  "version": "0.0.5",
-  "description": "Design logos as hand-written SVG and deliver the whole set: colour variants, favicons, .ico, and a print handoff with text converted to paths. No API keys.",
+  "version": "0.0.6",
+  "description": "Logo design that shows instead of asking: several hand-drawn SVG concepts in a gallery with photoreal mockups, then the chosen one delivered as variants, favicons, .ico, print files, a corporate identity (business card, letterhead, envelope, social, guidelines) and sector mockups. No API keys.",
   "author": {
     "name": "Oguzhan Durmaz",
     "email": "durmazoguzhan@yahoo.com"
@@ -13,11 +13,16 @@
     "logo",
     "svg",
     "branding",
+    "brand-identity",
+    "mockup",
+    "business-card",
+    "letterhead",
     "icon",
     "favicon",
     "wordmark",
     "print",
     "vector",
     "design"
-  ]
+  ],
+  "icon": "./brand/avatar-512.png"
 }

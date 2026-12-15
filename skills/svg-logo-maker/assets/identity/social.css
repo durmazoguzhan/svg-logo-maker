@@ -1,0 +1,63 @@
+/* Screen pieces, at the platforms' own pixel sizes. X and LinkedIn put
+   the profile photo over the lower left of the header and crop top and
+   bottom on some screens, so header type starts right of that zone and
+   stays in the middle band. */
+.social{position:relative;overflow:hidden}
+.social .tag{font-family:var(--font-display);font-weight:var(--w-display);letter-spacing:-0.012em;
+  text-wrap:balance}
+.social .big{position:absolute;display:block}
+
+.avatar .av{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:var(--paper)}
+.layout-b.avatar .av{background:var(--accent)}
+
+.hd{position:absolute;inset:0;background:var(--paper)}
+.hd .hd-text{position:absolute;left:30%;right:34%;top:50%;transform:translateY(-50%)}
+.hd .tag{font-size:50px;line-height:1.08;color:var(--ink)}
+.hd .web{margin-top:22px;font-size:21px;letter-spacing:0.06em;color:var(--accent-text)}
+.x-header .big{right:-330px;top:-260px}
+.linkedin-cover .big{right:-300px;top:-210px}
+.linkedin-cover .hd .tag{font-size:42px}
+.linkedin-cover .hd .hd-text{left:30%}
+.layout-b .hd{background:var(--ink)}
+.layout-b .hd .tag{color:var(--paper)}
+.layout-b .hd .web{color:var(--accent-on-ink)}
+
+.og{position:absolute;inset:0;background:var(--paper);display:flex}
+.og .og-panel{display:none}
+.og .og-main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 90px}
+.og .og-rule{display:block;width:56px;height:4px;background:var(--accent);margin:46px 0 30px}
+.og .tag{font-family:var(--font-text);font-weight:var(--w-text);font-size:30px;line-height:1.3;color:var(--muted);text-align:center;max-width:860px;letter-spacing:0}
+.og .web{display:none}
+.layout-b .og{background:var(--ink)}
+.layout-b .og .og-panel{display:block;position:relative;width:36%;background:var(--accent);overflow:hidden}
+.layout-b .og .og-panel .big{left:-18%;top:-12%}
+.layout-b .og .og-main{align-items:flex-start;padding:0 80px 0 72px}
+.layout-b .og .og-rule{margin:40px 0 28px}
+.layout-b .og .tag{font-family:var(--font-display);font-weight:var(--w-display);letter-spacing:-0.012em;color:var(--paper);text-align:left;font-size:44px;line-height:1.12}
+.layout-b .og .web{display:block;margin-top:26px;color:var(--accent-on-ink);font-size:20px;letter-spacing:0.06em}
+
+.ig{position:absolute;inset:0;background:var(--paper)}
+.ig .ig-rule{position:absolute;left:96px;top:250px;width:72px;height:6px;background:var(--accent)}
+.ig .tag{position:absolute;left:96px;right:120px;top:300px;font-size:88px;line-height:1.04;color:var(--ink)}
+.ig .ig-foot{position:absolute;left:96px;right:96px;bottom:96px;display:flex;align-items:flex-end;justify-content:space-between}
+.ig .web{font-size:24px;letter-spacing:0.06em;color:var(--muted)}
+.layout-b .ig{background:var(--accent)}
+.layout-b .ig .big{right:-300px;bottom:-240px}
+.layout-b .ig .ig-rule{background:var(--on-accent)}
+.layout-b .ig .tag{color:var(--on-accent)}
+.layout-b .ig .web{color:var(--on-accent)}
+
+.sl{position:absolute;inset:0;background:var(--paper)}
+.sl .big{right:-200px;top:50%;transform:translateY(-50%)}
+.sl .sl-logo{position:absolute;left:128px;top:112px}
+.sl .sl-main{position:absolute;left:128px;width:960px;top:50%;transform:translateY(-44%)}
+.sl .kicker{font-size:22px;letter-spacing:0.18em;text-transform:uppercase;color:var(--accent-text);margin-bottom:34px}
+.sl .title{font-family:var(--font-display);font-weight:var(--w-display);font-size:96px;line-height:1.02;
+  letter-spacing:-0.018em;color:var(--ink);text-wrap:balance}
+.sl .sl-foot{position:absolute;left:128px;right:128px;bottom:96px;display:flex;justify-content:space-between;
+  font-size:20px;letter-spacing:0.06em;color:var(--muted);border-top:1px solid var(--rule);padding-top:26px}
+.layout-b .sl{background:var(--ink)}
+.layout-b .sl .big{right:-560px}
+.layout-b .sl .kicker{color:var(--accent-on-ink)}
+.layout-b .sl .title{color:var(--paper)}
+.layout-b .sl .sl-foot{right:44%;color:var(--muted-on-ink);border-top-color:var(--rule-on-ink)}

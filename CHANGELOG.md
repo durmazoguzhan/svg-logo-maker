@@ -1,5 +1,96 @@
 # Changelog
 
+## 0.0.6 — show, don't ask; then deliver the whole kit
+
+The owner's verdict on 0.0.5: the logos were bland, the skill asked "which
+style do you want?" instead of showing styles, and it stopped at the logo. This
+release rebuilds the run around that.
+
+- **No style question.** Step 1 infers the brief from context and asks only for
+  a fact it cannot infer, usually the name. A person picks a style by looking,
+  so the run draws several kinds of mark and shows them.
+- **Ideas before drawing.** `references/ideation.md`: a five-line strategy, the
+  defaults a model reaches for (an initial in a rounded square, a ring with a
+  dot, stepped rounded squares: this repository's own 0.0.5 concepts), category
+  clichés by sector, a word map, a longlist of twelve one-sentence concepts and
+  a rule for choosing six that differ in kind.
+- **One designer per concept, in parallel**, as plugin subagents
+  (`agents/logo-designer.md`), each drawing black first, rendering and looking
+  at its own work, and redrawing at least twice (`references/designer.md`).
+  Then a fresh-eyes critic (`agents/logo-critic.md`) marks each concept show,
+  fix or drop before anything reaches the person.
+  Models were chosen by measurement on a second brand (a game-wiki site): five
+  allowed arms (Opus low or medium, Sonnet low, medium or high), each drawing
+  three concepts twice, ranked by a blind judge. The designer runs on Opus at
+  low effort (best mean rank, no geometry warnings, under half the cost of
+  medium); the critic on Opus at medium, the only arm that named the specific
+  unintended readings a blind designer review had found. Both are pinned in
+  their frontmatter, whatever the session defaults to.
+- **Craft and moves, not house style.** The five style modules, which pushed
+  every mark towards primitives and chunky gaps, are replaced by
+  `mark-types.md`, `craft.md` (construction and optical corrections) and
+  `classics.md`: how sixteen lasting marks are built, by move, with an original
+  exemplar SVG for each move in `references/techniques/`. No trademarked file is
+  committed.
+- **Real typography.** `scripts/fontpath.py` sets a name in an open-licence font
+  from Google Fonts as one editable path per glyph, with kerning and features,
+  and refuses fonts whose licence is not OFL or Apache.
+- **A presentation gallery** (`scripts/gallery.py`, English and Turkish) replaces
+  `preview.py`: every concept large, on its dark and accent colours, in one
+  colour, at true 64/32/16 px, with contrast figures and mockups, and a
+  comparison strip. `--sheet` is the designers' fast black-only contact sheet.
+- **Corporate identity** (`scripts/identity.py`): business card front and back
+  with bleed and crop marks, letterhead, envelope, email signature, social
+  images and a multi-page brand guidelines PDF, all from `brand.json`.
+- **Photoreal mockups matched to the sector** (`scripts/mockup.py`): free PSD
+  mockups from mockups-design.com, mrmockup.com and psdsuckers.com, downloaded
+  at run time into a local cache and never committed. A catalogue of 100 items
+  in a universal tier and 15 sector sets, so a coffee brand sees a paper cup, a
+  coffee bag and a café window, not a business card. Smart-object placement
+  follows each PSD's own warp, mask and blend; code adapted from
+  shadowtor/BrandDesign (MIT) is credited in `NOTICE.md`.
+- **Nothing to answer before the gallery.** Missing Python libraries go into a
+  private environment (`scripts/setup.sh`) and mockups download without a
+  question; the README says what is installed and fetched, and "don't install"
+  or "don't download" is honoured.
+- **Refining by looking.** An open note ("warmer") is drawn as 3-5 variations
+  in parallel and shown on one page, newest round first, each with its 64/32/16
+  strip (`gallery.py --iterations`). A file the person edited in Inkscape or
+  Figma becomes the next iteration as it is. Gallery mockups open at full size.
+- **`scripts/browser.py`** drives a headless Chromium for every HTML page;
+  **`scripts/doctor.sh`** reports what the machine can do.
+- **`check.py`** counts font glyphs apart from drawn paths, so a serif wordmark
+  is not reported as a traced bitmap.
+- **Sharp points are measured.** The first full test run gave a "warm" coffee
+  brand four marks whose every wing, beak and tail tapered to a needle. Nothing
+  measured it: the stroke check sees strokes, and these were fills.
+  `legibility.sh` now counts needle points and thin bars with a morphological
+  opening and paints them red; the brief gains a form line that turns the
+  adjectives into corners and terminals, and the designer and critic check it.
+- **A designer's eye, then numbers.** A blind studio-style critique of the
+  first full run found more than needles: marks that read as something else
+  first (a cross, a skull), cartoon anatomy (a circle head with a dot eye),
+  decorative 3-6 unit notches that look like printing errors, points that stop
+  just short of an edge, and one lockup template in every concept. Practitioners'
+  writing (type designers, icon systems, working designers' critiques of AI
+  logos) gave the rules. `scripts/geometry.py`, run by `check.py`, measures them
+  on the path data: sharp corners, notches, near-touches, gap floor, kinks, mixed
+  corner language, near-symmetry, near-equal gaps and near-duplicate fills. The
+  critic now names three things a silhouette could be before reading its idea,
+  judges 16 px by eye, and reviews the lockup; the designer asks what each small
+  element is for and removes before it adds.
+- **Type:** a logotype set large is not tracked open; a line under the name gets
+  +50 to +120 and is never stretched to the name's width. `fontpath.py` passes
+  the language to HarfBuzz (`--lang`, automatic for Turkish letters), so a
+  Turkish `fi` keeps the dot of its `i`. The guidelines' minimum size now counts
+  the line under the name.
+- **Evals** for `claude plugin eval` in `evals/`: no style question, a brief
+  inferred from a repository, a kit for an existing logo, and no trigger on a
+  CSS question.
+- **`docs/prior-art.md`** gains the December survey and corrects a wrong licence
+  row: sennabruno/claude-skills has carried an Apache-2.0 licence since
+  2026-02-09.
+
 ## 0.0.4 — colour, which the skill had been treating as a risk and never as a choice
 
 Found by using the skill on a second project. The review page put a near-black

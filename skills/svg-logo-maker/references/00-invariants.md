@@ -66,7 +66,9 @@ suggestion. Work it out rather than squinting at it: at a 512 viewBox rendered
 into 16px, the scale is 0.031, so a 4-unit stroke lands at 0.125px.
 
 **Check:** `scripts/check.py --favicon-size 16 logo.svg` computes the thinnest
-stroke in device pixels and says whether it survives.
+stroke in device pixels and says whether it survives. Filled shapes thin out
+without any stroke, at a tapering point or a narrow bar: `scripts/legibility.sh`
+counts those and paints them red in `<file>-points.png`.
 
 **The fix is rarely "make it thicker".** A logo that needs hairlines at large
 sizes and blocks at small ones wants two drawings, not one compromise. Ship a

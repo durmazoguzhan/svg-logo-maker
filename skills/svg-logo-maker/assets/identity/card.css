@@ -1,0 +1,38 @@
+/* Business card. Content keeps 6 mm inside the trim (the floor is 4 mm);
+   no type under 7 pt. Positions are in trim coordinates. */
+.cf,.cb{position:absolute;inset:0}
+.cf .cf-brand{position:absolute;left:6mm;top:6mm}
+.cf .person{font-family:var(--font-display);font-weight:var(--w-display);color:var(--ink);
+  letter-spacing:-0.005em;line-height:1.1}
+.cf .role{color:var(--muted);font-size:7.5pt;line-height:1.3;margin-top:1.1mm}
+.cf .cf-contact{position:absolute;font-size:7.5pt;line-height:1.5;color:var(--ink)}
+.cf .cf-contact .addr{color:var(--muted);margin-top:1.2mm;line-height:1.38}
+.cf .cf-rule{position:absolute;display:block;background:var(--accent)}
+
+/* a: lockup top left, name and details share a baseline row at the foot */
+.layout-a .cf .cf-who{position:absolute;left:6mm;bottom:6mm;width:38%}
+.layout-a .cf .person{font-size:10.5pt}
+.layout-a .cf .cf-contact{left:50%;bottom:6mm;right:6mm}
+.layout-a .cf .cf-rule{left:50%;top:6mm;width:6mm;height:0.6mm;display:none}
+.layout-a .cf .cf-contact .c2{display:none}
+
+/* b: a large name, an accent rule, details in two columns */
+.layout-b .cf .cf-who{position:absolute;left:6mm;top:21mm;right:6mm}
+.layout-b .cf .person{font-size:14pt}
+.layout-b .cf .role{color:var(--accent-text);font-size:7.5pt;letter-spacing:0.02em}
+.layout-b .cf .cf-rule{left:6mm;top:17.4mm;width:8mm;height:0.7mm}
+.layout-b .cf .cf-contact{left:6mm;right:6mm;bottom:6mm;display:grid;grid-template-columns:1fr 1fr;column-gap:4mm}
+.layout-b .cf .cf-contact .c1 .addr,.layout-b .cf .cf-contact .c2 .web{display:none}
+.layout-b .cf .cf-contact .addr{margin-top:0}
+.layout-a .cf .cf-contact .c1 .web{display:block}
+.layout-b .cf .cf-contact .c1 .web{display:none}
+.layout-b .cf .cf-brand{left:auto;right:6mm;top:6mm}
+
+/* back */
+.layout-a .cb{display:flex;align-items:center;justify-content:center}
+.layout-a .cb .cb-web{position:absolute;left:0;right:0;bottom:6mm;text-align:center;font-size:7pt;
+  letter-spacing:0.16em;text-transform:uppercase;color:var(--muted-on-ink)}
+.layout-b .cb .back-big{position:absolute;right:-16mm;top:-9mm}
+.layout-b .cb .cb-logo{position:absolute;left:6mm;bottom:6mm}
+.layout-b .cb .cb-web{position:absolute;right:6mm;bottom:6mm;font-size:7.5pt;color:var(--on-accent);
+  letter-spacing:0.04em}

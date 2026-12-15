@@ -1,0 +1,39 @@
+<!--
+  E-mail signature for $name.
+
+  How to use it
+  1. Upload email-signature-logo.png and email-signature-icon.png to a web
+     address you control (your website, a CDN, a public bucket). Mail clients
+     block attached or data-URI images, and many never load local files, so the
+     images must be hosted over https.
+  2. Replace https://YOUR-SITE.example/brand/ below with that address.
+  3. Open this file in a browser, select the signature, copy, and paste it into
+     the signature settings of Gmail, Outlook or Apple Mail.
+
+  Why it is built this way: tables and inline styles, because Outlook for
+  Windows renders with Word and ignores most CSS; no web fonts, because most
+  clients drop them, so the text uses system fonts; images carry width,
+  height and alt text, so the layout holds when images are blocked. The
+  images are PNG at twice their display size, for sharp screens.
+-->
+<table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;font-family:$font;color:$ink;">
+  <tr>
+    <td valign="top" style="padding:2px 16px 0 0;border-right:2px solid $accent;">
+      <img src="$icon_src" width="$icon_w" height="$icon_h" alt="$name" style="display:block;border:0;width:${icon_w}px;height:${icon_h}px;">
+    </td>
+    <td valign="top" style="padding:0 0 0 16px;">
+      <table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;">
+        <tr><td style="font-size:15px;line-height:20px;font-weight:bold;color:$ink;font-family:$font;">$person</td></tr>
+        <tr><td style="font-size:13px;line-height:18px;color:$muted;font-family:$font;padding-bottom:8px;">$role, $name</td></tr>
+        <tr><td style="font-size:13px;line-height:19px;color:$ink;font-family:$font;">
+          <a href="tel:$tel" style="color:$ink;text-decoration:none;">$phone</a>
+          <span style="color:$rule;">&nbsp;|&nbsp;</span>
+          <a href="mailto:$email" style="color:$ink;text-decoration:none;">$email</a>
+        </td></tr>
+        <tr><td style="font-size:13px;line-height:19px;font-family:$font;">
+          <a href="$web_href" style="color:$link;text-decoration:none;font-weight:bold;">$web</a>
+        </td></tr>
+      </table>
+    </td>
+  </tr>
+</table>

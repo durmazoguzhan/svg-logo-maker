@@ -1,0 +1,80 @@
+![svg-logo-maker](brand/logo.png)
+
+<p align="center">
+  Markan için altı logo konseptini aynı anda çizen bir Claude Code eklentisi.<br>
+  Bir eleştirmen zayıfları eler, kalanları gerçekçi mockup'larda görürsün.<br>
+  Seçtiğin logonun bütün kitini de eklenti hazırlar.
+</p>
+
+<p align="center">
+  <a href="README.md">English</a> · <b>Türkçe</b>
+</p>
+
+<p align="center">
+  <a href="https://skills.sh/durmazoguzhan/svg-logo-maker"><img alt="skills.sh" src="https://www.skills.sh/b/durmazoguzhan/svg-logo-maker"></a>
+  <a href="LICENSE"><img alt="MIT lisansı" src="https://img.shields.io/badge/licence-MIT-2F3A57"></a>
+  <img alt="API anahtarı yok" src="https://img.shields.io/badge/API%20key-none-9F5A39">
+</p>
+
+![İstanbul'daki Kestrel kahve kavurmacısı için tek çalıştırmada çıkan dört logo konsepti](docs/img/hero.png)
+
+## Kurulum
+
+```
+/plugin marketplace add durmazoguzhan/svg-logo-maker
+/plugin install svg-logo-maker@durmazoguzhan-design
+```
+
+Diğer ajanlar için: `npx skills add durmazoguzhan/svg-logo-maker`
+
+## Kullanım
+
+> İstanbul'da Kestrel adında küçük bir kahve kavurmacısı açıyorum. Logo tasarlar mısın?
+
+Brief bu kadar. Eklenti hangi tarzı istediğini sormaz. Önce on iki tek cümlelik
+fikir yazar ve türü birbirinden farklı altısını seçer. Altı tasarımcı ajan bu
+fikirleri aynı anda çizer. Bir eleştirmen ajan zayıf olanları eler, kalanları yan
+yana görürsün. Yukarıdaki dört konsept bu cümleyle yapılan tek bir çalıştırmada
+23 dakikada çıktı.
+
+## Ne alırsın
+
+| Karşılaştırdığın konseptler | Gerçek sahnelerde | Bütün kit |
+|:--:|:--:|:--:|
+| ![](docs/img/gallery.png) | ![](docs/img/mockups.jpg) | ![](docs/img/identity.png) |
+| her logo büyük, koyu zeminde, tek renkte, gerçek 16 px boyutunda | sektörüne uygun fotoğraf mockup'ları | kartvizit, antetli kağıt, zarf, sosyal medya görselleri, kılavuz |
+
+Ayrıca ana SVG dosyasını ve renk varyantlarını, favicon'ları, gerçek bir `.ico`
+dosyasını ve yazıları path'e çevrilmiş baskı dosyalarını (PDF, EPS) alırsın.
+
+## Nasıl çalışır
+
+```
+bağlamdan brief → 12 fikir → 6 paralel tasarımcı → eleştirmen → galeri → sen seçersin → kit
+```
+
+Opus ya da Sonnet ile çalıştır; tasarımcı ve eleştirmen ajanları her zaman Opus kullanır.
+Logolar SVG olarak elle çizilir, bu yüzden her dosya düzenlenebilir kalır. Yazı
+logoları açık lisanslı gerçek fontlardan path olarak üretilir. Her çizim sana
+gösterilmeden önce render edilir ve ölçülür: kontrast, baskı gamı, tek renkte
+yapı ve 16 px'te okunabilirlik.
+
+## Neyi kurar, neyi indirir
+
+API anahtarı ve hesap gerekmez, hiçbir veri dışarı gönderilmez. Eklenti senin
+makinendeki ücretsiz araçları çalıştırır: resvg ya da Inkscape, ImageMagick ve
+Chromium tabanlı bir tarayıcı. Şunları sormadan yapar:
+
+- Pillow, numpy, fontTools, uharfbuzz ve psd-tools eksikse onları PyPI'dan özel bir
+  ortama kurar (`~/.local/share/svg-logo-maker/venv`, 237 MB).
+- Açık lisanslı fontları GitHub'daki Google Fonts reposundan indirir.
+- Ücretsiz PSD mockup'ları mockups-design.com, mrmockup.com ve psdsuckers.com'dan
+  `~/.cache/svg-logo-maker` klasörüne indirir. Her mockup 4-290 MB tutar ve bir kez iner.
+
+"Kurma" ya da "indirme" dersen o kısmı atlar. Ayrıntılar [SECURITY.md](SECURITY.md) dosyasında.
+
+## Daha fazlası
+
+- [Diğer logo skill'leriyle karşılaştırma](docs/prior-art.md) (İngilizce)
+- [Katkı, eval ve sürümleme](CONTRIBUTING.md) (İngilizce)
+- [Atıflar](NOTICE.md) · [Güvenlik](SECURITY.md) · MIT lisansı

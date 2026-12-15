@@ -21,7 +21,10 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends \
-            inkscape imagemagick fontconfig liblcms2-utils icc-profiles-free ghostscript
+            inkscape imagemagick fontconfig liblcms2-utils icc-profiles-free ghostscript \
+            python3-pil python3-numpy python3-fonttools poppler-utils
+          # GitHub's Ubuntu image ships Google Chrome; browser.py finds it on PATH.
+          google-chrome --version
           curl -sL -o /tmp/resvg.tar.gz \
             https://github.com/linebender/resvg/releases/download/v0.48.1/resvg-linux-x86_64.tar.gz
           tar xzf /tmp/resvg.tar.gz -C /tmp
@@ -66,12 +69,69 @@ jobs:
           bash    $S/ico.sh          "$out/digital/icon.svg" "$out/digital/favicon.ico"
           bash    $S/legibility.sh   examples/self/logos/final-icon.svg
           bash    $S/print.sh        examples/self/logos/final.svg "$out/print"
-          python3 $S/preview.py      examples/self/logos/concepts --out "$out/preview.html"
+          python3 $S/gallery.py      tests/fixtures/demo-brand/concepts.json --out "$out/gallery" --png
+          python3 $S/gallery.py      tests/fixtures/demo-brand/concepts.json --out "$out/gallery" --sheet
+          python3 $S/gallery.py      --iterations tests/fixtures/demo-brand/iterations --out "$out/gallery/iterations" --png
           test -s "$out/digital/favicon.ico"
           test -s "$out/print/final.pdf"
           test "$(grep -c '<text' "$out/outlined.svg")" -eq 0
+          test -s "$out/gallery/gallery.png" && test -s "$out/gallery/sheet.png"
+          test -s "$out/gallery/iterations/index.html" && test -s "$out/gallery/iterations/iterations.png"
+          # Newest round first, and every tile labelled: 2a, 2b, 2c before 1.
+          test "$(grep -o 'class="it-label">[^<]*' "$out/gallery/iterations/index.html" | cut -d'>' -f2 | tr '\n' ' ')" = "2a 2b 2c 1 "
           # What the corrected order buys: nothing shipped carries live text.
           python3 $S/check.py --favicon-size 16 "$out"/digital/*.svg
+
+      - name: A wordmark comes out as paths from a real font
+        run: |
+          S=skills/svg-logo-maker/scripts
+          # No uharfbuzz here, so this runs the GPOS pair-kerning fallback.
+          python3 $S/fontpath.py "Çağrı Kiln" --family "Fraunces" --weight 700 --out /tmp/wordmark.svg
+          test "$(grep -c '<path id="glyph-' /tmp/wordmark.svg)" -ge 9
+          # `! cmd` never stops a `bash -e` step, so the count is compared instead.
+          test "$(grep -c '<text' /tmp/wordmark.svg)" -eq 0
+          python3 $S/check.py /tmp/wordmark.svg
+
+      - name: The identity set and the mockups render from brand.json
+        run: |
+          S=skills/svg-logo-maker/scripts
+          out=$(mktemp -d)
+          python3 $S/identity.py --brand tests/fixtures/demo-brand/brand.json --out "$out/identity"
+          # Print sizes are the point of a print file: 85 x 55 mm plus 3 mm bleed and crop marks.
+          pdfinfo "$out/identity/business-card-front.pdf" | grep -q 'Page size: *292.* x 206.*'
+          test -s "$out/identity/letterhead.pdf" && test -s "$out/identity/brand-guidelines.pdf"
+          python3 $S/mockup.py --brand tests/fixtures/demo-brand/brand.json \
+            --identity-dir "$out/identity" --out "$out/mockups" --count 4
+          test "$(ls "$out"/mockups/*.jpg | wc -l)" -ge 1
+
+      - name: Needle points are measured, not missed
+        run: |
+          S=skills/svg-logo-maker/scripts
+          # A filled wing tip (about 10 degrees) has no stroke for check.py to see;
+          # the opening must count it. A square's right angles must not count.
+          printf '%s' '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><g id="icon">
+            <path d="M64 224 L448 256 L64 288 Z" fill="#222"/></g></svg>' > /tmp/needle.svg
+          printf '%s' '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><g id="icon">
+            <rect x="128" y="128" width="256" height="256" fill="#222"/></g></svg>' > /tmp/block.svg
+          bash $S/legibility.sh /tmp/needle.svg 16 | tee /tmp/needle.txt
+          grep -qE 'sharp points +[1-9]' /tmp/needle.txt
+          bash $S/legibility.sh /tmp/block.svg 16 | tee /tmp/block.txt
+          grep -qE 'sharp points +0 ' /tmp/block.txt
+          # The same on the outline: geometry.py names the needle and a 3-unit V
+          # cut into an edge, and says nothing of either about the square.
+          # Counts are compared because bash -e does not stop on `! cmd`.
+          printf '%s' '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><g id="icon">
+            <path d="M128 128 H384 V384 H259 L256 381 L253 384 H128 Z" fill="#222"/></g></svg>' > /tmp/notch.svg
+          python3 $S/geometry.py /tmp/needle.svg /tmp/notch.svg /tmp/block.svg | tee /tmp/geometry.txt
+          count() { awk -v f="$1" -v c="$2" '/^=== /{cur=$2} cur==f && $1=="WARN" && $2==c {n++} END{print n+0}' /tmp/geometry.txt; }
+          test "$(count /tmp/needle.svg sharp-corner)" -eq 1
+          test "$(count /tmp/notch.svg notch)" -eq 1
+          test "$(count /tmp/notch.svg sharp-corner)" -eq 0
+          test "$(count /tmp/block.svg sharp-corner)" -eq 0
+          test "$(count /tmp/block.svg notch)" -eq 0
+          test "$(count /tmp/block.svg near-touch)" -eq 0
+          # check.py carries the same lines, so the step 4 gate shows them.
+          python3 $S/check.py /tmp/needle.svg | grep -q 'WARN  sharp-corner'
 
       - name: Colour is measured, not asserted
         run: |

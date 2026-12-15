@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Old Harbour Ferry Co. (made-up brand).
+       Move: reduction from a detailed ancestor. Imagine the company's
+       1920s timetable engraving: a steamer with two masts, rigging,
+       flags, eight portholes, a smoke plume, waves and the name on the
+       hull. This is what survives when every element has to earn its
+       place at 16 px: hull, deckhouse, wheelhouse, one funnel. The
+       funnel's coloured cap is the one detail kept, because the cap
+       colour is how a harbour crowd tells one line's boats from another's.
+
+       Removed and why: masts and rigging (hairlines, gone below 64 px);
+       portholes (8 dots that merge into a grey bar); smoke (a soft shape
+       that competes with the funnel for the focal point); waves (the
+       flat deck line already says "on water"); lettering (a logo should
+       not contain its own name).
+
+       Grid: 8-unit steps; the gaps between the stacked blocks are 16
+       so the stack reads as one family of blocks; the two gaps around
+       the funnel are 32 because the funnel stands alone and its gaps
+       must survive 16 px. -->
+  <g id="icon">
+    <g id="hull" fill="#1D3557">
+      <!-- deck line y 312, 400 long. Bow (right) rakes 48 over the 88
+           depth, stern (left) 40: unequal rakes give the boat a heading
+           without drawing a wake. -->
+      <path d="M56,312 H456 L408,400 H96 Z"/>
+    </g>
+    <g id="superstructure" fill="#1D3557">
+      <!-- Both decks sit aft of centre and leave the foredeck (x 344..456)
+           empty. That empty bow is what makes it a ship moving right and
+           not a stacked cake: a centred stack of shrinking blocks has no
+           direction. -->
+      <rect x="104" y="256" width="240" height="40"/>
+      <rect x="128" y="208" width="152" height="32"/>
+    </g>
+    <g id="funnel">
+      <!-- funnel stands on the wheelhouse roof aft and leans back 10 per
+           48 of height, like the real thing. Lower part ink, a 32 gap
+           (the gap floor is 1/16 of the width, 25; 16 would close at
+           16 px), cap in the line's colour; in one colour the gap
+           carries the band. -->
+      <path fill="#1D3557" d="M148.7,176 L196.7,176 L186.7,128 L138.7,128 Z"/>
+      <path fill="#E63946" d="M132,96 L180,96 L173.3,64 L125.3,64 Z"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Rowan, a plant nursery (made-up brand).
+       Move: a letter that carries a symbol. A plain geometric lowercase
+       r whose arm is a leaf. The letter stays a letter (stem + arm in the
+       right place); only one part changed job.
+
+       Grid: 8-unit steps. Stem 64 wide (x 136..200), from x-height
+       y 168 to baseline y 392: a 224 x-height, so the stem is 2/7 of it,
+       a bold weight that survives 16 px.
+       Leaf: a vesica (two equal arcs) from (184, 248) to (376, 112).
+       Chord 235, half-width 47, arc radius 170 = (chord^2/4 + 47^2) / 94.
+       Leaf width / length = 0.4: thinner reads as a blade of grass,
+       fatter as a petal.
+       The leaf's base starts 16 inside the stem, so stem and leaf fuse
+       into one shape instead of touching at a point (a point contact
+       becomes a grey smudge when rasterised).
+       Angle: about 35 degrees above horizontal, the angle an r's arm
+       normally leaves the stem at; steeper turns it into a v.
+       The 16 notch between stem top and leaf underside (the crotch near
+       200, 224) is what keeps the r legible at 16 px. -->
+  <g id="icon" fill="#3B6B35">
+    <g id="stem">
+      <rect x="136" y="168" width="64" height="224"/>
+    </g>
+    <g id="leaf">
+      <path d="M184,248 A170,170 0 0 1 376,112 A170,170 0 0 1 184,248 Z"/>
+    </g>
+  </g>
+</svg>

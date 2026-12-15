@@ -1,0 +1,32 @@
+{
+ "card-desk-pair": {
+  "aspect": "3:2",
+  "date": "2026-12-14",
+  "guidance": 4.0,
+  "model": "Qwen/Qwen-Image (Apache-2.0)",
+  "negative_prompt": "text, letters, words, logo, label print, branding, watermark, writing, numbers, pattern, graphics, blurry, low resolution, illustration, cartoon, 3d render, distorted, warped",
+  "prompt": "Photorealistic commercial mockup photograph, shot on a full-frame camera with a 50mm lens, soft natural light, realistic shadows, sharp focus, high detail. Two blank white business cards lying flat side by side on a light oak desk, seen from a 40 degree angle, a ceramic coffee cup and a black pen nearby, warm window light from the left. Every printable surface is completely blank, plain and unprinted: no text, no letters, no logo, no graphics, no pattern.",
+  "seed": 1101,
+  "size": [
+   1584,
+   1056
+  ],
+  "space": "mcp-tools/Qwen-Image",
+  "steps": 20
+ },
+ "card-hand": {
+  "aspect": "3:2",
+  "date": "2026-12-14",
+  "guidance": 4.0,
+  "model": "Qwen/Qwen-Image (Apache-2.0)",
+  "negative_prompt": "text, letters, words, logo, label print, branding, watermark, writing, numbers, pattern, graphics, blurry, low resolution, illustration, cartoon, 3d render, distorted, warped",
+  "prompt": "Photorealistic commercial mockup photograph, shot on a full-frame camera with a 50mm lens, soft natural light, realistic shadows, sharp focus, high detail. A hand holding one blank white business card by its edge in front of a softly blurred modern office background, the card faces the camera squarely and the fingers touch only the card's left edge. Every printable surface is completely blank, plain and unprinted: no text, no letters, no logo, no graphics, no pattern.",
+  "seed": 1102,
+  "size": [
+   1584,
+   1056
+  ],
+  "space": "mcp-tools/Qwen-Image",
+  "steps": 20
+ }
+}

@@ -1,0 +1,147 @@
+/* Presentation board for logo concepts. Inlined into index.html by gallery.py.
+   The page stays neutral and quiet so the only colour on it is the brand's. */
+:root {
+  --page: #F3F2EF;
+  --sheet: #FBFAF8;
+  --text: #1C1C1B;
+  --muted: #6E6C67;
+  --faint: #A3A09A;
+  --rule: #DEDBD5;
+  --sans: "Inter", "Helvetica Neue", Helvetica, "Segoe UI", Roboto, Arial, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--page); }
+body {
+  width: 1440px; margin: 0 auto; background: var(--page); color: var(--text);
+  font: 400 16px/1.55 var(--sans); -webkit-font-smoothing: antialiased;
+  font-feature-settings: "ss01", "cv11";
+}
+img { display: block; }
+.wrap { padding: 0 120px; }
+
+/* Cover */
+.cover { padding: 112px 120px 96px; border-bottom: 1px solid var(--rule); }
+.kicker {
+  font-size: 12px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--muted);
+}
+.cover h1 {
+  font-size: 104px; line-height: 1; font-weight: 600; letter-spacing: -.035em; margin: 28px 0 20px;
+}
+.cover .tagline { font-size: 24px; color: var(--muted); letter-spacing: -.01em; }
+.cover .meta { margin-top: 56px; display: grid; grid-template-columns: 5fr 7fr; gap: 48px; }
+.cover .lede { font-size: 19px; line-height: 1.6; max-width: 34em; }
+.cover .count { font-size: 14px; color: var(--muted); margin-bottom: 14px; }
+.index { list-style: none; border-top: 1px solid var(--text); }
+.index li {
+  display: grid; grid-template-columns: 56px 1fr auto; align-items: baseline; gap: 16px;
+  padding: 13px 0; border-bottom: 1px solid var(--rule); font-size: 16px;
+}
+.index .n { font-variant-numeric: tabular-nums; color: var(--faint); font-size: 13px; }
+.index .t { color: var(--muted); font-size: 13px; }
+.index .rec { color: var(--text); font-weight: 600; }
+
+/* One concept */
+.concept { padding: 96px 120px 104px; border-bottom: 1px solid var(--rule); }
+.c-head { display: grid; grid-template-columns: 96px 1fr auto; align-items: end; gap: 0 24px; margin-bottom: 36px; }
+.c-head .num { font-size: 15px; font-variant-numeric: tabular-nums; color: var(--faint); padding-bottom: 12px; }
+.c-head h2 { font-size: 56px; line-height: 1.04; font-weight: 600; letter-spacing: -.03em; margin-top: 10px; }
+.badge {
+  display: inline-flex; align-items: center; gap: 9px; margin-bottom: 12px;
+  font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase;
+  padding: 9px 16px 9px 14px; border-radius: 999px; background: var(--text); color: #fff; white-space: nowrap;
+}
+.badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+.hero {
+  height: 520px; display: flex; align-items: center; justify-content: center;
+  border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.06);
+}
+.c-body { display: grid; grid-template-columns: 96px 1fr 384px; gap: 0 24px; margin: 44px 0 56px; }
+.c-body .text { grid-column: 2; }
+.idea { font-size: 28px; line-height: 1.38; letter-spacing: -.015em; max-width: 24em; }
+.risk { margin-top: 22px; font-size: 16px; color: var(--muted); max-width: 40em; }
+.risk b { color: var(--text); font-weight: 600; margin-right: 10px; }
+.contrast { grid-column: 3; align-self: start; }
+.contrast .sw { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
+.contrast h3, .block-title {
+  font-size: 12px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--muted);
+  margin-bottom: 12px;
+}
+.contrast table { width: 100%; border-collapse: collapse; border-top: 1px solid var(--text); font-size: 14px; }
+.contrast td { padding: 9px 0; border-bottom: 1px solid var(--rule); vertical-align: baseline; }
+.contrast td.r { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; padding-left: 12px; white-space: nowrap; }
+.contrast td.s { text-align: right; color: var(--muted); padding-left: 12px; width: 45%; font-size: 13px; line-height: 1.35; }
+.contrast td.s.fail { color: #9A3B2E; font-weight: 600; }
+.contrast p { font-size: 12.5px; color: var(--muted); margin-top: 10px; line-height: 1.5; }
+
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.tile .plate {
+  height: 282px; display: flex; align-items: center; justify-content: center;
+  border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.06); overflow: hidden;
+}
+.tile .cap { margin-top: 12px; font-size: 13px; font-weight: 500; }
+.tile .note { font-size: 12.5px; color: var(--muted); margin-top: 3px; line-height: 1.45; }
+.plate.sizes { flex-direction: column; align-items: stretch; justify-content: stretch; }
+.sizes .row { flex: 1; display: flex; align-items: center; justify-content: center; gap: 30px; }
+.sizes .row figure { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.sizes .row .px { height: 64px; display: flex; align-items: center; justify-content: center; }
+.sizes figcaption { font-size: 11px; font-variant-numeric: tabular-nums; letter-spacing: .04em; opacity: .55; }
+
+.mockups { margin-top: 64px; }
+.mockups .row { display: flex; gap: 24px; }
+.mockups .row + .row { margin-top: 24px; }
+.mockups a.m { display: block; cursor: zoom-in; }
+.mockups .m img { width: 100%; height: auto; border-radius: 4px; }
+
+.missing {
+  font-size: 13px; color: #9A3B2E; border: 1px dashed #C9A39C; padding: 18px 22px; border-radius: 4px;
+  background: #fff;
+}
+
+/* Comparison */
+.compare { padding: 96px 120px 104px; }
+.compare h2 { font-size: 56px; line-height: 1.04; font-weight: 600; letter-spacing: -.03em; margin: 18px 0 18px; }
+.compare .lede { font-size: 19px; color: var(--muted); max-width: 40em; margin-bottom: 56px; }
+.strip { border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.06); padding: 40px 48px; margin-bottom: 48px; }
+.strip .cells { display: grid; gap: 24px; }
+.strip .cell { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+.strip .cell .ic { height: 32px; display: flex; align-items: center; }
+.strip .cell span { font-size: 12px; line-height: 1.35; opacity: .7; }
+.lockups { border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.06); padding: 8px 48px; }
+.lockups .lr {
+  display: grid; grid-template-columns: 56px 1fr 260px; align-items: center; gap: 24px;
+  padding: 26px 0; border-bottom: 1px solid rgba(0,0,0,.07);
+}
+.lockups .lr:last-child { border-bottom: 0; }
+.lockups .n { font-size: 13px; font-variant-numeric: tabular-nums; color: var(--faint); }
+.lockups .nm { font-size: 13px; color: var(--muted); text-align: right; }
+.lockups .lk { height: 88px; display: flex; align-items: center; }
+footer { padding: 32px 120px 64px; font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--rule); }
+footer p { max-width: 60em; }
+
+/* A page rendered for one concept alone drops the rule under it. */
+body.single .concept { border-bottom: 0; }
+
+/* Full-size view of a linked image; the link itself works without it. */
+#lightbox { margin: auto; border: 0; padding: 0; background: transparent; max-width: 96vw; max-height: 96vh; cursor: zoom-out; }
+#lightbox::backdrop { background: rgba(20,20,19,.86); }
+#lightbox img { max-width: 96vw; max-height: 96vh; width: auto; height: auto; border-radius: 4px; }
+#lightbox form { position: fixed; top: 16px; right: 20px; }
+#lightbox button { font: 400 32px/1 var(--sans); color: #fff; background: none; border: 0; cursor: pointer; }
+
+/* Refine rounds: one row per round, newest first; the label is what the person answers with. */
+.it-cover { padding: 96px 120px 64px; }
+.it-cover .lede { margin-top: 8px; }
+.round { padding: 64px 120px 72px; border-bottom: 1px solid var(--rule); }
+.r-head { display: flex; align-items: baseline; gap: 24px; margin-bottom: 28px; }
+.r-head h2 { font-size: 40px; line-height: 1.1; font-weight: 600; letter-spacing: -.025em; }
+.its { display: grid; gap: 24px; align-items: start; }
+.iteration { display: flex; flex-direction: column; gap: 14px; }
+.it-head { display: flex; align-items: baseline; gap: 12px; border-top: 1px solid var(--text); padding-top: 12px; }
+.it-label { font-size: 32px; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.it-file { font-size: 12.5px; color: var(--muted); }
+.it-note { font-size: 15px; line-height: 1.45; min-height: 2.9em; }
+.iteration .tile .cap { margin-top: 8px; }
+.tile .plate.it-paper { height: 260px; padding: 24px; }
+.tile .plate.it-paper img { max-width: 100%; height: auto; }
+.tile .plate.it-dark { height: 170px; }

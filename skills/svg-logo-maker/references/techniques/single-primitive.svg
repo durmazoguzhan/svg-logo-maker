@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Sayso, a customer-feedback tool (made-up brand).
+       Move: one primitive carried with total confidence. A 288 square
+       whose three corners are rounded to the full radius (144 = half the
+       side) and whose fourth corner is left sharp. That single sharp corner
+       is the whole idea: it turns a disc into a speech bubble's tail.
+
+       Why full radius and not 120 or 100: a partial radius gives a
+       "rounded square app icon", a category default. At 144 the three arcs
+       join into one continuous half-circle-plus-quarter, so the eye sees a
+       circle that has been pinched at one point, which is a gesture.
+       Why bottom-left: speech tails point down toward the speaker; left
+       because the mark reads first in a left-to-right lockup.
+       Board: 512, mark 288 (112 margin each side) so the optical weight of
+       a mostly round shape matches the 384 safe circle used by the others. -->
+  <g id="icon">
+    <path fill="#0B6E4F" d="
+      M112,400 V256
+      A144,144 0 0 1 256,112
+      A144,144 0 0 1 400,256
+      A144,144 0 0 1 256,400 Z"/>
+  </g>
+</svg>

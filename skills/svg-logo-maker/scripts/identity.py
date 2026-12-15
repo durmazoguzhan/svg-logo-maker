@@ -1,0 +1,1218 @@
+#!/usr/bin/env python3
+"""Render a corporate identity set from brand.json.
+
+    identity.py --brand logos/brand.json --out out/identity
+    identity.py --brand logos/brand.json --out out/identity --only card,social --layout b
+
+Pieces (names for --only): card, letterhead, envelope, signature, social,
+guidelines.
+
+  business-card-front.{pdf,png}, business-card-back.{pdf,png}
+      PDF: trim + bleed (3 mm iso, 0.125 in us) + crop marks, one side per file.
+      PNG: the trimmed piece, flat, about 1200 px wide, at the piece's own ratio.
+  letterhead.{pdf,png}, letterhead-continuation.png, letterhead-print.pdf
+      letterhead.pdf is a blank two-page template at trim size (page 1, then the
+      continuation page) for office printing; letterhead-print.pdf adds bleed and
+      crop marks for a print shop. The PNG carries a sample letter, because it is
+      what mockups print onto paper.
+  envelope.{pdf,png}            DL (iso) or #10 (us), at trim size.
+  email-signature.html          table layout, inline styles, hosted images.
+  email-signature-logo.png, email-signature-icon.png, email-signature.png (preview)
+  social/avatar.png, x-header.png, linkedin-cover.png, og-image.png,
+         instagram-post.png, slide-title.png
+  brand-guidelines.{html,pdf}
+
+Layouts: `a` is restrained (paper grounds, the lockup carries the piece);
+`b` is bolder (full-bleed brand colour, a large cropped mark).
+
+It renders through scripts/browser.py, so it needs a Chromium-family browser.
+Clear space and minimum size come from the logo's visible bounds, measured by
+rasterising the SVG (resvg, rsvg-convert or Inkscape); without one of those it
+falls back to the viewBox and says so. CMYK values come from gamut.py when
+transicc is installed, otherwise they are labelled approximate.
+
+What it does not do: it does not draw or change the logo, outline type, make a
+PDF/X with TrimBox/BleedBox (Chromium cannot), or host the signature images.
+"""
+from __future__ import annotations
+
+import argparse
+import colorsys
+import copy
+import datetime as _dt
+import html
+import json
+import math
+import os
+import re
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
+import time
+import xml.etree.ElementTree as ET
+import zlib
+from pathlib import Path
+from string import Template
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import browser  # noqa: E402
+import contrast as _contrast  # noqa: E402
+import variants as _variants  # noqa: E402
+
+ASSETS = HERE.parent / "assets" / "identity"
+SVG_NS = "http://www.w3.org/2000/svg"
+XLINK_NS = "http://www.w3.org/1999/xlink"
+KEEP_NS = {SVG_NS, XLINK_NS, "http://www.w3.org/XML/1998/namespace"}
+ET.register_namespace("", SVG_NS)
+ET.register_namespace("xlink", XLINK_NS)
+
+PIECES = ("card", "letterhead", "envelope", "signature", "social", "guidelines")
+MM_PER_IN = 25.4
+PX_PER_MM = 96 / MM_PER_IN
+
+# Trim sizes in mm. us values are the inch standards converted, not rounded.
+PAPER = {
+    "iso": {"card": (85, 55), "letter": (210, 297), "envelope": (220, 110), "bleed": 3.0,
+            "card_name": "85 x 55 mm", "letter_name": "A4", "envelope_name": "DL",
+            "guide": (297, 210)},
+    "us": {"card": (88.9, 50.8), "letter": (215.9, 279.4), "envelope": (241.3, 104.775),
+           "bleed": 3.175, "card_name": "3.5 x 2 in", "letter_name": "US Letter",
+           "envelope_name": "#10", "guide": (279.4, 215.9)},
+}
+SOCIAL = {  # px; sources are cited in references/identity.md
+    "avatar": (800, 800), "x-header": (1500, 500), "linkedin-cover": (1584, 396),
+    "og-image": (1200, 630), "instagram-post": (1080, 1080), "slide-title": (1920, 1080),
+}
+SYSTEM_SANS = ('"Helvetica Neue", Helvetica, "Segoe UI", Roboto, "Noto Sans", '
+               '"Liberation Sans", Arial, sans-serif')
+
+notes: list[str] = []
+
+
+def note(msg: str) -> None:
+    if msg not in notes:
+        notes.append(msg)
+        print(f"  NOTE  {msg}")
+
+
+# ---------------------------------------------------------------- colour
+
+def rgb(hexstr: str) -> tuple[int, int, int]:
+    c = _contrast.parse_colour(hexstr)
+    if c is None:
+        raise SystemExit(f"brand.json: {hexstr!r} is not a colour; use #RRGGBB")
+    return c
+
+
+def hexof(c) -> str:
+    return "#%02X%02X%02X" % tuple(max(0, min(255, round(v))) for v in c)
+
+
+def mix(a: str, b: str, t: float) -> str:
+    """t=0 gives a, t=1 gives b."""
+    ca, cb = rgb(a), rgb(b)
+    return hexof([x + (y - x) * t for x, y in zip(ca, cb)])
+
+
+def ratio(a: str, b: str) -> float:
+    return _contrast.contrast(rgb(a), rgb(b))
+
+
+def mix_to_contrast(a: str, b: str, bg: str, target: float) -> str:
+    """The colour on the a-to-b line closest to b that still clears `target`
+    against bg: a muted text colour that stays readable."""
+    best = a
+    for i in range(0, 101):
+        c = mix(a, b, i / 100)
+        if ratio(c, bg) >= target:
+            best = c
+        else:
+            break
+    return best
+
+
+def rotate_hue(h: str, deg: float) -> str:
+    r, g, b = (v / 255 for v in rgb(h))
+    hh, ll, ss = colorsys.rgb_to_hls(r, g, b)
+    hh = (hh + deg / 360) % 1
+    ss = max(ss, 0.45)
+    ll = min(max(ll, 0.35), 0.6)
+    return hexof([v * 255 for v in colorsys.hls_to_rgb(hh, ll, ss)])
+
+
+# ---------------------------------------------------------------- brand
+
+def load_brand(path: Path) -> dict:
+    try:
+        b = json.loads(path.read_text())
+    except FileNotFoundError:
+        raise SystemExit(f"no brand file at {path}; write logos/brand.json first (see BUILD schema 1)")
+    except json.JSONDecodeError as e:
+        raise SystemExit(f"{path} is not valid JSON: {e}")
+    base = path.parent
+    if not isinstance(b.get("name"), str) or not b["name"].strip():
+        raise SystemExit("brand.json name is missing; the brand's name is required (it labels every piece)")
+    pal = b.get("palette") or {}
+    for k in ("ink", "paper", "accent"):
+        if k not in pal:
+            raise SystemExit(f"brand.json palette.{k} is missing; ink, paper and accent are required")
+    if not pal.get("accent2"):
+        note("palette.accent2 missing: the guidelines show three colours, and secondary "
+             "accents fall back to tints of the accent")
+    logo = {}
+    for k, v in (b.get("logo") or {}).items():
+        if v:
+            p = (base / v).resolve()
+            if p.exists():
+                logo[k] = p
+            else:
+                note(f"logo.{k} points at {p}, which does not exist; ignored")
+    if "lockup" not in logo:
+        raise SystemExit("brand.json logo.lockup is missing or does not exist; it is the one logo "
+                         "file this script cannot derive")
+    b["_logo"] = logo
+    b["_base"] = base
+    b["paper_standard"] = b.get("paper_standard", "iso") if b.get("paper_standard") in ("iso", "us") else "iso"
+    b.setdefault("contact", {})
+    b.setdefault("tagline", "")
+    b.setdefault("sector", "")
+    return b
+
+
+# ---------------------------------------------------------------- fonts
+
+def font_setup(b: dict, html_dir: Path, embed_abs: bool = False) -> tuple[str, dict]:
+    """@font-face rules plus the family stacks.
+
+    A missing file is not an error: the family name is still tried as an
+    installed font, then a system stack, and the substitution is reported,
+    because type silently changing between proof and print is the failure
+    worth hearing about."""
+    rules, fam = [], {}
+    types = b.get("type") or {}
+    for role in ("display", "text"):
+        t = types.get(role) or types.get("text" if role == "display" else "display") or {}
+        family = t.get("family") or ""
+        weight = int(t.get("weight") or (700 if role == "display" else 400))
+        f = t.get("file")
+        alias = f"Brand{role.title()}"
+        stack = []
+        if f and (b["_base"] / f).exists():
+            p = (b["_base"] / f).resolve()
+            url = p.as_uri() if embed_abs else os.path.relpath(p, html_dir)
+            fmt = {"ttf": "truetype", "otf": "opentype", "woff2": "woff2", "woff": "woff"}.get(
+                p.suffix.lower().lstrip("."), "truetype")
+            rules.append(f'@font-face{{font-family:"{alias}";src:url("{url}") format("{fmt}");'
+                         f'font-weight:{weight};font-style:normal;font-display:block}}')
+            stack.append(f'"{alias}"')
+        else:
+            if f:
+                note(f"type.{role}.file {f} not found; using the installed family or a system font")
+            installed = font_installed(family) if family else False
+            if family and installed is None:
+                note(f'type.{role} "{family}" has no file and fontconfig is missing, so whether it is '
+                     "installed is unknown; if it is not, the system sans stands in")
+            elif family and not installed:
+                note(f'type.{role} "{family}" has no file and is not installed here; the pieces '
+                     f"fall back to the system sans ({SYSTEM_SANS.split(',')[0]} or the next found)")
+            elif family and not f:
+                note(f'type.{role} "{family}" has no file; using the copy installed on this machine')
+        if family:
+            stack.append(f'"{family}"')
+        fam[role] = (", ".join(stack + [SYSTEM_SANS]), weight, family or "system sans")
+    return "\n".join(rules), fam
+
+
+def font_installed(family: str) -> bool | None:
+    """None when fontconfig is missing and the answer is unknown."""
+    if not shutil.which("fc-list"):
+        return None
+    out = subprocess.run(["fc-list", ":", "family"], capture_output=True, text=True).stdout
+    return any(family.lower() == n.strip().lower() for line in out.splitlines() for n in line.split(","))
+
+
+# ---------------------------------------------------------------- svg
+
+def parse_svg(path: Path) -> ET.Element:
+    try:
+        root = ET.parse(path).getroot()
+    except ET.ParseError as e:
+        raise SystemExit(f"{path} is not valid SVG/XML: {e}")
+    clean(root)
+    # Shapes without a fill render black; make that explicit so recolouring reaches them.
+    return _variants.with_implicit_fill(root)
+
+
+def clean(el: ET.Element) -> None:
+    """Drop editor namespaces and metadata; they are noise inline in HTML."""
+    for child in list(el):
+        ns = child.tag[1:].split("}")[0] if child.tag.startswith("{") else SVG_NS
+        local = child.tag.split("}")[-1]
+        if ns not in KEEP_NS or local in ("metadata", "title", "desc"):
+            el.remove(child)
+            continue
+        clean(child)
+    for k in list(el.attrib):
+        if k.startswith("{") and k[1:].split("}")[0] not in KEEP_NS:
+            del el.attrib[k]
+
+
+def viewbox(root: ET.Element) -> tuple[float, float, float, float]:
+    vb = _variants.viewbox(root)
+    if vb:
+        return tuple(vb)
+    w = float(re.sub(r"[^\d.]", "", root.get("width", "100")) or 100)
+    h = float(re.sub(r"[^\d.]", "", root.get("height", "100")) or 100)
+    return (0.0, 0.0, w, h)
+
+
+def tostring(root: ET.Element) -> str:
+    return ET.tostring(root, encoding="unicode")
+
+
+def find_id(root: ET.Element, ident: str):
+    for el in root.iter():
+        if el.get("id") == ident:
+            return el
+    return None
+
+
+def only_group(root: ET.Element, ident: str):
+    """A copy with everything but the element `ident` hidden."""
+    out = copy.deepcopy(root)
+    target = find_id(out, ident)
+    if target is None:
+        return None
+    parents = {c: p for p in out.iter() for c in p}
+    path, n = [], target
+    while n is not None:
+        path.append(n)
+        n = parents.get(n)
+    for node in path[1:]:
+        for child in node:
+            local = child.tag.split("}")[-1]
+            if child not in path and local not in ("defs", "style", "linearGradient",
+                                                   "radialGradient", "clipPath", "mask"):
+                child.set("display", "none")
+    return out
+
+
+# A colour no logo uses, so the browser fallback can tell drawing from ground.
+KEY = (255, 0, 255)
+
+
+def _rasterise(svg_text: str, width: int, aspect: float | None = None) -> bytes | None:
+    """PNG bytes of the SVG. With `aspect`, falls back to the browser on a
+    keyed ground when no SVG rasteriser is installed: measuring must not
+    depend on an optional tool when a required one can do it."""
+    with tempfile.TemporaryDirectory(prefix="slm-id-") as d:
+        src, out = Path(d, "m.svg"), Path(d, "m.png")
+        src.write_text(svg_text)
+        if shutil.which("resvg"):
+            cmd = ["resvg", str(src), str(out), "--width", str(width)]
+        elif shutil.which("rsvg-convert"):
+            cmd = ["rsvg-convert", "-w", str(width), str(src), "-o", str(out)]
+        elif shutil.which("inkscape"):
+            cmd = ["inkscape", "--export-type=png", f"--export-filename={out}", "-w", str(width), str(src)]
+        elif aspect:
+            h = max(1, round(width / aspect))
+            page_ = Path(d, "m.html")
+            page_.write_text(f'<!doctype html><body style="margin:0;background:#{KEY[0]:02x}{KEY[1]:02x}{KEY[2]:02x}">'
+                             f'<img src="{src.as_uri()}" style="display:block;width:{width}px;height:{h}px"></body>')
+            try:
+                browser.screenshot(page_, out, width, h)
+            except RuntimeError:
+                return None
+            return out.read_bytes() if out.exists() else None
+        else:
+            return None
+        subprocess.run(cmd, capture_output=True, timeout=60)
+        return out.read_bytes() if out.exists() else None
+
+
+def _png_alpha_bbox(data: bytes):
+    """Bounding box of drawn pixels in an 8-bit PNG: non-transparent where
+    there is alpha, not the KEY colour where there is not (browser fallback).
+
+    Written against the stdlib so measuring needs no Pillow."""
+    if not data or data[:8] != b"\x89PNG\r\n\x1a\n":
+        return None
+    pos, idat, w = 8, b"", 0
+    while pos < len(data):
+        n, = struct.unpack(">I", data[pos:pos + 4])
+        kind = data[pos + 4:pos + 8]
+        body = data[pos + 8:pos + 8 + n]
+        if kind == b"IHDR":
+            w, h, depth, ctype, _, _, interlace = struct.unpack(">IIBBBBB", body)
+        elif kind == b"IDAT":
+            idat += body
+        pos += 12 + n
+    if not w or depth != 8 or ctype not in (2, 4, 6) or interlace:
+        return None
+    bpp = {6: 4, 4: 2, 2: 3}[ctype]
+    raw = zlib.decompress(idat)
+    stride = w * bpp
+    prev = bytearray(stride)
+    x0, y0, x1, y1 = w, h, -1, -1
+    i = 0
+    for y in range(h):
+        f = raw[i]
+        line = bytearray(raw[i + 1:i + 1 + stride])
+        i += 1 + stride
+        if f == 1:
+            for k in range(bpp, stride):
+                line[k] = (line[k] + line[k - bpp]) & 255
+        elif f == 2:
+            for k in range(stride):
+                line[k] = (line[k] + prev[k]) & 255
+        elif f == 3:
+            for k in range(stride):
+                left = line[k - bpp] if k >= bpp else 0
+                line[k] = (line[k] + ((left + prev[k]) >> 1)) & 255
+        elif f == 4:
+            for k in range(stride):
+                a = line[k - bpp] if k >= bpp else 0
+                b_, c = prev[k], prev[k - bpp] if k >= bpp else 0
+                p = a + b_ - c
+                pa, pb, pc = abs(p - a), abs(p - b_), abs(p - c)
+                pr = a if pa <= pb and pa <= pc else (b_ if pb <= pc else c)
+                line[k] = (line[k] + pr) & 255
+        if ctype == 2:
+            drawn = [abs(line[k] - KEY[0]) + abs(line[k + 1] - KEY[1]) + abs(line[k + 2] - KEY[2]) > 60
+                     for k in range(0, stride, 3)]
+        else:
+            drawn = [v > 8 for v in line[bpp - 1::bpp]]
+        if any(drawn):
+            xs = [k for k, v in enumerate(drawn) if v]
+            x0, x1 = min(x0, xs[0]), max(x1, xs[-1])
+            y0 = min(y0, y)
+            y1 = y
+        prev = line
+    if x1 < 0:
+        return None
+    return x0, y0, x1 + 1, y1 + 1, w, h
+
+
+def measure(root: ET.Element):
+    """Visible bounds in viewBox units, or None when nothing can rasterise."""
+    vb = viewbox(root)
+    width = 900
+    box = _png_alpha_bbox(_rasterise(tostring(root), width, aspect=vb[2] / vb[3]) or b"")
+    if not box:
+        return None
+    x0, y0, x1, y1, pw, ph = box
+    sx, sy = vb[2] / pw, vb[3] / ph
+    return (vb[0] + x0 * sx, vb[1] + y0 * sy, (x1 - x0) * sx, (y1 - y0) * sy)
+
+
+def recolour(root: ET.Element, mapping: dict[str, str]) -> ET.Element:
+    """Swap exact colours, leave the rest: ink becomes paper, accent stays."""
+    out = copy.deepcopy(root)
+    low = {k.lower(): v for k, v in mapping.items()}
+
+    def swap(v):
+        return low.get(v.strip().lower(), v) if v else v
+    for el in out.iter():
+        for a in ("fill", "stroke", "stop-color"):
+            if el.get(a):
+                el.set(a, swap(el.get(a)))
+        st = el.get("style")
+        if st:
+            el.set("style", re.sub(r"(fill|stroke|stop-color)\s*:\s*([^;]+)",
+                                   lambda m: f"{m.group(1)}:{swap(m.group(2))}", st))
+    return out
+
+
+def svg_colours(root: ET.Element) -> set[str]:
+    found = set()
+    for el in root.iter():
+        for a in ("fill", "stroke", "stop-color"):
+            c = _contrast.parse_colour(el.get(a))
+            if c:
+                found.add(hexof(c))
+        for m in re.finditer(r"(?:fill|stroke|stop-color)\s*:\s*([^;]+)", el.get("style") or ""):
+            c = _contrast.parse_colour(m.group(1))
+            if c:
+                found.add(hexof(c))
+    return found
+
+
+class Mark:
+    """One logo drawing plus its measured visible bounds."""
+
+    def __init__(self, root: ET.Element, label: str, bbox=None):
+        self.root, self.label = root, label
+        self.vb = viewbox(root)
+        self.box = bbox or measure(root) or self.vb
+        self.aspect = self.box[2] / self.box[3] if self.box[3] else 1.0
+
+    def variant(self, root: ET.Element, label: str) -> "Mark":
+        return Mark(root, label, bbox=self.box)
+
+    def svg(self, w: float | None = None, h: float | None = None, unit: str = "mm",
+            cls: str = "", style: str = "", pad: float = 0.0, stretch: float = 1.0) -> str:
+        """Inline SVG cropped to the visible bounds. Ids are prefixed per call
+        because two inline copies of one logo in a page would share ids, and a
+        recoloured gradient would then paint the other copy."""
+        global _uid
+        _uid += 1
+        r = copy.deepcopy(self.root)
+        pre = f"m{_uid}-"
+        ids = {el.get("id") for el in r.iter() if el.get("id")}
+        for el in r.iter():
+            if el.get("id"):
+                el.set("id", pre + el.get("id"))
+            for k, v in list(el.attrib.items()):
+                if "url(#" in v:
+                    el.set(k, re.sub(r"url\(#([^)]+)\)",
+                                     lambda m: f"url(#{pre}{m.group(1)})" if m.group(1) in ids else m.group(0), v))
+                if k in (f"{{{XLINK_NS}}}href", "href") and v.startswith("#") and v[1:] in ids:
+                    el.set(k, "#" + pre + v[1:])
+        x, y, bw, bh = self.box
+        px, py = bw * pad, bh * pad
+        r.set("viewBox", f"{x - px:.3f} {y - py:.3f} {bw + 2 * px:.3f} {bh + 2 * py:.3f}")
+        for k in ("width", "height", "x", "y", "id"):
+            r.attrib.pop(k, None)
+        ar = (bw + 2 * px) / (bh + 2 * py)
+        if w is None and h is None:
+            h = 10
+        if w is None:
+            w = h * ar * stretch
+        if h is None:
+            h = w / ar / stretch
+        r.set("preserveAspectRatio", "none" if stretch != 1.0 else "xMidYMid meet")
+        r.set("style", f"width:{w:.3f}{unit};height:{h:.3f}{unit};display:block;{style}")
+        if cls:
+            r.set("class", cls)
+        r.set("aria-label", self.label)
+        r.set("role", "img")
+        return tostring(r)
+
+    def fit(self, max_w: float, max_h: float, area: float | None = None) -> tuple[float, float]:
+        """Size inside a box, optionally capped by area so a long lockup and a
+        compact one carry the same visual weight on the same piece."""
+        w = max_w
+        h = w / self.aspect
+        if h > max_h:
+            h, w = max_h, max_h * self.aspect
+        if area and w * h > area:
+            k = math.sqrt(area / (w * h))
+            w, h = w * k, h * k
+        return w, h
+
+
+_uid = 0
+
+
+def build_marks(b: dict) -> dict:
+    pal = b["palette"]
+    ink, paper, accent = pal["ink"], pal["paper"], pal["accent"]
+    L = b["_logo"]
+    lock_root = parse_svg(L["lockup"])
+    lockup = Mark(lock_root, b["name"])
+    if lockup.box == lockup.vb:
+        note("nothing could rasterise the logo, so clear space and minimum size use the "
+             "viewBox, which may include padding")
+
+    # where the icon sits inside the lockup, for clear space and min size
+    icon_in_lock, word_in_lock = None, None
+    g = only_group(lock_root, "icon")
+    if g is not None:
+        icon_in_lock = measure(g)
+    g = only_group(lock_root, "wordmark")
+    if g is not None:
+        word_in_lock = measure(g)
+    # a small line under the name (tagline, descriptor) is the first thing to vanish
+    g = only_group(lock_root, "descriptor")
+    desc_in_lock = measure(g) if g is not None else None
+    if icon_in_lock is None:
+        note('the lockup has no measurable <g id="icon">; clear space is derived from the '
+             "lockup height instead of the mark")
+
+    if "icon" in L:
+        icon = Mark(parse_svg(L["icon"]), b["name"])
+    elif icon_in_lock:
+        icon = Mark(only_group(lock_root, "icon"), b["name"], bbox=icon_in_lock)
+        note("logo.icon missing: the icon is cut from the lockup's icon group")
+    else:
+        icon = lockup
+        note("logo.icon missing and no icon group: square pieces use the lockup")
+
+    def reversed_of(mark: Mark, key: str, what: str) -> Mark:
+        if key in L:
+            return Mark(parse_svg(L[key]), b["name"])
+        cols = svg_colours(mark.root)
+        if hexof(rgb(ink)) in cols:
+            note(f"logo.{key} missing: derived by turning the ink ({ink}) into paper ({paper}) in the {what}")
+            return mark.variant(recolour(mark.root, {ink: paper, hexof(rgb(ink)): paper}), b["name"])
+        note(f"logo.{key} missing and the {what} does not use the palette ink: derived as one-colour paper")
+        return mark.variant(_variants.monochrome(mark.root, paper), b["name"])
+
+    lockup_rev = reversed_of(lockup, "lockup_reversed", "lockup")
+    icon_rev = reversed_of(icon, "icon_reversed", "icon")
+    # A reversed file may carry its own padding. Keep the original's measured crop only when both
+    # files share one viewBox; a supplied file with another viewBox keeps its own measurement.
+    for rev, orig in ((lockup_rev, lockup), (icon_rev, icon)):
+        if rev.vb == orig.vb:
+            rev.box, rev.aspect = orig.box, orig.aspect
+
+    on_accent = paper if ratio(paper, accent) >= ratio(ink, accent) else ink
+    m = {
+        "lockup": lockup, "lockup_rev": lockup_rev, "icon": icon, "icon_rev": icon_rev,
+        "mono_dark": (Mark(parse_svg(L["mono_dark"]), b["name"]) if "mono_dark" in L
+                      else lockup.variant(_variants.monochrome(lock_root, ink), b["name"])),
+        "mono_light": (Mark(parse_svg(L["mono_light"]), b["name"]) if "mono_light" in L
+                       else lockup.variant(_variants.monochrome(lock_root, paper), b["name"])),
+        "lockup_on_accent": lockup.variant(_variants.monochrome(lock_root, on_accent), b["name"]),
+        "icon_on_accent": icon.variant(_variants.monochrome(icon.root, on_accent), b["name"]),
+        "icon_mono_dark": icon.variant(_variants.monochrome(icon.root, ink), b["name"]),
+        "icon_in_lock": icon_in_lock, "word_in_lock": word_in_lock, "desc_in_lock": desc_in_lock,
+    }
+    for k in ("mono_dark", "mono_light"):
+        m[k].box, m[k].aspect = lockup.box, lockup.aspect
+    return m
+
+
+def tone(mark: Mark, colour: str) -> Mark:
+    return mark.variant(_variants.monochrome(mark.root, colour), mark.label)
+
+
+# ---------------------------------------------------------------- context
+
+def context(b: dict, marks: dict, layout: str) -> dict:
+    pal = b["palette"]
+    ink, paper, accent = pal["ink"], pal["paper"], pal["accent"]
+    accent2 = pal.get("accent2") or mix(accent, ink, 0.35)
+    on_accent = paper if ratio(paper, accent) >= ratio(ink, accent) else ink
+    # Small type in the accent only where it reads as text (WCAG 4.5:1);
+    # otherwise the accent is kept for rules and marks.
+    accent_text = accent if ratio(accent, paper) >= 4.5 else ink
+    accent_on_ink = accent if ratio(accent, ink) >= 4.5 else paper
+    c = b["contact"]
+    addr = c.get("address", "")
+    parts = [p.strip() for p in addr.split(",") if p.strip()]
+    if len(parts) > 2:
+        addr_lines = [parts[0], ", ".join(parts[1:])]
+    else:
+        addr_lines = parts
+    e = html.escape
+    v = {
+        "ink": ink, "paper": paper, "accent": accent, "accent2": accent2,
+        "on_accent": on_accent, "accent_text": accent_text, "accent_on_ink": accent_on_ink,
+        "muted": mix_to_contrast(ink, paper, paper, 5.0),
+        "muted_on_ink": mix_to_contrast(paper, ink, ink, 5.0),
+        "muted_on_accent": mix_to_contrast(on_accent, accent, accent, 4.5),
+        "rule": mix(paper, ink, 0.16),
+        "rule_on_ink": mix(ink, paper, 0.22),
+        "tone_accent": mix(accent, on_accent, 0.13),
+        "tone_ink": mix(ink, paper, 0.07),
+        "tone_paper": mix(paper, accent, 0.10),
+        "name": e(b.get("name", "")), "tagline": e(b.get("tagline") or b.get("name", "")),
+        "person": e(c.get("person", "")), "role": e(c.get("role", "")),
+        "email": e(c.get("email", "")), "phone": e(c.get("phone", "")),
+        "web": e(c.get("web", "")), "address": e(addr),
+        "address_br": "<br>".join(e(p) for p in addr_lines),
+        "layout": layout, "year": str(_dt.date.today().year),
+    }
+    return v
+
+
+def css_vars(v: dict, fam: dict) -> str:
+    keys = ("ink", "paper", "accent", "accent2", "on_accent", "accent_text", "accent_on_ink",
+            "muted", "muted_on_ink", "muted_on_accent", "rule", "rule_on_ink",
+            "tone_accent", "tone_ink", "tone_paper")
+    lines = [f"--{k.replace('_', '-')}:{v[k]};" for k in keys]
+    lines.append(f"--font-display:{fam['display'][0]};--w-display:{fam['display'][1]};")
+    lines.append(f"--font-text:{fam['text'][0]};--w-text:{fam['text'][1]};")
+    return ":root{" + "".join(lines) + "}"
+
+
+def tpl(name: str) -> Template:
+    p = ASSETS / name
+    if not p.exists():
+        raise SystemExit(f"template {p} is missing; reinstall the skill")
+    return Template(p.read_text())
+
+
+def page(title: str, css_files: list[str], body: str, ctx: dict, extra_css: str = "",
+         body_class: str = "") -> str:
+    css = "\n".join((ASSETS / f).read_text() for f in css_files)
+    return tpl("shell.html").substitute(
+        title=html.escape(title), fontface=ctx["_fontface"], vars=ctx["_vars"], css=css,
+        extra=extra_css, body=body, body_class=f"layout-{ctx['layout']} {body_class}".strip())
+
+
+# ---------------------------------------------------------------- print sheets
+
+def sheet(trim: tuple[float, float], bleed: float, marks: bool, content: str, ground: str,
+          mode: str) -> tuple[str, str]:
+    """Wrap trim-space content for print (bleed, slug, crop marks) or flat PNG.
+
+    Crop marks start one bleed outside the trim, so they never print into the
+    bleed, and are 0.3 pt: above the 0.25 pt floor a press holds."""
+    tw, th = trim
+    if mode == "flat":
+        bleed, slug = 0.0, 0.0
+    else:
+        slug = (bleed + 6.0) if marks else 0.0
+        slug = max(slug, bleed)
+    off = slug - bleed  # bleed box origin inside the page
+    pw, ph = tw + 2 * slug, th + 2 * slug
+    marks_svg = ""
+    if mode != "flat" and marks:
+        segs = []
+        L, gap = 5.0, bleed
+        for x in (slug, slug + tw):
+            segs.append((x, slug - gap - L, x, slug - gap))
+            segs.append((x, slug + th + gap, x, slug + th + gap + L))
+        for y in (slug, slug + th):
+            segs.append((slug - gap - L, y, slug - gap, y))
+            segs.append((slug + tw + gap, y, slug + tw + gap + L, y))
+        lines = "".join(f'<line x1="{a:.3f}" y1="{b_:.3f}" x2="{c:.3f}" y2="{d:.3f}"/>'
+                        for a, b_, c, d in segs)
+        marks_svg = (f'<svg class="marks" viewBox="0 0 {pw:.3f} {ph:.3f}" '
+                     f'style="position:absolute;left:0;top:0;width:{pw:.3f}mm;height:{ph:.3f}mm">'
+                     f'<g stroke="#000" stroke-width="{0.3 * MM_PER_IN / 72:.4f}" fill="none">{lines}</g></svg>')
+    body = (f'<div class="sheet" style="width:{pw:.3f}mm;height:{ph:.3f}mm">'
+            f'<div class="bleedbox" style="left:{off:.3f}mm;top:{off:.3f}mm;'
+            f'width:{tw + 2 * bleed:.3f}mm;height:{th + 2 * bleed:.3f}mm;background:{ground}">'
+            f'<div class="trim" style="left:{bleed:.3f}mm;top:{bleed:.3f}mm;width:{tw:.3f}mm;height:{th:.3f}mm">'
+            f'{content}</div></div>{marks_svg}</div>')
+    css = f"@page{{size:{pw:.3f}mm {ph:.3f}mm;margin:0}}"
+    return body, css
+
+
+class Renderer:
+    def __init__(self, out: Path, src: Path):
+        self.out, self.src = out, src
+        self.times: list[tuple[str, float]] = []
+
+    def _write(self, name: str, text: str) -> Path:
+        p = self.src / name
+        p.write_text(text)
+        return p
+
+    def pdf(self, name: str, html_text: str, target: str) -> None:
+        t0 = time.time()
+        browser.pdf(self._write(name, html_text), self.out / target)
+        self.times.append((target, time.time() - t0))
+
+    def png(self, name: str, html_text: str, target: str, w: int, h: int, scale: float = 1.0) -> None:
+        t0 = time.time()
+        browser.screenshot(self._write(name, html_text), self.out / target, w, h, scale)
+        self.times.append((target, time.time() - t0))
+
+
+def flat_zoom_css(trim_w: float, target_px: int) -> tuple[str, int]:
+    """Zoom so the trim is `target_px` wide: the PNG is the piece at its own
+    ratio, at roughly 350 dpi for a card, without depending on fractional
+    device scale factors."""
+    k = target_px / trim_w / PX_PER_MM
+    return f"html{{zoom:{k:.6f}}}", target_px
+
+
+# ---------------------------------------------------------------- pieces
+
+def piece_print(r: Renderer, ctx: dict, kind: str, trim, bleed, content_fn, ground: str,
+                stem: str, flat_px: int, css: list[str], marks: bool = True,
+                pdf_name: str | None = None, extra_png: dict | None = None) -> None:
+    for mode in ("print", "flat"):
+        content = content_fn(mode)
+        body, pcss = sheet(trim, bleed, marks, content, ground, mode)
+        if mode == "flat":
+            zc, w = flat_zoom_css(trim[0], flat_px)
+            h = round(flat_px * trim[1] / trim[0])
+            doc = page(stem, css, body, ctx, extra_css=pcss + zc, body_class=f"flat {kind}")
+            r.png(f"{stem}-flat.html", doc, f"{stem}.png", w, h)
+        else:
+            doc = page(stem, css, body, ctx, extra_css=pcss, body_class=f"print {kind}")
+            r.pdf(f"{stem}.html", doc, pdf_name or f"{stem}.pdf")
+
+
+def do_card(r: Renderer, b: dict, m: dict, ctx: dict, marks: bool) -> None:
+    std = PAPER[b["paper_standard"]]
+    tw, th = std["card"]
+    layout = ctx["layout"]
+    v = ctx
+
+    def front(mode):
+        if layout == "a":
+            lw, lh = m["lockup"].fit(36, 8.5, area=150)
+            logo = m["lockup"].svg(lw, lh, cls="card-logo")
+            return tpl("card-front.html").substitute(v, logo=logo, icon="")
+        iw, ih = m["icon"].fit(9, 9)
+        return tpl("card-front.html").substitute(v, logo="", icon=m["icon"].svg(iw, ih, cls="card-icon"))
+
+    def back(mode):
+        if layout == "a":
+            lw, lh = m["lockup_rev"].fit(44, 16, area=230)
+            return tpl("card-back.html").substitute(v, logo=m["lockup_rev"].svg(lw, lh, cls="back-logo"),
+                                                    big="")
+        lw, lh = m["lockup_on_accent"].fit(30, 7, area=110)
+        big_h = th * 1.15
+        big = tone(m["icon"], v["tone_accent"]).svg(h=big_h, cls="back-big")
+        return tpl("card-back.html").substitute(v, logo=m["lockup_on_accent"].svg(lw, lh, cls="back-logo"),
+                                                big=big)
+    back_ground = v["ink"] if layout == "a" else v["accent"]
+    piece_print(r, ctx, "card front", (tw, th), std["bleed"], front, v["paper"],
+                "business-card-front", 1200, ["base.css", "card.css"], marks)
+    piece_print(r, ctx, "card back", (tw, th), std["bleed"], back, back_ground,
+                "business-card-back", 1200, ["base.css", "card.css"], marks)
+
+
+SAMPLE_LETTER = """<p>Thank you for meeting with us last week. As promised, this letter sets out what we
+discussed and what happens next, so that everyone has the same picture before we begin.</p>
+<p>We will start with a short discovery phase of two weeks. During that time we gather what already
+exists, speak with the people who use it every day, and agree on what success looks like. At the end
+of it you receive a written summary and a plan you can hold us to.</p>
+<p>The plan is yours to change. If anything in it does not match what you expected, tell us and we will
+revise it before any further work is booked. We would rather spend an extra day agreeing than a month
+correcting.</p>
+<p>Please call or write whenever something is unclear. We look forward to working with you.</p>"""
+
+
+def do_letterhead(r: Renderer, b: dict, m: dict, ctx: dict, marks: bool) -> None:
+    std = PAPER[b["paper_standard"]]
+    tw, th = std["letter"]
+    v = dict(ctx)
+    iso = b["paper_standard"] == "iso"
+    # Fold and punch marks: DIN 5008 positions on A4, thirds on Letter.
+    folds = (105.0, 210.0) if iso else (th / 3, 2 * th / 3)
+    fold_html = "".join(f'<i class="fold" style="top:{y:.2f}mm"></i>' for y in folds)
+    fold_html += f'<i class="fold punch" style="top:{th / 2:.2f}mm"></i>'
+    lw, lh = m["lockup"].fit(52, 13, area=400)
+    big = tone(m["icon"], v["tone_paper"]).svg(h=150, cls="lh-big")
+    d = _dt.date.today()
+    # No %-d: it is not portable (Windows rejects it).
+    today = f"{d.day} {d.strftime('%B')} {d.year}" if iso else f"{d.strftime('%B')} {d.day}, {d.year}"
+
+    def first(mode, sample=False):
+        letter = ""
+        if sample:
+            letter = tpl("letter-sample.html").substitute(
+                v, date=today, body=SAMPLE_LETTER,
+                recipient="Jordan Lee<br>Northfield Partners<br>14 Market Square<br>Riverton")
+        return tpl("letterhead.html").substitute(
+            v, logo=m["lockup"].svg(lw, lh, cls="lh-logo"), big=big if v["layout"] == "b" else "",
+            folds=fold_html, letter=letter)
+
+    def cont(mode):
+        iw, ih = m["icon"].fit(9, 9)
+        return tpl("letterhead-continuation.html").substitute(
+            v, icon=m["icon"].svg(iw, ih, cls="lh-icon"), folds=fold_html,
+            big="")
+
+    css = ["base.css", "letterhead.css"]
+    t0 = time.time()
+    pages_trim = [sheet((tw, th), 0, False, first("print"), v["paper"], "flat")[0],
+                  sheet((tw, th), 0, False, cont("print"), v["paper"], "flat")[0]]
+    doc = page("letterhead", css, "".join(pages_trim), ctx,
+               extra_css=f"@page{{size:{tw}mm {th}mm;margin:0}}", body_class="print letterhead")
+    r.pdf("letterhead.html", doc, "letterhead.pdf")
+    bleed_pages = [sheet((tw, th), std["bleed"], marks, first("print"), v["paper"], "print"),
+                   sheet((tw, th), std["bleed"], marks, cont("print"), v["paper"], "print")]
+    doc = page("letterhead-print", css, "".join(p[0] for p in bleed_pages), ctx,
+               extra_css=bleed_pages[0][1], body_class="print letterhead")
+    r.pdf("letterhead-print.html", doc, "letterhead-print.pdf")
+    zc, w = flat_zoom_css(tw, 1700)
+    h = round(1700 * th / tw)
+    for stem, content in (("letterhead", first("flat", sample=True)), ("letterhead-continuation", cont("flat"))):
+        body, pcss = sheet((tw, th), 0, False, content, v["paper"], "flat")
+        r.png(f"{stem}-flat.html", page(stem, css, body, ctx, extra_css=pcss + zc,
+                                        body_class="flat letterhead"), f"{stem}.png", w, h)
+
+
+def do_envelope(r: Renderer, b: dict, m: dict, ctx: dict, marks: bool) -> None:
+    std = PAPER[b["paper_standard"]]
+    tw, th = std["envelope"]
+    v = ctx
+    if v["layout"] == "a":
+        lw, lh = m["lockup"].fit(48, 12, area=330)
+        logo = m["lockup"].svg(lw, lh, cls="env-logo")
+    else:
+        iw, ih = m["icon"].fit(16, 16)
+        logo = m["icon"].svg(iw, ih, cls="env-logo")
+    content = tpl("envelope.html").substitute(v, logo=logo)
+    css = ["base.css", "envelope.css"]
+    body, pcss = sheet((tw, th), 0, False, content, v["paper"], "flat")
+    r.pdf("envelope.html", page("envelope", css, body, ctx, extra_css=pcss, body_class="print envelope"),
+          "envelope.pdf")
+    zc, w = flat_zoom_css(tw, 1600)
+    h = round(1600 * th / tw)
+    r.png("envelope-flat.html", page("envelope", css, body, ctx, extra_css=pcss + zc,
+                                     body_class="flat envelope"), "envelope.png", w, h)
+
+
+def raster_logo(mark: Mark, png: Path, width_px: int, ground: str | None = None) -> None:
+    """A PNG for e-mail. Transparent when a rasteriser can, because mail
+    clients paint their own background, dark mode included."""
+    svg = mark.svg(w=width_px, unit="px")
+    svg = svg.replace("<svg ", f'<svg xmlns="{SVG_NS}" ', 1) if "xmlns=" not in svg.split(">")[0] else svg
+    m = re.search(r"width:([\d.]+)px;height:([\d.]+)px", svg)
+    svg = re.sub(r'style="[^"]*"', f'width="{m.group(1)}" height="{m.group(2)}"', svg, count=1)
+    data = _rasterise(svg, width_px)
+    if data:
+        png.write_bytes(data)
+        return
+    h = round(float(m.group(2)))
+    tmp = png.with_suffix(".html")
+    tmp.write_text(f'<!doctype html><body style="margin:0;background:{ground or "#fff"}">{svg}</body>')
+    browser.screenshot(tmp, png, width_px, h)
+    tmp.unlink()
+    note("no SVG rasteriser: the e-mail logo PNGs have an opaque background")
+
+
+def do_signature(r: Renderer, b: dict, m: dict, ctx: dict) -> None:
+    v = ctx
+    t0 = time.time()
+    lw, lh = m["lockup"].fit(200, 44, area=200 * 40)
+    raster_logo(m["lockup"], r.out / "email-signature-logo.png", round(lw * 2))
+    raster_logo(m["icon"], r.out / "email-signature-icon.png", 128)
+    icon_h = round(64 / m["icon"].aspect)
+    fonts_text = SYSTEM_SANS.replace('"', "'")
+    ink, link = v["ink"], v["accent_text"]
+
+    def fill(logo_src, icon_src):
+        return tpl("signature.html" if v["layout"] == "a" else "signature-b.html").substitute(
+            v, logo_src=logo_src, icon_src=icon_src, logo_w=round(lw), logo_h=round(lh),
+            icon_w=64, icon_h=icon_h, font=fonts_text, link=link, tel=re.sub(r"[^\d+]", "", v["phone"]),
+            web_href="https://" + re.sub(r"^https?://", "", html.unescape(v["web"])))
+    host = "https://YOUR-SITE.example/brand"
+    snippet = fill(f"{host}/email-signature-logo.png", f"{host}/email-signature-icon.png")
+    (r.out / "email-signature.html").write_text(snippet)
+    preview = fill("email-signature-logo.png", "email-signature-icon.png")
+    pv = (f'<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;padding:40px;'
+          f'background:#fff">{preview}</body></html>')
+    p = r.out / "email-signature-preview.html"
+    p.write_text(pv)
+    browser.screenshot(p, r.out / "email-signature.png", 620, 230 if v["layout"] == "b" else 190, 2)
+    r.times.append(("email-signature.*", time.time() - t0))
+
+
+def do_social(r: Renderer, b: dict, m: dict, ctx: dict) -> None:
+    v = ctx
+    (r.out / "social").mkdir(parents=True, exist_ok=True)
+    lay = v["layout"]
+    ink_ground = v["ink"]
+    for key, (w, h) in SOCIAL.items():
+        parts = dict(v, W=w, H=h)
+        if key == "avatar":
+            # The mark's diagonal stays inside 68% of the circle the platforms
+            # crop to, so a square mark keeps its corners and a round one
+            # does not look lost: optical padding from the mark's own bounds.
+            ar = m["icon"].aspect
+            diag = 0.68 * w
+            ih = diag / math.sqrt(1 + ar * ar)
+            mk = m["icon"] if lay == "a" else m["icon_on_accent"]
+            parts["mark"] = mk.svg(h=ih, unit="px", cls="center")
+        elif key in ("x-header", "linkedin-cover"):
+            lw, lh = (m["lockup_rev"] if lay == "b" else m["lockup"]).fit(w * 0.30, h * 0.20, area=w * h * 0.03)
+            parts["logo"] = (m["lockup_rev"] if lay == "b" else m["lockup"]).svg(lw, lh, unit="px", cls="logo")
+            big = tone(m["icon"], v["accent"] if lay == "b" else v["tone_paper"])
+            parts["big"] = big.svg(h=h * 1.7, unit="px", cls="big")
+        elif key == "og-image":
+            if lay == "a":
+                lw, lh = m["lockup"].fit(w * 0.56, h * 0.26, area=w * h * 0.07)
+                parts["logo"] = m["lockup"].svg(lw, lh, unit="px", cls="logo")
+                parts["big"] = ""
+            else:
+                lw, lh = m["lockup_rev"].fit(w * 0.42, h * 0.16, area=w * h * 0.035)
+                parts["logo"] = m["lockup_rev"].svg(lw, lh, unit="px", cls="logo")
+                parts["big"] = tone(m["icon"], v["tone_accent"]).svg(h=h * 1.25, unit="px", cls="big")
+        elif key == "instagram-post":
+            mk = m["lockup"] if lay == "a" else m["lockup_on_accent"]
+            lw, lh = mk.fit(w * 0.36, h * 0.07, area=w * h * 0.012)
+            parts["logo"] = mk.svg(lw, lh, unit="px", cls="logo")
+            parts["big"] = (tone(m["icon"], v["tone_accent"]).svg(h=h * 0.95, unit="px", cls="big")
+                            if lay == "b" else "")
+        elif key == "slide-title":
+            mk = m["lockup"] if lay == "a" else m["lockup_rev"]
+            lw, lh = mk.fit(w * 0.2, h * 0.07, area=w * h * 0.008)
+            parts["logo"] = mk.svg(lw, lh, unit="px", cls="logo")
+            parts["big"] = (tone(m["icon"], v["accent"]).svg(h=h * 1.2, unit="px", cls="big")
+                            if lay == "b" else
+                            tone(m["icon"], v["tone_paper"]).svg(h=h * 0.9, unit="px", cls="big"))
+        body = tpl(f"social-{key}.html").substitute(parts)
+        doc = page(key, ["base.css", "social.css"], body, ctx,
+                   extra_css=f"html,body{{width:{w}px;height:{h}px;overflow:hidden}}",
+                   body_class=f"social {key}")
+        r.png(f"social-{key}.html", doc, f"social/{key}.png", w, h)
+    _ = ink_ground
+
+
+# ---------------------------------------------------------------- guidelines
+
+def cmyk_table(hexes: list[str]) -> tuple[list, str]:
+    """CMYK by gamut.py's ICC round trip when it can; a labelled naive
+    conversion otherwise. Never a bare number that looks measured."""
+    try:
+        import gamut
+    except Exception:  # noqa: BLE001
+        gamut = None
+    if gamut and shutil.which("transicc"):
+        cmyk = gamut.first_existing(gamut.CMYK_CANDIDATES)
+        srgb = gamut.first_existing(gamut.SRGB_CANDIDATES)
+        lab = gamut.first_existing(gamut.LAB_CANDIDATES)
+        if cmyk and srgb and lab:
+            t, s, a = gamut.roundtrip(hexes, srgb, cmyk, lab)
+            if len(t) == len(s) == len(a) == len(hexes):
+                rows = [(sep, gamut.de2000(tt, aa)) for sep, tt, aa in zip(s, t, a)]
+                return rows, (f"CMYK from an ICC round trip through {os.path.basename(cmyk)}, a generic "
+                              "coated profile, not your printer's. dE is how far the colour moves on "
+                              "press; under 2 is invisible side by side. Re-run with the printer's profile "
+                              "when there is a job.")
+    rows = []
+    for h in hexes:
+        r_, g_, b_ = (c / 255 for c in rgb(h))
+        k = 1 - max(r_, g_, b_)
+        if k >= 1:
+            rows.append(([0, 0, 0, 100], None))
+            continue
+        rows.append(([(1 - x - k) / (1 - k) * 100 for x in (r_, g_, b_)] + [k * 100], None))
+    note("CMYK values are approximate: transicc (liblcms2-utils) or an ICC profile is missing, "
+         "so they are a naive formula with no press profile")
+    return rows, ("CMYK values are approximate: they come from a naive formula, not a press profile, "
+                  "because transicc (liblcms2-utils) is not installed. Ask the printer for a proof.")
+
+
+def do_guidelines(r: Renderer, b: dict, m: dict, ctx: dict, fam: dict, out: Path) -> None:
+    std = PAPER[b["paper_standard"]]
+    gw, gh = std["guide"]
+    v = dict(ctx)
+    pal = b["palette"]
+    lock = m["lockup"]
+    bx, by, bw, bh = lock.box
+
+    # Clear space and minimum size, from the measured drawing
+    if m["icon_in_lock"]:
+        unit_src = m["icon_in_lock"][3]
+        x_rule = "half the height of the mark"
+    else:
+        unit_src = bh
+        x_rule = "half the height of the logo"
+    xu = unit_src / 2
+    icon_h_frac = (m["icon_in_lock"][3] / bh) if m["icon_in_lock"] else 1.0
+    word_h_frac = (m["word_in_lock"][3] / bh) if m["word_in_lock"] else None
+    # The mark must be 16 px / 5 mm tall; the wordmark 8 px / 2 mm (about the
+    # cap height of 8 pt type). The lockup's minimum is whichever binds.
+    min_h_px = 16 / icon_h_frac
+    min_h_mm = 5 / icon_h_frac
+    if word_h_frac:
+        min_h_px = max(min_h_px, 8 / word_h_frac)
+        min_h_mm = max(min_h_mm, 2 / word_h_frac)
+    # The descriptor's caps at least 6 px / 1.5 mm (6 pt type); smaller, it prints as dots.
+    desc_h_frac = (m["desc_in_lock"][3] / bh) if m.get("desc_in_lock") else None
+    if desc_h_frac:
+        min_h_px = max(min_h_px, 6 / desc_h_frac)
+        min_h_mm = max(min_h_mm, 1.5 / desc_h_frac)
+    min_w_px = math.ceil(min_h_px * lock.aspect / 4) * 4
+    min_w_mm = math.ceil(min_h_mm * lock.aspect)
+    min_icon_px, min_icon_mm = 16, 5
+
+    # clear-space diagram: the lockup at a fixed height in mm
+    dh = 34.0
+    dw = dh * lock.aspect
+    if dw > 150:
+        dw, dh = 150, 150 / lock.aspect
+    xmm = xu / bh * dh
+    clear = tpl("g-clear.html").substitute(
+        v, logo=lock.svg(dw, dh), dw=f"{dw:.2f}", dh=f"{dh:.2f}", x=f"{xmm:.2f}",
+        ow=f"{dw + 2 * xmm:.2f}", oh=f"{dh + 2 * xmm:.2f}",
+        x_rule=x_rule, x_units=f"{xu:.0f}", lock_h_units=f"{bh:.0f}",
+        min_logo=lock.svg(min_w_mm, min_w_mm / lock.aspect),
+        min_icon=m["icon"].svg(*m["icon"].fit(min_icon_mm, min_icon_mm)),
+        min_w_mm=min_w_mm, min_w_px=min_w_px, min_icon_mm=min_icon_mm, min_icon_px=min_icon_px,
+        icon_pct=f"{icon_h_frac * 100:.0f}",
+        word_rule=("the wordmark at least 8 px / 2 mm tall (about the cap height of 8 pt type)"
+                   if word_h_frac else "the whole logo at least 8 px / 2 mm tall")
+        + (" and the line under the name at least 6 px / 1.5 mm tall" if desc_h_frac else ""))
+
+    # colours
+    names = [("Ink", pal["ink"]), ("Paper", pal["paper"]), ("Accent", pal["accent"])]
+    if pal.get("accent2"):
+        names.append(("Accent 2", pal["accent2"]))
+    rows, cmyk_note = cmyk_table([h for _, h in names])
+    sw = []
+    for (label, hx), (sep, de) in zip(names, rows):
+        r_, g_, b_ = rgb(hx)
+        fg = pal["paper"] if ratio(pal["paper"], hx) >= ratio(pal["ink"], hx) else pal["ink"]
+        de_txt = "" if de is None else (f'<span class="de">dE {de:.1f}'
+                                         + (" · shifts on press" if de >= 2 else "") + "</span>")
+        border = "outline:0.4pt solid var(--rule);outline-offset:-0.4pt;" if ratio(hx, pal["paper"]) < 1.3 else ""
+        sw.append(f'<div class="swatch"><div class="chip" style="{border}background:{hx};color:{fg}">'
+                  f'<span>{html.escape(label)}</span></div><dl>'
+                  f'<dt>HEX</dt><dd>{hx.upper()}</dd><dt>RGB</dt><dd>{r_} {g_} {b_}</dd>'
+                  f'<dt>CMYK{"*" if de is None else ""}</dt><dd>{" ".join(f"{x:.0f}" for x in sep)}{de_txt}</dd>'
+                  f'</dl></div>')
+    pairs = [("Ink on paper", pal["ink"], pal["paper"]), ("Accent on paper", pal["accent"], pal["paper"]),
+             ("Paper on accent", pal["paper"], pal["accent"]), ("Ink on accent", pal["ink"], pal["accent"]),
+             ("Accent on ink", pal["accent"], pal["ink"])]
+    prow = []
+    for label, fg, bg in pairs:
+        cr = ratio(fg, bg)
+        use = "body text" if cr >= 4.5 else ("large type, marks" if cr >= 3 else "do not use for type")
+        prow.append(f'<tr><td><span class="pair" style="background:{bg};color:{fg}">Aa</span></td>'
+                    f'<td>{label}</td><td class="num">{cr:.1f}:1</td><td>{use}</td></tr>')
+
+    # do / don't, generated from the actual logo
+    tw_, th_ = lock.fit(62, 22)
+    wrong = rotate_hue(pal["accent"], 150)
+    dont = [
+        ("Do not stretch or squash it.", f'<div class="ground" style="background:{pal["paper"]}">'
+         f'{lock.svg(tw_ * 0.92, th_ * 0.5, stretch=2.0)}</div>'),
+        ("Do not recolour it.", f'<div class="ground" style="background:{pal["paper"]}">'
+         f'{tone(lock, wrong).svg(tw_, th_)}</div>'),
+        ("Do not place it on a busy image.", f'<div class="ground busy">{lock.svg(tw_, th_)}</div>'),
+        ("Do not rotate it.", f'<div class="ground" style="background:{pal["paper"]}">'
+         f'{lock.svg(tw_, th_, style="transform:rotate(-14deg)")}</div>'),
+        ("Do not put the dark logo on a dark ground.", f'<div class="ground" style="background:{pal["ink"]}">'
+         f'{lock.svg(tw_, th_)}</div>'),
+        ("Do not add shadows or effects.", f'<div class="ground" style="background:{pal["paper"]}">'
+         f'{lock.svg(tw_, th_, style="filter:drop-shadow(1.2mm 1.2mm 0.8mm rgba(0,0,0,.45))")}</div>'),
+    ]
+    dos = [
+        ("Full colour on paper.", f'<div class="ground" style="background:{pal["paper"]}">{lock.svg(tw_, th_)}</div>'),
+        ("Reversed on ink.", f'<div class="ground" style="background:{pal["ink"]}">{m["lockup_rev"].svg(tw_, th_)}</div>'),
+        ("One colour on the accent.", f'<div class="ground" style="background:{pal["accent"]}">'
+         f'{m["lockup_on_accent"].svg(tw_, th_)}</div>'),
+    ]
+    dont_html = "".join(f'<figure class="dd dont">{g}<figcaption><b>&#x2715;</b> {c}</figcaption></figure>'
+                        for c, g in dont)
+    do_html = "".join(f'<figure class="dd do">{g}<figcaption><b>&#x2713;</b> {c}</figcaption></figure>'
+                      for c, g in dos)
+
+    # variants page
+    vw, vh = lock.fit(66, 24)
+    iw, ih = m["icon"].fit(30, 30)
+    variants = [
+        ("Primary lockup", "Full colour, for paper and light grounds.", pal["paper"], lock.svg(vw, vh)),
+        ("Reversed lockup", "For ink and dark photographs.", pal["ink"], m["lockup_rev"].svg(vw, vh)),
+        ("One colour, dark", "Single-plate print, engraving, fax.", "#FFFFFF", m["mono_dark"].svg(vw, vh)),
+        ("One colour on the accent", "For the accent and other mid-tone grounds.", pal["accent"],
+         m["lockup_on_accent"].svg(vw, vh)),
+        ("Mark", "Avatars, favicons, app icons, where the name is already present.", pal["paper"],
+         m["icon"].svg(iw, ih)),
+        ("Mark, reversed", "The mark on ink.", pal["ink"], m["icon_rev"].svg(iw, ih)),
+    ]
+    var_html = "".join(f'<figure class="variant"><div class="ground" style="background:{g}">{s}</div>'
+                       f'<figcaption><b>{t}</b><span>{d}</span></figcaption></figure>'
+                       for t, d, g, s in variants)
+
+    # typography
+    dfam, tfam = fam["display"][2], fam["text"][2]
+    type_note = ""
+    if any("fall back to the system sans" in n for n in notes):
+        type_note = ('<p class="small warn">One of the brand faces is not available on the machine '
+                     "that rendered this document, so a system sans stands in for it here.</p>")
+
+    # applications
+    apps = []
+    for fn, label in (("business-card-front.png", "Business card, front"),
+                      ("business-card-back.png", "Business card, back"),
+                      ("letterhead.png", "Letterhead"), ("envelope.png", "Envelope"),
+                      ("social/og-image.png", "Link preview"), ("social/avatar.png", "Avatar")):
+        p = out / fn
+        if p.exists():
+            apps.append((os.path.relpath(p, out), label, fn))
+    mock_dir = out.parent / "mockups"
+    mocks = sorted(p for p in mock_dir.glob("**/*") if p.suffix.lower() in (".jpg", ".jpeg", ".png")) \
+        if mock_dir.exists() else []
+    app_html = ""
+    if apps:
+        app_html = "".join(f'<figure class="app app-{Path(fn).stem}"><img src="{html.escape(src)}" alt="">'
+                           f'<figcaption>{label}</figcaption></figure>' for src, label, fn in apps)
+    mock_html = ""
+    if mocks:
+        mock_html = "".join(f'<figure class="mock"><img src="{html.escape(os.path.relpath(p, out))}" alt="">'
+                            f'</figure>' for p in mocks[:6])
+
+    cw, ch = lock.fit(150, 40)
+    body = tpl("guidelines.html").substitute(
+        v, cover_logo=lock.svg(cw, ch), cover_logo_rev=m["lockup_rev"].svg(cw * 0.5, ch * 0.5),
+        cover_icon=tone(m["icon"], v["tone_ink"]).svg(h=gh * 1.3, cls="cover-big"),
+        variants=var_html, clear=clear, swatches="".join(sw), pairs="".join(prow), cmyk_note=html.escape(cmyk_note),
+        display_family=html.escape(dfam), text_family=html.escape(tfam),
+        display_weight=fam["display"][1], text_weight=fam["text"][1], type_note=type_note,
+        dont=dont_html, do=do_html, apps=app_html or '<p class="small">Render the other pieces first; '
+        "they appear here when they exist.</p>", mocks=mock_html,
+        mocks_class="" if mocks else "empty", date=_dt.date.today().strftime("%B %Y"),
+        standard=html.escape(f'{std["card_name"]} card, {std["letter_name"]}, {std["envelope_name"]} envelope'),
+        gw=gw, gh=gh, sector=html.escape(b.get("sector", "")))
+    fontface_rel, _ = font_setup(b, out)
+    vars_css = ctx["_vars"]
+    doc_ctx = dict(ctx, _fontface=fontface_rel, _vars=vars_css)
+    doc = page(f"{b['name']} brand guidelines", ["base.css", "guidelines.css"], body, doc_ctx,
+               extra_css=f"@page{{size:{gw}mm {gh}mm;margin:0}}.gpage{{width:{gw}mm;height:{gh}mm}}",
+               body_class="guidelines")
+    t0 = time.time()
+    hp = out / "brand-guidelines.html"
+    hp.write_text(doc)
+    browser.pdf(hp, out / "brand-guidelines.pdf")
+    r.times.append(("brand-guidelines.pdf", time.time() - t0))
+
+
+# ---------------------------------------------------------------- main
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0],
+                                 epilog="Pieces: " + ", ".join(PIECES))
+    ap.add_argument("--brand", required=True, type=Path, help="path to brand.json")
+    ap.add_argument("--out", required=True, type=Path, help="output folder, e.g. out/identity")
+    ap.add_argument("--only", default="", help="comma list of pieces to render (default: all)")
+    ap.add_argument("--layout", choices=("a", "b"), default="a",
+                    help="a: restrained, paper grounds; b: bolder, brand colour and a cropped mark")
+    ap.add_argument("--no-marks", action="store_true",
+                    help="print PDFs with bleed but without crop marks (most online printers want this)")
+    a = ap.parse_args()
+
+    only = [p.strip() for p in a.only.split(",") if p.strip()] or list(PIECES)
+    bad = [p for p in only if p not in PIECES]
+    if bad:
+        ap.error(f"unknown piece(s) {', '.join(bad)}; choose from {', '.join(PIECES)}")
+    if not browser.find_browser():
+        sys.stderr.write("identity.py needs a Chromium-family browser (Chrome, Chromium, Edge) to lay out "
+                         "and print the pieces.\n  Install one, or set CHROME=/path/to/chrome.\n")
+        return 2
+
+    t_all = time.time()
+    b = load_brand(a.brand.resolve())
+    out = a.out.resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    src = out / "source"
+    src.mkdir(exist_ok=True)
+    marks_ = build_marks(b)
+    ctx = context(b, marks_, a.layout)
+    fontface, fam = font_setup(b, src)
+    ctx["_fontface"], ctx["_vars"] = fontface, css_vars(ctx, fam)
+    r = Renderer(out, src)
+    print(f"  {b['name']}: {b['paper_standard']} paper, layout {a.layout} -> {out}")
+    marks = not a.no_marks
+    try:
+        if "card" in only:
+            do_card(r, b, marks_, ctx, marks)
+        if "letterhead" in only:
+            do_letterhead(r, b, marks_, ctx, marks)
+        if "envelope" in only:
+            do_envelope(r, b, marks_, ctx, marks)
+        if "signature" in only:
+            do_signature(r, b, marks_, ctx)
+        if "social" in only:
+            do_social(r, b, marks_, ctx)
+        if "guidelines" in only:
+            do_guidelines(r, b, marks_, ctx, fam, out)
+    except RuntimeError as e:
+        sys.stderr.write(f"render failed: {e}\n  Run `python3 {HERE / 'browser.py'} --which` to check the browser.\n")
+        return 1
+    for name, secs in r.times:
+        print(f"  {name:34s} {secs:5.1f}s")
+    print(f"  total {time.time() - t_all:.1f}s")
+    if notes:
+        (out / "NOTES.txt").write_text("\n".join(notes) + "\n")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -2,14 +2,35 @@
 
 ## What this project is
 
-`svg-logo-maker` is a set of Markdown instruction files plus nine small scripts.
-Installing it copies those files into a skills directory; using it means a model
-reads the Markdown and, when you agree, runs the scripts on files in your
-working directory.
+`svg-logo-maker` is a set of Markdown instruction files, two subagent
+definitions and nineteen scripts. Installing it copies those files into a
+plugin or skills directory; using it means a model reads the Markdown, starts
+designer and critic subagents, and runs the scripts on files in your working
+directory. Claude Code's own permission prompt shows each command unless you
+have allowed it.
 
 That second half is the difference from a pure prose skill and it shapes the
 threat model. The scripts shell out to `inkscape`, `resvg`, `rsvg-convert`,
-`fc-match` and ImageMagick, and they take file paths from the conversation.
+`fc-match`, ImageMagick and a headless Chromium, and they take file paths and
+brand text (name, tagline, contact lines) from the conversation.
+
+Three scripts reach the network, and the skill runs them without asking first:
+
+- `fontpath.py` downloads font files and their licence metadata from
+  `raw.githubusercontent.com/google/fonts` and caches them.
+- `setup.sh` installs Pillow, numpy, fontTools, uharfbuzz and psd-tools from
+  PyPI (through `uv` or `pip`) into a private environment,
+  `${XDG_DATA_HOME:-~/.local/share}/svg-logo-maker/venv`, when `doctor.sh`
+  reports them missing. It never touches the system Python.
+- `mockup.py` downloads free PSD mockups from mockups-design.com, mrmockup.com
+  and psdsuckers.com: it reads an item's page, follows that site's own download
+  link, unpacks only the PSD files into a cache
+  (`${XDG_CACHE_HOME:-~/.cache}/svg-logo-maker/mockups`) and identifies itself
+  as `svg-logo-maker mockup fetch`. A direct call downloads only with
+  `--allow-download`.
+
+Nothing is uploaded anywhere: no brand text, file or usage data leaves the
+machine.
 
 The plausible risks:
 
@@ -24,6 +45,10 @@ The plausible risks:
   external resource, which is one reason it is first in the detection order.
   `check.py` reports external references and embedded rasters as errors partly
   for this reason.
+- **Markup injection into the rendered pages.** The gallery, the stationery
+  and the social images are HTML built from `brand.json` and rendered by a
+  headless browser with file access. A brand name or contact line that reaches
+  the page unescaped is a real finding.
 - **Workflow injection** in `.github/workflows/`, via untrusted input such as a
   pull request title or branch name interpolated into a `run:` block.
 
@@ -69,9 +94,9 @@ on it.
 Two things worth knowing regardless of this project:
 
 1. A skill is instructions your assistant will follow, and this one also ships
-   scripts it will offer to run. Read them before installing. Everything is
-   plain text and deliberately short; `SKILL.md` is about 230 lines and the
-   longest script is under 200.
+   scripts it will run. Read them before installing. Everything is plain text;
+   `SKILL.md` is under 300 lines and the longest script, `mockup.py`, about
+   1,600.
 2. Install from this repository, not from a mirror. The marketplace name is
    `durmazoguzhan-design` and the source is
    <https://github.com/durmazoguzhan/svg-logo-maker>.

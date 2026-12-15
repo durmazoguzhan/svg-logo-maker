@@ -47,8 +47,50 @@ def repaint_style(style, ink):
                   sub, style)
 
 
+SHAPES = {"path", "rect", "circle", "ellipse", "polygon", "polyline", "text", "tspan"}
+NO_PAINT = {"defs", "clipPath", "mask", "symbol", "style", "title", "desc", "metadata"}
+
+
+def declares_fill(el):
+    """True when the element names a fill, as an attribute or in its style."""
+    if el.get("fill") is not None:
+        return True
+    return bool(re.search(r"(^|;)\s*fill\s*:", el.get("style") or ""))
+
+
+def has_implicit_fill(el, inherited=False):
+    """True when some shape paints with the SVG default fill (black).
+
+    A shape counts when neither it nor an ancestor names a fill, and it has no
+    class (a class may take its paint from a <style> element).
+    """
+    inherited = inherited or declares_fill(el)
+    for child in el:
+        name = local(child.tag)
+        if name in NO_PAINT:
+            continue
+        if name in SHAPES and not (inherited or declares_fill(child) or child.get("class")):
+            return True
+        if has_implicit_fill(child, inherited):
+            return True
+    return False
+
+
+def with_implicit_fill(root):
+    """Make the SVG default explicit when a shape relies on it.
+
+    Shapes without a fill render black. fill="#000000" on the root changes
+    nothing visually, and lets recolouring repaint them like any other paint.
+    A file whose shapes all name their fill is left as it is, so no phantom
+    black ink appears.
+    """
+    if not declares_fill(root) and has_implicit_fill(root):
+        root.set("fill", "#000000")
+    return root
+
+
 def monochrome(root, ink):
-    out = copy.deepcopy(root)
+    out = with_implicit_fill(copy.deepcopy(root))
     for el in out.iter():
         for attr in PAINT_ATTRS:
             new = repaint_attr(el.get(attr), ink)

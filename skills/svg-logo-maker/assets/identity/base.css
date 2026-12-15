@@ -1,0 +1,15 @@
+/* Shared by every identity piece. Lengths in mm and pt on print pieces,
+   px on screen pieces; colours only through the custom properties. */
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact;text-rendering:geometricPrecision;
+  -webkit-font-smoothing:antialiased}
+body{font-family:var(--font-text);font-weight:var(--w-text);color:var(--ink);background:#fff;
+  font-feature-settings:"kern" 1,"liga" 1;font-kerning:normal}
+body.flat{background:var(--paper)}
+.sheet{position:relative;overflow:hidden;break-after:page;page-break-after:always}
+.sheet:last-child{break-after:auto;page-break-after:auto}
+.bleedbox{position:absolute;overflow:hidden}
+.trim{position:absolute}
+.display{font-family:var(--font-display);font-weight:var(--w-display)}
+.tnum{font-variant-numeric:tabular-nums lining-nums}
+svg{overflow:visible}

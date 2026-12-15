@@ -217,8 +217,7 @@ those and it is a person's job.
 
 ## Failure modes
 
-*The gradient rescue.* Covered in `style-geometric.md` and it belongs here too.
-A weak silhouette given a purple-to-pink gradient. Turn it off; if the mark
+*The gradient rescue.* A weak silhouette given a purple-to-pink gradient. Turn it off; if the mark
 dies, the gradient was the design.
 
 *Harmony instead of contrast.* Two colours can be perfectly harmonious and

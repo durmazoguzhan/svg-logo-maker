@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "brand": "brand.json",
+  "concepts": [
+    {"id": "a", "name": "Held ring", "mark_type": "abstract",
+     "idea": "A ring interrupted once, the interruption held by a measured block.",
+     "recommended": true,
+     "files": {"lockup": "../../../brand/logo.svg", "icon": "../../../brand/icon.svg"},
+     "palette": {"ink": "#14171A", "paper": "#FAF7F2", "accent": "#108864"},
+     "risk": "The block reads as a cursor more than a measurement."},
+    {"id": "b", "name": "Stepped squares", "mark_type": "abstract",
+     "idea": "Three squares stepping down in size, a logo shrinking to its favicon.",
+     "files": {"lockup": "../../../examples/self/logos/final.svg", "icon": "../../../examples/self/logos/concepts/concept-1.svg"},
+     "palette": {"ink": "#1A1A1A", "paper": "#FFFFFF", "accent": "#1A1A1A"},
+     "risk": "A category default: rounded squares."},
+    {"id": "c", "name": "Open ring", "mark_type": "abstract",
+     "idea": "A ring with a gap and a centre dot, a measurement mark.",
+     "files": {"lockup": "../../../examples/self/logos/concepts/concept-2.svg", "icon": "../../../examples/self/logos/concepts/concept-2.svg"},
+     "palette": {"ink": "#1A1A1A", "paper": "#FFFFFF", "accent": "#1A1A1A"},
+     "risk": "A ring with a dot is one of the model defaults."}
+  ]
+}

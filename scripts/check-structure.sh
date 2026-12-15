@@ -35,6 +35,12 @@ check "[ -f skills/$PLUGIN/SKILL.md ]"                     "skill is at skills/$
 check "[ -d skills/$PLUGIN/references ]"                   "reference directory exists"
 check "[ -d skills/$PLUGIN/scripts ]"                      "script directory exists"
 
+# SKILL.md starts these by name (svg-logo-maker:logo-designer, :logo-critic);
+# a renamed file would make the parallel drawing step fall back silently.
+for agent in logo-designer logo-critic; do
+  check "[ -f agents/$agent.md ] && grep -qE '^name: $agent\$' agents/$agent.md" "agent $agent is defined"
+done
+
 # The invocation name comes from frontmatter first, directory second. If they
 # disagree the skill quietly changes name between installs.
 check "grep -qE '^name: $PLUGIN\$' skills/$PLUGIN/SKILL.md" \

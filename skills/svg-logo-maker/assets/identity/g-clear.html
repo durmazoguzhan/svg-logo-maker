@@ -1,0 +1,23 @@
+<div class="clear-grid">
+  <div class="clear-fig">
+    <div class="cs" style="width:${ow}mm;height:${oh}mm">
+      <div class="cs-zone"></div>
+      <div class="cs-logo" style="left:${x}mm;top:${x}mm;width:${dw}mm;height:${dh}mm">$logo</div>
+      <div class="cs-box" style="left:${x}mm;top:${x}mm;width:${dw}mm;height:${dh}mm"></div>
+      <div class="cs-x top" style="left:calc(${x}mm + ${dw}mm / 2);height:${x}mm"><span>x</span></div>
+      <div class="cs-x left" style="top:calc(${x}mm + ${dh}mm / 2);width:${x}mm"><span>x</span></div>
+      <div class="cs-x right" style="top:calc(${x}mm + ${dh}mm / 2);width:${x}mm"><span>x</span></div>
+      <div class="cs-x bottom" style="left:calc(${x}mm + ${dw}mm / 2);height:${x}mm"><span>x</span></div>
+    </div>
+  </div>
+  <div class="clear-text">
+    <h2>Clear space</h2>
+    <p>Keep every other element at least <b>x</b> away from the logo, where x is $x_rule: $x_units units of a $lock_h_units-unit-tall lockup, measured from the rendered drawing rather than its file box. The shaded band is that space. A photograph edge, a page edge and a line of text all count as elements.</p>
+    <h2>Minimum size</h2>
+    <div class="mins">
+      <figure><div class="min-art">$min_logo</div><figcaption><b>${min_w_mm} mm</b> wide in print<br><b>${min_w_px} px</b> wide on screen</figcaption></figure>
+      <figure><div class="min-art">$min_icon</div><figcaption>Mark alone<br><b>${min_icon_mm} mm</b> · <b>${min_icon_px} px</b></figcaption></figure>
+    </div>
+    <p class="small">Derived from the drawing: the mark is $icon_pct% of the lockup's height and must stay at least 16 px / 5 mm tall, with $word_rule. Below these sizes, use the mark alone.</p>
+  </div>
+</div>

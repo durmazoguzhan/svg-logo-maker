@@ -48,8 +48,8 @@ smallest letter, so it is usually larger.
 **Clear space.** Express it as a fraction of the mark, never as an absolute,
 so it scales. A standard that holds up: clear space equals the height of the
 mark's dominant element — the cap height for a wordmark, the icon height for a
-lockup. If you built on the grid in `style-geometric.md`, the 64-unit margin
-around a 384 mark in a 512 viewBox is already your clear space.
+lockup. A mark drawn inside a 384 circle in a 512 viewBox already has a
+64-unit margin, and that margin is its clear space.
 
 **Colour values, all of them.** Hex for screen, RGB for screen, CMYK for
 process print, Pantone for spot, and a note saying which is authoritative. It

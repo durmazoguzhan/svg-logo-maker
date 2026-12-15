@@ -7,6 +7,10 @@ measurement, not judgement.
 
 Exit code is 1 if any ERROR was reported, so this can gate a CI job.
 
+The outline measurements of geometry.py (needle points, notches, near
+misses, gaps under the floor) are run here too and printed as WARN/INFO;
+geometry.py alone runs just those, and takes --palette and --all.
+
 Usage:  python3 check.py logo.svg [logo2.svg ...]
         python3 check.py --favicon-size 16 logo.svg
 """
@@ -17,8 +21,12 @@ import shutil
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
+from pathlib import Path
 
-SVG = "http://www.w3.org/2000/svg"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import geometry  # noqa: E402  (sits next to this file)
+
+SVG ="http://www.w3.org/2000/svg"
 XLINK = "http://www.w3.org/1999/xlink"
 
 # Below this many device pixels a stroke stops being a line and becomes a
@@ -146,6 +154,17 @@ def check(path, favicon_size):
         rep.add("ERROR", "external-font",
                 "@import or a webfont URL; the file stops being self-contained")
 
+    # --- paint set through CSS is invisible to the one-colour tools --------
+    css_paint = any(
+        local(e.tag) == "style" and re.search(r"\b(fill|stroke|stop-color)\s*:", e.text or "")
+        for e in elements)
+    if css_paint:
+        n_class = sum(1 for e in elements if e.get("class"))
+        rep.add("WARN", "css-paint",
+                f"a <style> element sets fill/stroke ({n_class} element(s) carry a class); one-colour, "
+                "reversed and gallery versions do not recolour CSS paint. Put colours on the elements "
+                "as fill/stroke attributes")
+
     # --- will it survive a favicon ----------------------------------------
     if vb:
         scale = favicon_size / max(vb[2], vb[3])
@@ -179,14 +198,22 @@ def check(path, favicon_size):
 
     # --- shape of the file itself -----------------------------------------
     paths = [e for e in elements if local(e.tag) == "path"]
-    nodes = 0
-    for p in paths:
-        nodes += len(re.findall(r"[MmLlCcQqAaSsTtHhVv]", p.get("d") or ""))
+
+    def count_nodes(ps):
+        return sum(len(re.findall(r"[MmLlCcQqAaSsTtHhVv]", p.get("d") or "")) for p in ps)
+
+    # Glyphs set by fontpath.py carry id="glyph-…": a serif letter has fifty
+    # nodes and is still editable one letter at a time, so letters are counted
+    # apart from the drawing and do not trip the traced-bitmap rule.
+    glyphs = [p for p in paths if (p.get("id") or "").startswith("glyph-")]
+    drawn = [p for p in paths if p not in glyphs]
+    nodes = count_nodes(drawn)
     prims = [e for e in elements
              if local(e.tag) in ("circle", "rect", "ellipse", "polygon",
                                  "line", "polyline")]
     rep.add("INFO", "shape-count",
-            f"{len(paths)} path ({nodes} nodes), {len(prims)} primitive")
+            f"{len(drawn)} path ({nodes} nodes), {len(prims)} primitive"
+            + (f", {len(glyphs)} glyph path ({count_nodes(glyphs)} nodes)" if glyphs else ""))
     if nodes > 250:
         rep.add("WARN", "autotrace-shape",
                 f"{nodes} path nodes: this is the node count of a traced "
@@ -196,6 +223,13 @@ def check(path, favicon_size):
         rep.add("WARN", "no-named-group",
                 'no <g id="...">; name at least the icon so "make the icon '
                 'bigger" has something to grab')
+
+    # --- the outlines themselves: points, notches, near misses (geometry.py)
+    try:
+        for level, code, msg in geometry.analyse_root(root):
+            rep.add(level, code, msg)
+    except Exception as exc:  # a measuring bug must not hide the lint above
+        rep.add("WARN", "geometry-failed", f"geometry.py could not measure this file: {exc!r}")
 
     return rep
 

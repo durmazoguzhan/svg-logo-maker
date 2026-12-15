@@ -1,0 +1,16 @@
+/* Envelope. Printed on made-up envelopes, which take no bleed, so all ink
+   keeps 10 mm from every edge. The right two-thirds stay clear for the
+   address and the postage, as the postal services ask. */
+.env{position:absolute;inset:0;font-size:7.5pt;line-height:1.45;color:var(--muted)}
+.env .env-brand{position:absolute;left:12mm;top:11mm}
+.env .env-return{position:absolute;left:12mm;top:28mm}
+.env .env-return .n{color:var(--ink)}
+.env .env-tag{display:none}
+.env .env-rule{display:none}
+.layout-a .env .env-return .n{display:none}
+.layout-b .env .env-return{left:32mm;top:11mm}
+.layout-b .env .env-return .n{font-family:var(--font-display);font-weight:var(--w-display);font-size:9pt;
+  margin-bottom:0.6mm}
+.layout-b .env .env-rule{display:block;position:absolute;left:32mm;top:9mm;width:8mm;height:0.6mm;background:var(--accent)}
+.layout-b .env .env-tag{display:block;position:absolute;left:12mm;bottom:11mm;font-family:var(--font-display);
+  font-weight:var(--w-display);font-size:8pt;color:var(--accent-text)}
