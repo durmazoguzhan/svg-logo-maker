@@ -34,8 +34,10 @@ Diğer ajanlar için: `npx skills add durmazoguzhan/svg-logo-maker`
 Brief bu kadar. Eklenti hangi tarzı istediğini sormaz. Önce on iki tek cümlelik
 fikir yazar ve türü birbirinden farklı altısını seçer. Altı tasarımcı ajan bu
 fikirleri aynı anda çizer. Bir eleştirmen ajan zayıf olanları eler, kalanları yan
-yana görürsün. Yukarıdaki dört konsept bu cümleyle yapılan tek bir çalıştırmada
-23 dakikada çıktı.
+yana görürsün. Yukarıdaki altı konsept bu cümleyle yapılan tek bir çalıştırmada
+15 dakikada çıktı.
+
+![Aynı çalıştırma dört adımda: istek, altı konsept, seçilen logonun üç varyasyonu, mockup'larda kit](docs/img/journey.tr.png)
 
 ## Ne alırsın
 

@@ -34,7 +34,9 @@ Other agents: `npx skills add durmazoguzhan/svg-logo-maker`
 That is the whole brief. It does not ask which style you want. It writes twelve
 one-line ideas, picks six that differ in kind, and has six designer agents draw
 them in parallel. A critic agent drops the weak ones, and you see the rest side by
-side. The four above came out of one run of that prompt in 23 minutes.
+side. The six above came out of one run of that prompt in 15 minutes.
+
+![The same run in four steps: the prompt, six concepts, three variations of the pick, the kit in mockups](docs/img/journey.png)
 
 ## What you get
 
