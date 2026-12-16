@@ -77,11 +77,13 @@ install or not to download.
 
 ## 2. Ideas
 
-Follow `references/ideation.md` §3-§7: the model defaults and category
-clichés to avoid, a word map of twenty or more nouns, twelve one-sentence
+Follow `references/ideation.md` §3-§8: the model defaults and category
+clichés to avoid, five or six inspiration sources (the brand's own world,
+nature, a place, a creature, an object, one random object), a word map of
+twenty or more nouns, twelve one-sentence
 concepts across at least five mark types (`references/mark-types.md`), scored,
-and six chosen: at least four kinds, one led by the name's letters, one that
-depicts nothing literal, no two sharing a move from `references/classics.md`,
+and six chosen: at least four kinds, one led by the name's letters, three
+with the name drawn into the mark, one that depicts nothing literal, no two sharing a move from `references/classics.md`,
 each with its own palette proposal. Record in `brief.md` why the other six were
 dropped.
 
@@ -251,7 +253,7 @@ does not use. Branch, commit, and open a pull request saying what was replaced.
 
 | File | Read when |
 |---|---|
-| `references/ideation.md` | steps 1-2: inferring the brief, defaults, clichés, word map, choosing six |
+| `references/ideation.md` | steps 1-2: inferring the brief, defaults, clichés, inspiration sources, word map, choosing six |
 | `references/mark-types.md` | choosing and drawing a kind of mark |
 | `references/classics.md`, `references/techniques/` | the moves behind lasting marks, and an exemplar SVG of each |
 | `references/craft.md` | drawing: construction, optical corrections, looking |

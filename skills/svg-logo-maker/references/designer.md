@@ -29,14 +29,26 @@ the end.
 
 Write two or three sentences with numbers in `logos/work/<id>/notes.md`:
 grid unit, the primitives, the radii and angles, and which single number is
-the idea. Check it against the reflex test in `ideation.md` §3. If the
-sentence describes a default, change the construction now, not after drawing.
+the idea. Check it against the reflex test and the icon-set test in
+`ideation.md` §3. If the sentence describes a default, change the construction
+now, not after drawing.
 
-## 2. Black first
+Start from the concept's source (`ideation.md` §5), not from what the sector's
+icon looks like: write what the source's kept trait looks like in the real
+thing (its proportion, its angle, how it ends), and build from that.
 
-Draw the icon in one flat black (`#000`) at 512 x 512. If letters are part of
-the concept, get them from `fontpath.py` as per-glyph paths and alter the one
-or two glyphs the idea needs; never type them as `<text>`.
+## 2. Black first, three ways
+
+Draw the icon in one flat black (`#000`) at 512 x 512, three times, as
+`a1.svg`, `a2.svg` and `a3.svg`: the plain reading of the idea, the boldest
+reading you can make (the trait exaggerated past comfort, as Target's first
+bullseye had bullet holes in it), and one where the name's letters carry the
+idea. Landor drew over 200 FedEx designs; Lindon Leader saw "a hint of an arrow"
+between a capital E and a lowercase x in one of them, then rebuilt the letters
+to make it real. Render all three, keep the one with the jump, and note in
+`notes.md` what you took from the other two; the one you keep is `v1.svg`. If letters are part of the
+concept, get them from `fontpath.py` as per-glyph paths and alter the one or
+two glyphs the idea needs; never type them as `<text>`.
 
     python3 $SKILL_DIR/scripts/fontpath.py "Name" --family "Family" --weight 700 \
         --out logos/work/<id>/name.svg
@@ -88,6 +100,11 @@ in `<g id="descriptor">` and follows `typography.md`, Spacing. No rules, dashes
 or dots beside the name unless they carry the idea. Every fill is one of the
 palette's colours, exactly. For a wordmark concept, the lockup is the wordmark
 and the icon is its letterform companion.
+
+The name is drawn, not typed. Every wordmark carries at least one move from
+`typography.md`, Customisation moves, and the move comes from this concept's
+idea: the cut the icon makes, its angle, its terminal, its counter. A name left
+at the font's defaults is unfinished, whatever the icon does.
 
 ## 6. Measure
 

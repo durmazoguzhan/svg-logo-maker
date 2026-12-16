@@ -22,9 +22,16 @@ client sees it in one second and a craft round will not remove it.
 ## The questions, per concept
 
 1. **The idea.** Does what you saw match the idea sentence? If you needed the
-   sentence to see it, the idea does not read.
+   sentence to see it, the idea does not read. Could a stranger doodle it from
+   one sentence after one look (Haviv's memory test)? Is there "a little jump
+   before you understand it" (Glaser), or is it a picture of its source with
+   nothing to get? No jump is a fix.
 2. **Belonging.** Would this fit a competitor as well (`ideation.md` §3 and §4)?
-   Is it one of the model defaults listed there?
+   Is it one of the model defaults listed there? Two more tests. The icon-set
+   test: cover the name; could the icon sit in an icon set or an emoji keyboard
+   between its neighbours? Two stock glyphs merged still pass for one. The
+   typed-name test: is the name the font at its defaults, with nothing drawn for
+   this brand? One of them failing is a fix; both failing is a drop.
 3. **Resemblance.** Could someone name an existing logo from it, any of the
    marks in `classics.md` included? Say which.
 4. **Craft.** Angles off by a few degrees, lumpy curves, nearly-equal gaps,

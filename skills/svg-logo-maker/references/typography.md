@@ -115,7 +115,8 @@ a script without `ğ ş ı İ` gets a `.notdef` warning from `fontpath.py`.
 
 `fontpath.py` writes `<path id="glyph-2-l">` per glyph, indexed from 0 across the string (spaces count, ligatures are one
 glyph). Open the SVG, find the glyph, edit its `d`, render, look. Move one thing, not five. Each logo gets one or two of
-these and no more.
+these, never none: a name at the font's defaults is typed, not designed. The move comes from the concept's
+idea, so the name and the mark are visibly one hand's work.
 
 - **Cut a counter or a stroke.** Draw a `<rect>` or `<path>` in the paper colour over the glyph, or better, build a
   `<mask>` so the cut is real on any background. A K whose arm stops short of the stem; an A with no crossbar. Keep the

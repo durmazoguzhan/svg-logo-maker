@@ -25,9 +25,12 @@ Exemplar: `techniques/negative-space.svg`, a flame that is the doorway of a hous
 
 **FedEx** (1994, Lindon Leader, Landor Associates). A wordmark, "Fed" and "Ex". The arrow is the white space
 between the E and the x. No arrow was added; the letters were redrawn to make one. Leader described
-the idea as "getting from point A to point B reliably with speed and precision". The typeface is *disputed*:
-Wikipedia calls it a proprietary face based on Univers and Futura, while the Commons file sits in a "Logos
-using Helvetica" category.
+the idea as "getting from point A to point B reliably with speed and precision". In his own account (interview,
+The Sneeze, 16.11.2004) Landor had drawn "over 200 designs" and the mark was "one of six semifinalists" when he
+saw that a capital E beside a lowercase x gives "a hint of an arrow, though it is clumsy and extremely abstract";
+to make it real he rebuilt the letters, studying Univers 67 Bold Condensed and Futura Bold. When FedEx's PR agency
+wanted to push the arrow, Landor refused: "either you see it or you don't", and missing it does not weaken the
+name.
 
 **Toyota** (1989, designer *unsourced*). Three ellipses. Two perpendicular inner ovals overlap, and their
 crossing forms a T. A large outer oval holds both.
