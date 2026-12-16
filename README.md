@@ -1,4 +1,7 @@
-![svg-logo-maker](brand/logo.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="brand/logo-dark.png">
+  <img alt="svg-logo-maker" src="brand/logo.png">
+</picture>
 
 <p align="center">
   A Claude Code plugin that sketches sixteen logos for your brand,<br>
@@ -51,7 +54,8 @@ and print files (PDF, EPS) with the type converted to paths.
 ## How it works
 
 ```
-brand and customer → 4 manners → 4 sketchers, 24+ tries each → fault check → numbered sheet → you pick → kit
+brand and customer → 4 manners → 4 sketchers, 24+ tries each
+→ fault check → numbered sheet → you pick → kit
 ```
 
 Run it with Opus or Sonnet; the sketchers always use Opus. Before you see the sheet, two

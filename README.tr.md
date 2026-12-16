@@ -1,4 +1,7 @@
-![svg-logo-maker](brand/logo.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="brand/logo-dark.png">
+  <img alt="svg-logo-maker" src="brand/logo.png">
+</picture>
 
 <p align="center">
   Markan için on altı logo eskizi çizen bir Claude Code eklentisi.<br>
@@ -51,7 +54,8 @@ dosyasını ve yazıları path'e çevrilmiş baskı dosyalarını (PDF, EPS) al�
 ## Nasıl çalışır
 
 ```
-marka ve müşteri → 4 tavır → 4 eskiz ajanı, en az 24'er deneme → hata kontrolü → numaralı sayfa → sen seçersin → kit
+marka ve müşteri → 4 tavır → 4 eskiz ajanı, en az 24'er deneme
+→ hata kontrolü → numaralı sayfa → sen seçersin → kit
 ```
 
 Opus ya da Sonnet ile çalıştır; eskiz ajanları her zaman Opus kullanır. Sayfa sana
