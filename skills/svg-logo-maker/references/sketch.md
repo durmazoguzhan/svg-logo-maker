@@ -27,7 +27,11 @@ kinds of raw material, eight or more of each:
    different speed and character: a flick, a lean, a bounce, a turn back.
 2. **Born from letters.** A form that grows out of the name's letters by
    joining, turning, mirroring, overlapping, cutting, or from the space between
-   them, until it is remembered as a shape first. A styled initial is not it.
+   them, until it is remembered as a shape first. A styled initial is not it, and the
+   first letter has no special right: Nike's mark is not an N. When the brief's
+   `Heart` line says the name only describes the product, draw no emblem that is
+   one letter, whichever letter it is: work with how several letters meet, with
+   the block the whole name makes, or go to the other two materials.
 3. **Pure geometry.** One or two primitives and one operation (cut, turn, shift,
    repeat, interlock), with one surprise that breaks the order.
 
@@ -42,10 +46,15 @@ parts away, clean the curves, draw more from those.
 owes nobody a reason; Nike's does not show a shoe. A mark that looks like an
 object makes people ask what that object has to do with this brand, as Apple's
 answers with its name. So keep a recognisable object only if this brand has a
-real tie to it (the brief's list), and only if the drawing does something clever
-with it. The first object everybody thinks of for the trade is allowed on the
+real tie to it (the brief's list), only if the customer sees that tie without
+being told, and only if the drawing does something clever with it. A pointing
+hand for "you choose" left its customer asking what it points at and why. The first object everybody thinks of for the trade is allowed on the
 same terms: drawn plainly, any competitor could own it.
 One of your emblems may start from such a thing instead of from form.
+
+**When shapes cross.** Give a crossing its own colour only when the crossing
+shows something, as the arrow between the E and the x of FedEx does. Otherwise
+it looks like a printing slip.
 
 **When the gaps make a shape.** Look at the empty space of every final. If it
 shows something (a heart, a face, a letter), either make it mean something for
@@ -81,8 +90,11 @@ The ground is `<rect id="ground">`, the emblem `<g id="icon">`, the letters
 ## Before you submit
 
 Look at each final at 900, 64 and 32 px (`scripts/render.sh`). The logo will be
-about 20 mm wide on the brand's smallest product. Then look again as a stranger
-with two seconds, and write down what that person sees. Turn it on its side and
+about 20 mm wide on the brand's smallest product. Put the
+one-ink lockup beside the coloured sheet: a stamp, a receipt and a laser know
+one ink only. What makes the mark special has to be there too; if it lived in
+the colours and the black version is just a letter or a blob, redraw it. Then
+look again as a stranger with two seconds, and write down what that person sees. Turn it on its side and
 upside down too: a logo ends up on pens and mugs, and an outline that looks like a
 body part in any position is what people will remember. If you would have to
 excuse something in your notes (it closes up when small, it looks like something

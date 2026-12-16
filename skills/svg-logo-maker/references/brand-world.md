@@ -19,11 +19,17 @@ correcting one is cheap then.
 `logos/brief.md`, read by every sketcher:
 
     Name:      exactly as it is spelled on the logo, and how it is said aloud
+    Heart:     what the brand is really about, and which words of the name carry that; which only label it
     What:      one sentence a customer would say, not a slogan
     Customer:  who chooses it, over what, and what they care about
     Lives on:  the three places that matter most, with the smallest one named
     Limits:    only what the person said (a colour to keep, a subject to avoid)
     Assumed:   what you filled in
+
+`Heart` matters most for a name that describes the product, such as
+"pdf-invoice-helper". Say so there: no letter of such a name stands for the
+brand. A P shows the file format and an H shows "helper", and the customer sees
+a letter with no reason behind it.
 
 Keep the sector as narrow as the person meant it. A wiki for mobile games is not
 about chess; a coffee roaster is not a breakfast place.

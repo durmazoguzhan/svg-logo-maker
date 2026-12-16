@@ -16,6 +16,12 @@ release rebuilds the run around that.
   (`references/sketch.md`). In the owner's blind scoring of 84 emblems for two
   brands, marks that started from form were kept 24 times out of 32, marks that
   started from a subject 20 times out of 52.
+- **What the skill learned from drawing its own logo.** The brief has a `Heart`
+  line: what the brand is about, and whether its name only describes the product.
+  Such a name gets no single-letter emblem. An object needs a tie the customer
+  sees unaided, a coloured crossing needs a meaning, and what makes a mark
+  special has to survive one ink. A round where the person keeps some sketches
+  and objects to others leads to a second round with variations.
 - **Nothing is dropped for taste.** All sixteen sketches go on one numbered
   sheet, shuffled, each alone, with the name, on a product of the sector and at
   32 px (`scripts/sketches.py`). The skill does not recommend one.

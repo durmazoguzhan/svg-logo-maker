@@ -142,6 +142,11 @@ and why. Both answers work, and the reasons are worth the most. Then:
   `Variation of: <the files of that number>` and their words instead of a
   manner, folder `logos/sketches/r2-<number>/`, and repeat steps 4 and 5 for
   that folder. Numbers go on counting, so "17" stays 17.
+- **They keep some and object to others, without a pick:** put what their reasons
+  say about the brand into `brief.md` in their words. Draw a second round of up to
+  four folders `logos/sketches/r2-<name>/`: one `Variation of:` for each of up to
+  three kept sketches or ideas, the rest in new manners. Then steps 4 and 5 for
+  those folders; numbers go on counting.
 - **They turn everything down:** take their reasons, choose new manners and
   draw a new round. Never argue for a sketch.
 
