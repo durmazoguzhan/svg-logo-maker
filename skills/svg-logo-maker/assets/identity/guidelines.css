@@ -39,13 +39,16 @@ body.guidelines{counter-reset:sec pg}
   font-size:7.5pt;letter-spacing:0.06em;color:var(--muted-on-ink)}
 .cover .cover-rev{position:absolute;left:18mm;top:18mm}
 
-/* story */
-.story-grid{display:grid;grid-template-columns:5fr 7fr;gap:12mm;align-items:start}
-.story-fig{display:flex;align-items:center;justify-content:center;height:140mm;box-shadow:inset 0 0 0 0.3pt var(--rule)}
-.story-idea{font-size:18pt;line-height:1.2;letter-spacing:-0.01em;text-wrap:balance;margin-bottom:7mm}
-.story-parts div{display:grid;grid-template-columns:38mm 1fr;gap:5mm;padding:2.2mm 0;border-top:0.4pt solid var(--rule)}
-.story-parts dt{font-family:var(--font-display);font-weight:var(--w-display);font-size:9pt;line-height:1.45;overflow-wrap:anywhere}
-.story-parts dd{font-size:9pt;line-height:1.45}
+/* story: one drawing per part, the part in colour and the rest of the logo faded */
+.story-idea{font-size:18pt;line-height:1.2;letter-spacing:-0.01em;max-width:210mm;text-wrap:balance;margin-bottom:7mm}
+.story-parts{display:grid;grid-template-columns:repeat(3,1fr);gap:6mm}
+.story-parts.n1,.story-parts.n2,.story-parts.n4{grid-template-columns:repeat(2,1fr)}
+.story-parts .ground{height:40mm;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 0.3pt var(--rule)}
+.story-parts.n1 .ground,.story-parts.n2 .ground,.story-parts.n3 .ground{height:72mm}
+.story-fig{position:relative}
+.story-fig svg{position:absolute;left:0;top:0}
+.story-parts figcaption{margin-top:2.5mm;font-size:8pt;line-height:1.4}
+.story-parts figcaption b{display:block;font-family:var(--font-display);font-weight:var(--w-display);font-size:9pt}
 
 /* variants */
 .variants{display:grid;grid-template-columns:repeat(3,1fr);gap:7mm 6mm}

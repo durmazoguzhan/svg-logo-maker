@@ -35,7 +35,8 @@ approved. `identity.py` and `mockup.py` read it.
   },
   "story": {
     "idea": "A K whose leg is the kiln's arched firing mouth.",
-    "parts": [{"part": "The arch", "says": "The mouth of the kiln, where the beans go in."}]
+    "parts": [{"part": "The arch", "says": "The mouth of the kiln, where the beans go in.",
+               "show": [[40, 210, 180, 190]]}]
   },
   "contact": {"person": "Alex Morgan", "role": "Founder", "email": "alex@kiln.coffee",
               "phone": "+90 212 000 00 00", "web": "kiln.coffee", "address": "..."}
@@ -65,8 +66,14 @@ approved. `identity.py` and `mockup.py` read it.
   logo's largest line, for a name set on two lines or without its second word.
 - `story` is optional and prints as the guidelines' first page: `idea` is one
   sentence (120 characters), `parts` up to six parts of the drawing (40) with
-  what each says (120). `identity.py` stops when a text is longer than its page
-  holds. Only meanings the drawing has; without `story` there is no such page.
+  what each says (120). Each part gets its own drawing of the lockup, that part in
+  colour and the rest faded. `show` lists where the part is: a group id (`icon`,
+  `wordmark`) or `[x, y, width, height]` in the lockup's viewBox units, whole
+  letters rather than slices of them. `"empty": true` marks a hole or a gap: its
+  rectangles are painted in the accent behind the logo, so keep them inside the
+  shape that surrounds the hole. `identity.py` stops when a text is too long or
+  when nothing is drawn at a place. Only meanings the drawing has; without
+  `story` there is no such page.
 - Optional keys may be missing (`accent2`, `icon_reversed`, `mono_*`); scripts
   derive what they need and say what they derived.
 - Contact details are placeholders until the person gives real ones. Never

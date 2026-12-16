@@ -189,6 +189,15 @@ def load_brand(path: Path) -> dict:
 
 # What one landscape page holds at the template's type sizes; the page would cut the rest off.
 STORY_MAX = {"idea": 120, "parts": 6, "part": 40, "says": 120}
+STORY_PART = '{"part": "...", "says": "...", "show": ["icon", [x, y, width, height]]}'
+
+
+def is_place(p) -> bool:
+    """A group id, or a rectangle in the lockup's viewBox units."""
+    if isinstance(p, str):
+        return bool(p)
+    return isinstance(p, list) and len(p) == 4 and all(
+        isinstance(n, (int, float)) and not isinstance(n, bool) for n in p) and p[2] > 0 and p[3] > 0
 
 
 def check_story(story) -> dict | None:
@@ -200,8 +209,9 @@ def check_story(story) -> dict | None:
     parts = story.get("parts") or []
     if not isinstance(parts, list) or not all(
             isinstance(p, dict) and all(isinstance(p.get(k), str) and p[k].strip() for k in ("part", "says"))
+            and isinstance(p.get("show"), list) and p["show"] and all(is_place(s) for s in p["show"])
             for p in parts):
-        raise SystemExit('brand.json story.parts must be a list of {"part": "...", "says": "..."}')
+        raise SystemExit(f"brand.json story.parts must be a list of {STORY_PART}")
     long = [f"story.idea has {len(story['idea'])} characters"] if len(story["idea"]) > STORY_MAX["idea"] else []
     long += [f"story.parts {p['part'][:20]!r}: {k} has {len(p[k])} characters"
              for p in parts for k in ("part", "says") if len(p[k]) > STORY_MAX[k]]
@@ -1051,6 +1061,50 @@ def cmyk_table(hexes: list[str], texts: dict) -> tuple[list, str]:
     return rows, texts["colour_cmyk_naive"]
 
 
+def clipped(root: ET.Element, rect: list) -> ET.Element:
+    """A copy that shows only what lies inside rect."""
+    out = copy.deepcopy(root)
+    g = ET.Element(f"{{{SVG_NS}}}g", {"clip-path": "url(#story-area)"})
+    for child in list(out):
+        out.remove(child)
+        g.append(child)
+    clip = ET.SubElement(ET.SubElement(out, f"{{{SVG_NS}}}defs"), f"{{{SVG_NS}}}clipPath", {"id": "story-area"})
+    ET.SubElement(clip, f"{{{SVG_NS}}}rect", dict(zip(("x", "y", "width", "height"), map(str, rect))))
+    out.append(g)
+    return out
+
+
+def part_figure(lock: Mark, part: dict, pal: dict, w: float, h: float) -> str:
+    """The logo faded, with the part the story speaks of in colour. An `empty` part is a hole: its ground is painted."""
+    faded = lock.svg(w, h, style="opacity:.14")
+    layers = []
+    for place in part["show"]:
+        if isinstance(place, str):
+            seen = only_group(lock.root, place)
+            if seen is None:
+                raise SystemExit(f"brand.json story part {part['part']!r}: the lockup has no group {place!r}")
+        else:
+            seen = clipped(lock.root, place)
+        if part.get("empty"):
+            if isinstance(place, str):
+                raise SystemExit(f"brand.json story part {part['part']!r}: an empty part is shown with rectangles")
+            x, y, rw, rh = place
+            plate = ET.Element(f"{{{SVG_NS}}}svg", {"viewBox": lock.root.get("viewBox", "0 0 1 1")})
+            ET.SubElement(plate, f"{{{SVG_NS}}}rect", {"x": str(x), "y": str(y), "width": str(rw), "height": str(rh),
+                                                       "fill": pal["accent"]})
+            layers.append(lock.variant(plate, part["part"]).svg(w, h))
+        else:
+            if measure(seen) is None:
+                raise SystemExit(f"brand.json story part {part['part']!r}: nothing is drawn at {place}")
+            layers.append(lock.variant(seen, part["part"]).svg(w, h))
+    body = "".join(layers)
+    if part.get("empty"):
+        body += tone(lock, pal["paper"]).svg(w, h) + faded
+    else:
+        body = faded + body
+    return f'<div class="story-fig" style="width:{w:.3f}mm;height:{h:.3f}mm">{body}</div>'
+
+
 def do_guidelines(r: Renderer, b: dict, m: dict, ctx: dict, fam: dict, out: Path) -> None:
     std = PAPER[b["paper_standard"]]
     gw, gh = std["guide"]
@@ -1210,9 +1264,12 @@ def do_guidelines(r: Renderer, b: dict, m: dict, ctx: dict, fam: dict, out: Path
 
     story = ""
     if b["_story"]:
-        rows_ = "".join(f"<div><dt>{esc(p['part'])}</dt><dd>{esc(p['says'])}</dd></div>" for p in b["_story"]["parts"])
-        story = tpl("g-story.html").substitute(v, logo=lock.svg(*lock.fit(84, 84)), idea=esc(b["_story"]["idea"]),
-                                               parts=f'<dl class="story-parts">{rows_}</dl>' if rows_ else "")
+        told = b["_story"]["parts"]
+        size = lock.fit(66, 30) if len(told) > 3 else lock.fit(70, 54)
+        figs = [(part_figure(lock, p, pal, *size), f"<b>{esc(p['part'])}</b>{esc(p['says'])}") for p in told] \
+            or [(lock.svg(*lock.fit(100, 60)), "")]
+        story = tpl("g-story.html").substitute(v, idea=esc(b["_story"]["idea"]), count=len(figs), parts="".join(
+            f'<figure><div class="ground">{g}</div><figcaption>{c}</figcaption></figure>' for g, c in figs))
 
     cw, ch = lock.fit(150, 40)
     body = tpl("guidelines.html").substitute(

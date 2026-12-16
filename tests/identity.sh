@@ -48,14 +48,15 @@ if grep -qE 'Kind regards|Jordan' "$L"; then fail "English is left in the Turkis
 if grep -q 'Logo ne anlatıyor' "$G"; then fail "a brand without a story has a story page"; fi
 
 # The story page: printed after the cover, escaped, whole at the longest texts it accepts, refused beyond them.
-story() { # story <file> <characters in each part's text>
-  python3 - "$T" "$1" "$2" <<'PY'
+story() { # story <file> <characters in each part's text> [places shown, json]
+  python3 - "$T" "$1" "$2" "${3:-[\"icon\", [240, 60, 360, 80]]}" <<'PY'
 import json, sys
-t, name, n = sys.argv[1:]
+t, name, n, show = sys.argv[1:]
 b = json.load(open(f"{t}/brand.json"))
 words = "Ustanın elindeki pergel dairesi " * 9
 b["story"] = {"idea": ("<Fırının> " + words)[:120],
-              "parts": [{"part": (f"Parça{i} " + words)[:40].strip(), "says": (words + words)[:int(n) - 4] + f"son{i}"} for i in range(6)]}
+              "parts": [{"part": (f"Parça{i} " + words)[:40].strip(), "says": (words + words)[:int(n) - 4] + f"son{i}",
+                         "show": json.loads(show)} for i in range(6)]}
 json.dump(b, open(f"{t}/{name}.json", "w"))
 PY
 }
@@ -68,6 +69,11 @@ pages() { python3 -c 'import re,sys; print(len(re.findall(rb"/Type\s*/Page\b", o
 story toolong 121
 if python3 "$S/identity.py" --brand "$T/toolong.json" --out "$T/x" --only guidelines > "$T/x.log" 2>&1; then fail "a story longer than its page is accepted"; fi
 grep -q 'does not fit its page' "$T/x.log" || fail "a story that is too long is refused without the reason"
+story nowhere 60 '[[210, 0, 20, 200]]'
+if python3 "$S/identity.py" --brand "$T/nowhere.json" --out "$T/x" --only guidelines > "$T/x.log" 2>&1; then fail "a part shown where nothing is drawn is accepted"; fi
+grep -q 'nothing is drawn at' "$T/x.log" || fail "a part shown where nothing is drawn is refused without the reason"
+story nogroup 60 '["leaf"]'
+if python3 "$S/identity.py" --brand "$T/nogroup.json" --out "$T/x" --only guidelines > "$T/x.log" 2>&1; then fail "a group the logo does not have is accepted"; fi
 
 # a file, not stdin: pyenv.ensure may start the script again in the private environment
 cat > "$T/look.py" <<'PY'

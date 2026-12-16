@@ -23,7 +23,8 @@ release rebuilds the run around that.
 - **A new logo, drawn by the skill itself** (`brand/`): a pen cut in pixel steps on
   one side and in a single curve on the other.
 - **The logo's story in the guidelines.** An optional `story` in `brand.json`
-  adds a page that says what the logo means and which part says what.
+  adds a page that says what the logo means, with one drawing per part: that
+  part in colour, the rest faded.
 - **What the skill learned from drawing its own logo.** The brief has a `Heart`
   line: what the brand is about, and whether its name only describes the product.
   Such a name gets no single-letter emblem. An object needs a tie the customer

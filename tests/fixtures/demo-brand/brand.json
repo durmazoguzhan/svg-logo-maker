@@ -23,12 +23,17 @@
   "story": {
     "idea": "A pen that turns pixels into a drawn line.",
     "parts": [
-      {"part": "The whole emblem", "says": "A fountain pen seen head-on: something gets drawn here, by hand and on purpose."},
-      {"part": "Left side, three steps", "says": "Pixels, where an image usually starts."},
-      {"part": "Right side, one curve", "says": "A vector path, where it ends: one clean line that stays sharp at any size."},
-      {"part": "Eye and slit", "says": "The pen's breather hole and ink channel. The line between the two sides is where one becomes the other."},
-      {"part": "Green hyphens", "says": "The two hyphens of the name, as square as the steps."},
-      {"part": "Cut tops of l, m and k", "says": "The emblem's curve again: the name comes from the same tool."}
+      {"part": "The whole emblem", "says": "A fountain pen seen head-on: something gets drawn here, by hand and on purpose.", "show": ["icon"]},
+      {"part": "Left side, three steps", "says": "Pixels, where an image usually starts.",
+       "show": [[0, 0, 240, 512]]},
+      {"part": "Right side, one curve", "says": "A vector path, where it ends: one clean line that stays sharp at any size.",
+       "show": [[272, 0, 240, 512]]},
+      {"part": "Eye and slit", "says": "The pen's breather hole and ink channel. The line between the two sides is where one becomes the other.",
+       "empty": true, "show": [[198, 84, 116, 114], [238, 190, 36, 322]]},
+      {"part": "Green hyphens", "says": "The two hyphens of the name, as square as the steps.",
+       "show": [[987, 45, 54, 39], [1053, 236, 55, 39]]},
+      {"part": "Cut tops of l, m and k", "says": "The emblem's curve again: the name comes from the same tool.",
+       "show": [[595, 144, 49, 176], [595, 384, 191, 128], [931, 335, 131, 177]]}
     ]
   },
   "contact": {

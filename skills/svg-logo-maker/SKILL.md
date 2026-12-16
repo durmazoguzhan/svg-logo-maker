@@ -231,13 +231,14 @@ Tell them what the checks found and the fix you propose; fix only with their yes
 When it is approved, save it as `logos/final.svg` (live text is not allowed
 even here: letters are paths from `fontpath.py`) and complete
 `logos/brand.json`: palette, fonts with their files, contact details, `lang`
-(the person's language), and under `texts` the words this brand would print:
-its menu, its button, a short letter it would send. Under `story` goes what the
-logo says, in the same language: the concept's `idea` in one sentence, then
-which part of the drawing says what. Take a part's meaning from the approved
-drawing, the sketcher's `notes.md` and what the person said; a part that was
-drawn for its form alone is left out, and a mark without an idea gets no
-`story`. Read it to the person with the final logo, so they can correct it.
+(the person's language), and under `texts` the words this brand would print: its
+menu, its button, a short letter it would send. Under `story` goes what the logo
+says, in the same language: the concept's `idea` in one sentence, then which
+part of the drawing says what and where it is (`show`). Take a part's meaning
+from the approved drawing, the sketcher's `notes.md` and what the person said; a
+part that was drawn for its form alone is left out, and a mark without an idea
+gets no `story`. Read it to the person with the final logo, so they can correct
+it.
 
 ## 7. Deliver
 
@@ -275,7 +276,8 @@ mockup they already own renders with `--psd file.psd`.
 
     python3 ${CLAUDE_SKILL_DIR}/scripts/identity.py --brand logos/brand.json --out out/identity --only guidelines
 
-Look at the mockups and the identity PNGs before handing over; regenerate any
+Look at the mockups, the identity PNGs and the guidelines' story page before
+handing over (is the coloured part the one its text names?); regenerate any
 that look wrong. Then tell the person what is where, in a short list.
 
 ### Putting it in a repository
