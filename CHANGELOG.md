@@ -28,6 +28,8 @@ release rebuilds the run around that.
 - **A pattern and a launch carousel.** The kit repeats the mark in a seamless
   tile (SVG and PNG, three grounds), shows it in the guidelines and prints it on
   the bag and box mockups. Five 4:5 frames tell the logo in one swipe post.
+- **Initials may build one form.** When the name itself is initials, a sketcher
+  may let the letters make one shape together. It is a suggestion, not a rule.
 - **What the skill learned from drawing its own logo.** The brief has a `Heart`
   line: what the brand is about, and whether its name only describes the product.
   Such a name gets no single-letter emblem. An object needs a tie the customer

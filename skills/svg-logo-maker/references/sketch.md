@@ -32,6 +32,10 @@ kinds of raw material, eight or more of each:
    `Heart` line says the name only describes the product, draw no emblem that is
    one letter, whichever letter it is: work with how several letters meet, with
    the block the whole name makes, or go to the other two materials.
+   One thing you may try when the name itself is initials (three or four letters
+   said one by one): let the letters build one form together, each a part of it,
+   so that taking one out breaks it. Initials side by side in a circle or a
+   square are not that.
 3. **Pure geometry.** One or two primitives and one operation (cut, turn, shift,
    repeat, interlock), with one surprise that breaks the order.
 
