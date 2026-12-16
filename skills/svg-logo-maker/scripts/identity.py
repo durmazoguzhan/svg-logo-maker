@@ -1194,6 +1194,9 @@ def do_guidelines(r: Renderer, b: dict, m: dict, ctx: dict, fam: dict, out: Path
     # do / don't, generated from the actual logo
     tw_, th_ = lock.fit(62, 22)
     wrong = rotate_hue(pal["accent"], 150)
+    # turned by 160 degrees the logo needs a wider and taller box than it does upright
+    cos, sin = abs(math.cos(math.radians(160))), abs(math.sin(math.radians(160)))
+    turned = min(1, 33 / (tw_ * cos + th_ * sin), 26 / (tw_ * sin + th_ * cos))
     dont = [
         (t["dont_stretch"], f'<div class="ground" style="background:{pal["paper"]}">'
          f'{lock.svg(tw_ * 0.92, th_ * 0.5, stretch=2.0)}</div>'),
@@ -1201,7 +1204,7 @@ def do_guidelines(r: Renderer, b: dict, m: dict, ctx: dict, fam: dict, out: Path
          f'{tone(lock, wrong).svg(tw_, th_)}</div>'),
         (t["dont_busy"], f'<div class="ground busy">{lock.svg(tw_, th_)}</div>'),
         (t["dont_rotate"], f'<div class="ground" style="background:{pal["paper"]}">'
-         f'{lock.svg(tw_, th_, style="transform:rotate(180deg)")}</div>'),
+         f'{lock.svg(tw_ * turned, th_ * turned, style="transform:rotate(160deg)")}</div>'),
         (t["dont_dark"], f'<div class="ground" style="background:{pal["ink"]}">'
          f'{lock.svg(tw_, th_)}</div>'),
         (t["dont_effects"], f'<div class="ground" style="background:{pal["paper"]}">'
