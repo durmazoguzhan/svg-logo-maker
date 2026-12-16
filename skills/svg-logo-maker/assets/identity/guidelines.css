@@ -20,6 +20,13 @@ p+h2{margin-top:7mm}
 .label{font-size:7.5pt;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:3mm}
 figure{margin:0}
 
+/* section and page numbers: an optional page shifts the ones after it */
+body.guidelines{counter-reset:sec pg}
+.gpage{counter-increment:pg}
+.gpage:not(.cover){counter-increment:sec pg}
+.gh .num::before{content:counter(sec,decimal-leading-zero)}
+.gf .pn::before{content:counter(pg)}
+
 /* cover */
 .cover{background:var(--ink);color:var(--paper)}
 .cover .cover-big{position:absolute;right:-30mm;top:-25mm}
@@ -31,6 +38,14 @@ figure{margin:0}
 .cover .cover-foot{position:absolute;left:18mm;right:18mm;bottom:12mm;display:flex;justify-content:space-between;
   font-size:7.5pt;letter-spacing:0.06em;color:var(--muted-on-ink)}
 .cover .cover-rev{position:absolute;left:18mm;top:18mm}
+
+/* story */
+.story-grid{display:grid;grid-template-columns:5fr 7fr;gap:12mm;align-items:start}
+.story-fig{display:flex;align-items:center;justify-content:center;height:140mm;box-shadow:inset 0 0 0 0.3pt var(--rule)}
+.story-idea{font-size:18pt;line-height:1.2;letter-spacing:-0.01em;text-wrap:balance;margin-bottom:7mm}
+.story-parts div{display:grid;grid-template-columns:38mm 1fr;gap:5mm;padding:2.2mm 0;border-top:0.4pt solid var(--rule)}
+.story-parts dt{font-family:var(--font-display);font-weight:var(--w-display);font-size:9pt;line-height:1.45;overflow-wrap:anywhere}
+.story-parts dd{font-size:9pt;line-height:1.45}
 
 /* variants */
 .variants{display:grid;grid-template-columns:repeat(3,1fr);gap:7mm 6mm}

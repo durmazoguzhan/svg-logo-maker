@@ -11,7 +11,8 @@ colour and a large cropped mark. Render both and show the user both; it is a cho
 `--no-marks` drops crop marks from the print PDFs and keeps the bleed. Most online printers want that version.
 
 Run the guidelines last, or on their own after the other pieces. The applications page uses the identity PNGs that
-already exist and up to six images from `out/mockups/`.
+already exist and up to six images from `out/mockups/`. With a `story` in brand.json, the first page after the cover says
+what the logo and its parts mean; without one the page is left out and the numbers close up.
 
 ## Pieces
 

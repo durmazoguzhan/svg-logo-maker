@@ -26,6 +26,7 @@
   "guide_doc_title": "{brand} marka kılavuzu",
   "guide_title": "{brand} logosu, renkleri ve yazı tipleri nasıl kullanılır?",
   "guide_standard": "{card} kartvizit, {letter}, {envelope} zarf",
+  "story_h": "Logo ne anlatıyor?",
   "logo_h": "Logo",
   "logo_lead": "Logonun altı hâli var. Zemin açıksa ve yer yetiyorsa ana logoyu kullanın. Diğer hâller, ana logonun okunmadığı yüzeyler içindir.",
   "variant_primary": ["Ana logo", "Kâğıt ve açık zeminler için, renkli."],

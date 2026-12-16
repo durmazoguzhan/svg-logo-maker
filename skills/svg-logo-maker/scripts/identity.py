@@ -180,10 +180,37 @@ def load_brand(path: Path) -> dict:
     b.setdefault("contact", {})
     b.setdefault("tagline", "")
     b.setdefault("sector", "")
+    b["_story"] = check_story(b.get("story"))
     b["_texts"], said = kit_text.load(b)
     for msg in said:
         note(msg)
     return b
+
+
+# What one landscape page holds at the template's type sizes; the page would cut the rest off.
+STORY_MAX = {"idea": 120, "parts": 6, "part": 40, "says": 120}
+
+
+def check_story(story) -> dict | None:
+    """brand.json's optional story, or None when there is nothing to print."""
+    if not story:
+        return None
+    if not isinstance(story, dict) or not isinstance(story.get("idea"), str) or not story["idea"].strip():
+        raise SystemExit("brand.json story needs an idea: one sentence, as text")
+    parts = story.get("parts") or []
+    if not isinstance(parts, list) or not all(
+            isinstance(p, dict) and all(isinstance(p.get(k), str) and p[k].strip() for k in ("part", "says"))
+            for p in parts):
+        raise SystemExit('brand.json story.parts must be a list of {"part": "...", "says": "..."}')
+    long = [f"story.idea has {len(story['idea'])} characters"] if len(story["idea"]) > STORY_MAX["idea"] else []
+    long += [f"story.parts {p['part'][:20]!r}: {k} has {len(p[k])} characters"
+             for p in parts for k in ("part", "says") if len(p[k]) > STORY_MAX[k]]
+    if len(parts) > STORY_MAX["parts"]:
+        long.append(f"story.parts has {len(parts)} entries")
+    if long:
+        raise SystemExit("brand.json story does not fit its page: " + "; ".join(long) + ". The limits are "
+                         + ", ".join(f"{k} {v}" for k, v in STORY_MAX.items()))
+    return {"idea": story["idea"], "parts": parts}
 
 
 # ---------------------------------------------------------------- fonts
@@ -496,7 +523,9 @@ class Mark:
     def __init__(self, root: ET.Element, label: str, bbox=None):
         self.root, self.label = root, label
         self.vb = viewbox(root)
-        self.box = bbox or measure(root) or self.vb
+        found = bbox or measure(root)
+        self.measured = found is not None
+        self.box = found or self.vb
         self.aspect = self.box[2] / self.box[3] if self.box[3] else 1.0
 
     def variant(self, root: ET.Element, label: str) -> "Mark":
@@ -563,7 +592,7 @@ def build_marks(b: dict) -> dict:
     L = b["_logo"]
     lock_root = parse_svg(L["lockup"])
     lockup = Mark(lock_root, b["name"])
-    if lockup.box == lockup.vb:
+    if not lockup.measured:
         note("nothing could rasterise the logo, so clear space and minimum size use the "
              "viewBox, which may include padding")
 
@@ -1179,9 +1208,15 @@ def do_guidelines(r: Renderer, b: dict, m: dict, ctx: dict, fam: dict, out: Path
         mock_html = "".join(f'<figure class="mock"><img src="{html.escape(os.path.relpath(p, out))}" alt="">'
                             f'</figure>' for p in mocks[:6])
 
+    story = ""
+    if b["_story"]:
+        rows_ = "".join(f"<div><dt>{esc(p['part'])}</dt><dd>{esc(p['says'])}</dd></div>" for p in b["_story"]["parts"])
+        story = tpl("g-story.html").substitute(v, logo=lock.svg(*lock.fit(84, 84)), idea=esc(b["_story"]["idea"]),
+                                               parts=f'<dl class="story-parts">{rows_}</dl>' if rows_ else "")
+
     cw, ch = lock.fit(150, 40)
     body = tpl("guidelines.html").substitute(
-        v, cover_logo=lock.svg(cw, ch), cover_logo_rev=m["lockup_rev"].svg(cw * 0.5, ch * 0.5),
+        v, story=story, cover_logo=lock.svg(cw, ch), cover_logo_rev=m["lockup_rev"].svg(cw * 0.5, ch * 0.5),
         cover_icon=tone(m["icon"], v["tone_ink"]).svg(h=gh * 1.3, cls="cover-big"),
         variants=var_html, clear=clear, swatches="".join(sw), pairs="".join(prow), cmyk_note=html.escape(cmyk_note),
         display_family=html.escape(dfam), text_family=html.escape(tfam),

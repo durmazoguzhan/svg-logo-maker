@@ -20,6 +20,17 @@
     "mono_dark": "../../../brand/logo-mono-dark.svg",
     "mono_light": "../../../brand/logo-mono-light.svg"
   },
+  "story": {
+    "idea": "A pen that turns pixels into a drawn line.",
+    "parts": [
+      {"part": "The whole emblem", "says": "A fountain pen seen head-on: something gets drawn here, by hand and on purpose."},
+      {"part": "Left side, three steps", "says": "Pixels, where an image usually starts."},
+      {"part": "Right side, one curve", "says": "A vector path, where it ends: one clean line that stays sharp at any size."},
+      {"part": "Eye and slit", "says": "The pen's breather hole and ink channel. The line between the two sides is where one becomes the other."},
+      {"part": "Green hyphens", "says": "The two hyphens of the name, as square as the steps."},
+      {"part": "Cut tops of l, m and k", "says": "The emblem's curve again: the name comes from the same tool."}
+    ]
+  },
   "contact": {
     "person": "Alex Morgan",
     "role": "Founder",

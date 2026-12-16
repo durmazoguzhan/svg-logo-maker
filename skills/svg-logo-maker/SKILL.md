@@ -232,7 +232,12 @@ When it is approved, save it as `logos/final.svg` (live text is not allowed
 even here: letters are paths from `fontpath.py`) and complete
 `logos/brand.json`: palette, fonts with their files, contact details, `lang`
 (the person's language), and under `texts` the words this brand would print:
-its menu, its button, a short letter it would send.
+its menu, its button, a short letter it would send. Under `story` goes what the
+logo says, in the same language: the concept's `idea` in one sentence, then
+which part of the drawing says what. Take a part's meaning from the approved
+drawing, the sketcher's `notes.md` and what the person said; a part that was
+drawn for its form alone is left out, and a mark without an idea gets no
+`story`. Read it to the person with the final logo, so they can correct it.
 
 ## 7. Deliver
 

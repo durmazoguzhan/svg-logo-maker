@@ -33,6 +33,10 @@ approved. `identity.py` and `mockup.py` read it.
     "mono_dark": "...",
     "mono_light": "..."
   },
+  "story": {
+    "idea": "A K whose leg is the kiln's arched firing mouth.",
+    "parts": [{"part": "The arch", "says": "The mouth of the kiln, where the beans go in."}]
+  },
   "contact": {"person": "Alex Morgan", "role": "Founder", "email": "alex@kiln.coffee",
               "phone": "+90 212 000 00 00", "web": "kiln.coffee", "address": "..."}
 }
@@ -59,6 +63,10 @@ approved. `identity.py` and `mockup.py` read it.
 - `what` and `customer` are printed above the sketch sheet, in the person's
   language. `also_reads` is an optional list of other correct readings of the
   logo's largest line, for a name set on two lines or without its second word.
+- `story` is optional and prints as the guidelines' first page: `idea` is one
+  sentence (120 characters), `parts` up to six parts of the drawing (40) with
+  what each says (120). `identity.py` stops when a text is longer than its page
+  holds. Only meanings the drawing has; without `story` there is no such page.
 - Optional keys may be missing (`accent2`, `icon_reversed`, `mono_*`); scripts
   derive what they need and say what they derived.
 - Contact details are placeholders until the person gives real ones. Never

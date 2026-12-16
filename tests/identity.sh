@@ -37,12 +37,37 @@ PY
 brand tr '{"letter_subject": "Ekmek <siparişiniz>", "colour_ink": "Kömür"}'
 python3 "$S/identity.py" --brand "$T/brand.json" --out "$T/tr" --only card,letterhead,guidelines > "$T/tr.log"
 G="$T/tr/brand-guidelines.html"; L="$T/tr/source/letterhead-flat.html"
+if grep -q 'could rasterise' "$T/tr.log"; then fail "a drawing that fills its file is reported as not measured"; fi
 grep -q 'lang="tr"' "$G" || fail "the page does not say it is Turkish"
 grep -q 'Marka kılavuzu' "$G" || fail "the Turkish guidelines have no Turkish title"
 if sed '/<style>/,/<\/style>/d' "$G" | grep -qE 'Brand guidelines|Clear space|Do not|Typography'; then fail "English is left in the Turkish guidelines"; fi
 grep -q 'Kömür' "$G" || fail "a colour name from texts is not used"
 grep -q 'Ekmek &lt;siparişiniz&gt;' "$L" || fail "a text from brand.json is missing or not escaped"
 if grep -qE 'Kind regards|Jordan' "$L"; then fail "English is left in the Turkish letter"; fi
+
+if grep -q 'Logo ne anlatıyor' "$G"; then fail "a brand without a story has a story page"; fi
+
+# The story page: printed after the cover, escaped, whole at the longest texts it accepts, refused beyond them.
+story() { # story <file> <characters in each part's text>
+  python3 - "$T" "$1" "$2" <<'PY'
+import json, sys
+t, name, n = sys.argv[1:]
+b = json.load(open(f"{t}/brand.json"))
+words = "Ustanın elindeki pergel dairesi " * 9
+b["story"] = {"idea": ("<Fırının> " + words)[:120],
+              "parts": [{"part": (f"Parça{i} " + words)[:40].strip(), "says": (words + words)[:int(n) - 4] + f"son{i}"} for i in range(6)]}
+json.dump(b, open(f"{t}/{name}.json", "w"))
+PY
+}
+story told 120
+python3 "$S/identity.py" --brand "$T/told.json" --out "$T/told" --only guidelines > "$T/told.log"
+python3 "$S/identity.py" --brand "$T/brand.json" --out "$T/untold" --only guidelines > "$T/untold.log"
+grep -q '&lt;Fırının&gt;' "$T/told/brand-guidelines.html" || fail "the story is missing or not escaped"
+pages() { python3 -c 'import re,sys; print(len(re.findall(rb"/Type\s*/Page\b", open(sys.argv[1],"rb").read())))' "$1"; }
+[ "$(pages "$T/told/brand-guidelines.pdf")" -eq "$(( $(pages "$T/untold/brand-guidelines.pdf") + 1 ))" ] || fail "the story does not add one page"
+story toolong 121
+if python3 "$S/identity.py" --brand "$T/toolong.json" --out "$T/x" --only guidelines > "$T/x.log" 2>&1; then fail "a story longer than its page is accepted"; fi
+grep -q 'does not fit its page' "$T/x.log" || fail "a story that is too long is refused without the reason"
 
 # a file, not stdin: pyenv.ensure may start the script again in the private environment
 cat > "$T/look.py" <<'PY'

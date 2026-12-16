@@ -22,6 +22,8 @@ release rebuilds the run around that.
   one drawing can stand in two palettes. A colour stays while it keeps 3:1.
 - **A new logo, drawn by the skill itself** (`brand/`): a pen cut in pixel steps on
   one side and in a single curve on the other.
+- **The logo's story in the guidelines.** An optional `story` in `brand.json`
+  adds a page that says what the logo means and which part says what.
 - **What the skill learned from drawing its own logo.** The brief has a `Heart`
   line: what the brand is about, and whether its name only describes the product.
   Such a name gets no single-letter emblem. An object needs a tie the customer
