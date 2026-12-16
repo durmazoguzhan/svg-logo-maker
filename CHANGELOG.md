@@ -25,6 +25,9 @@ release rebuilds the run around that.
 - **The logo's story in the guidelines.** An optional `story` in `brand.json`
   adds a page that says what the logo means, with one drawing per part: that
   part in colour, the rest faded.
+- **A pattern and a launch carousel.** The kit repeats the mark in a seamless
+  tile (SVG and PNG, three grounds), shows it in the guidelines and prints it on
+  the bag and box mockups. Five 4:5 frames tell the logo in one swipe post.
 - **What the skill learned from drawing its own logo.** The brief has a `Heart`
   line: what the brand is about, and whether its name only describes the product.
   Such a name gets no single-letter emblem. An object needs a tie the customer

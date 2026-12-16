@@ -80,6 +80,12 @@
   "type_small": "Alt yazıyı baskıda 7,5 pt dizin. 7 pt altına inmeyin.",
   "type_missing": "Markanın yazı tiplerinden biri bu belgeyi üreten bilgisayarda yok. Onun yerinde bir sistem yazı tipi görünüyor.",
 
+  "pattern_h": "Desen",
+  "pattern_lead": "Tekrarlanan amblem, yazı taşımayan yüzeyler içindir: paket kâğıdı, kutu içi, çanta yanı. Amblemler dik ve hep aynı boyda kalsın. Desenin üstüne yazı veya logo koymayın.",
+  "pattern_paper": "Açık zeminde, renkli.",
+  "pattern_ink": "Koyu zeminde.",
+  "pattern_accent": "Vurgu renginde, tek renk.",
+
   "use_h": "Doğru ve yanlış kullanım",
   "do_colour": "Açık zeminde renkli logo.",
   "do_reversed": "Koyu zeminde açık renkli logo.",

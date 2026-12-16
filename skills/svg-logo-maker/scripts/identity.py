@@ -4,8 +4,8 @@
     identity.py --brand logos/brand.json --out out/identity
     identity.py --brand logos/brand.json --out out/identity --only card,social --layout b
 
-Pieces (names for --only): card, letterhead, envelope, signature, social,
-guidelines.
+Pieces (names for --only): card, letterhead, envelope, signature, pattern,
+social, guidelines, series.
 
   business-card-front.{pdf,png}, business-card-back.{pdf,png}
       PDF: trim + bleed (3 mm iso, 0.125 in us) + crop marks, one side per file.
@@ -20,7 +20,10 @@ guidelines.
   email-signature-logo.png, email-signature-icon.png, email-signature.png (preview)
   social/avatar.png, x-header.png, linkedin-cover.png, og-image.png,
          instagram-post.png, slide-title.png
+  pattern/pattern-{paper,ink,accent}.{svg,png}   one seamless tile each
   brand-guidelines.{html,pdf}
+  social/series-1..5.png        five 4:5 frames to post as one carousel; the last
+      one is a photo from ../mockups (or --series-photo), else the business card
 
 Layouts: `a` is restrained (paper grounds, the lockup carries the piece);
 `b` is bolder (full-bleed brand colour, a large cropped mark).
@@ -70,7 +73,7 @@ KEEP_NS = {SVG_NS, XLINK_NS, "http://www.w3.org/XML/1998/namespace"}
 ET.register_namespace("", SVG_NS)
 ET.register_namespace("xlink", XLINK_NS)
 
-PIECES = ("card", "letterhead", "envelope", "signature", "social", "guidelines")
+PIECES = ("card", "letterhead", "envelope", "signature", "pattern", "social", "guidelines", "series")
 MM_PER_IN = 25.4
 PX_PER_MM = 96 / MM_PER_IN
 
@@ -87,6 +90,7 @@ SOCIAL = {  # px; sources are cited in references/identity.md
     "avatar": (800, 800), "x-header": (1500, 500), "linkedin-cover": (1584, 396),
     "og-image": (1200, 630), "instagram-post": (1080, 1080), "slide-title": (1920, 1080),
 }
+SERIES = (1080, 1350)
 SYSTEM_SANS = ('"Helvetica Neue", Helvetica, "Segoe UI", Roboto, "Noto Sans", '
                '"Liberation Sans", Arial, sans-serif')
 
@@ -1030,6 +1034,114 @@ def do_social(r: Renderer, b: dict, m: dict, ctx: dict) -> None:
     _ = ink_ground
 
 
+# ---------------------------------------------------------------- pattern
+
+PATTERN_MARK, PATTERN_AIR = 100, 75  # the mark's mean size and the gap around it, in tile units
+
+
+def pattern_step(mark: Mark) -> tuple[float, int, int]:
+    """(scale, column, row) in tile units. Whole-number steps, so a raster of the tile repeats without a seam."""
+    s = PATTERN_MARK / math.sqrt(mark.box[2] * mark.box[3])
+    return s, round(mark.box[2] * s + PATTERN_AIR), round(mark.box[3] * s + PATTERN_AIR)
+
+
+def pattern_mark(mark: Mark, s: float, mx: float, my: float) -> ET.Element:
+    """The mark as a plain group centred on (mx, my): some editors drop a nested <svg>."""
+    drawn = ET.fromstring(mark.svg(1, 1))
+    keep = {k: v for k, v in drawn.attrib.items()
+            if k not in ("viewBox", "style", "class", "role", "aria-label", "preserveAspectRatio", "version")}
+    x, y, w, h = mark.box
+    g = ET.Element(f"{{{SVG_NS}}}g", keep | {
+        "transform": f"translate({mx - (x + w / 2) * s:.3f} {my - (y + h / 2) * s:.3f}) scale({s:.6f})"})
+    g.extend(list(drawn))
+    return g
+
+
+def pattern_svg(mark: Mark, ground: str, w: float, h: float, at: list, **attrs) -> str:
+    root = ET.Element(f"{{{SVG_NS}}}svg", {"viewBox": f"0 0 {w:g} {h:g}", **attrs})
+    ET.SubElement(root, f"{{{SVG_NS}}}rect", {"width": f"{w:g}", "height": f"{h:g}", "fill": ground})
+    s = pattern_step(mark)[0]
+    root.extend(pattern_mark(mark, s, mx, my) for mx, my in at)
+    return tostring(root)
+
+
+def pattern_tile(mark: Mark, ground: str) -> tuple[str, int, int]:
+    """(svg, width, height) of one seamless tile: upright marks, every second column half a row lower."""
+    _, cx, cy = pattern_step(mark)
+    at = [(cx / 2, cy / 2), (1.5 * cx, 0), (1.5 * cx, cy)]
+    return pattern_svg(mark, ground, 2 * cx, cy, at, width=str(2 * cx), height=str(cy)), 2 * cx, cy
+
+
+def pattern_sheet(mark: Mark, ground: str, ratio_: float, across: float) -> str:
+    """The same pattern as one drawing of the given width/height ratio, with a mark in its centre. A CSS background
+    of the tile would reach the PDF as a blurred raster."""
+    _, cx, cy = pattern_step(mark)
+    w = across * math.sqrt(cx * cy)
+    h = w / ratio_
+    nx, ny = math.ceil(w / 2 / cx) + 1, math.ceil(h / 2 / cy) + 1
+    at = [(w / 2 + i * cx, h / 2 + (j + (i % 2) / 2) * cy) for i in range(-nx, nx + 1) for j in range(-ny, ny + 1)]
+    at = [(x, y) for x, y in at if -cx / 2 < x < w + cx / 2 and -cy / 2 < y < h + cy / 2]
+    return pattern_svg(mark, ground, w, h, at, style="display:block;width:100%;height:100%;overflow:hidden")
+
+
+def pattern_grounds(m: dict, ctx: dict) -> dict:
+    return {"paper": (m["icon"], ctx["paper"]), "ink": (m["icon_rev"], ctx["ink"]),
+            "accent": (m["icon_on_accent"], ctx["accent"])}
+
+
+def do_pattern(r: Renderer, m: dict, ctx: dict) -> None:
+    t0 = time.time()
+    folder = r.out / "pattern"
+    folder.mkdir(exist_ok=True)
+    for name, (mark, ground) in pattern_grounds(m, ctx).items():
+        svg, w, h = pattern_tile(mark, ground)
+        (folder / f"pattern-{name}.svg").write_text(svg)
+        png = _rasterise(svg, w * 4, aspect=w / h)
+        if png:
+            (folder / f"pattern-{name}.png").write_bytes(png)
+        else:
+            note("nothing could rasterise the pattern: only its SVG tiles are written")
+    r.times.append(("pattern/*", time.time() - t0))
+
+
+# ---------------------------------------------------------------- series
+
+def mockup_photos(out: Path) -> list[Path]:
+    folder = out.parent / "mockups"
+    return sorted(p for p in folder.glob("**/*") if p.suffix.lower() in (".jpg", ".jpeg", ".png")) \
+        if folder.exists() else []
+
+
+def do_series(r: Renderer, b: dict, m: dict, ctx: dict, photo: Path | None) -> None:
+    """Five frames for one carousel post: the logo, the logo and its colours across two frames, the pattern, a photo."""
+    (r.out / "social").mkdir(parents=True, exist_ok=True)
+    w, h = SERIES
+    esc, t = html.escape, b["_texts"]
+    logo = m["lockup_rev"]
+    first = tpl("series-logo.html").substitute(ctx, logo=logo.svg(*logo.fit(w * 0.66, h * 0.36), unit="px"))
+    logo = m["lockup"]
+    spread = [tpl("series-spread.html").substitute(
+        ctx, shift=-w * side, width=2 * w, logo=logo.svg(*logo.fit(w * 1.22, h * 0.48), unit="px"),
+        ink_name=esc(t["colour_ink"]), accent_name=esc(t["colour_accent"])) for side in (0, 1)]
+    pattern = f'<div class="sr">{pattern_sheet(*pattern_grounds(m, ctx)["accent"], w / h, 3.4)}</div>'
+    if photo is None:
+        listed = r.out.parent / "mockups" / "mockups.json"
+        found = mockup_photos(r.out)
+        if listed.exists():  # mockup.py lists the sector's own objects first
+            names = [Path(x.get("file", "")).name for x in json.loads(listed.read_text()).get("mockups", [])]
+            found.sort(key=lambda p: names.index(p.name) if p.name in names else len(names))
+        photo = found[0] if found else None
+    card = r.out / "business-card-front.png"
+    if photo is None and card.exists():
+        note("no mockup for the series' last frame: it shows the business card; run the mockups, then --only series")
+    last = (f'<div class="sr"><img class="sr-photo" src="{esc(photo.as_uri())}" alt=""></div>' if photo else
+            f'<div class="sr sr-card"><img src="{esc(card.as_uri())}" alt=""></div>' if card.exists() else first)
+    for i, body in enumerate((first, *spread, pattern, last), 1):
+        doc = page(f"series {i}", ["base.css", "social.css"], body, ctx,
+                   extra_css=f"html,body{{width:{w}px;height:{h}px;overflow:hidden}}", body_class="social series")
+        r.png(f"social-series-{i}.html", doc, f"social/series-{i}.png", w, h)
+
+
 # ---------------------------------------------------------------- guidelines
 
 def cmyk_table(hexes: list[str], texts: dict) -> tuple[list, str]:
@@ -1253,9 +1365,7 @@ def do_guidelines(r: Renderer, b: dict, m: dict, ctx: dict, fam: dict, out: Path
         p = out / fn
         if p.exists():
             apps.append((os.path.relpath(p, out), label, fn))
-    mock_dir = out.parent / "mockups"
-    mocks = sorted(p for p in mock_dir.glob("**/*") if p.suffix.lower() in (".jpg", ".jpeg", ".png")) \
-        if mock_dir.exists() else []
+    mocks = mockup_photos(out)
     app_html = ""
     if apps:
         app_html = "".join(f'<figure class="app app-{Path(fn).stem}"><img src="{html.escape(src)}" alt="">'
@@ -1274,9 +1384,13 @@ def do_guidelines(r: Renderer, b: dict, m: dict, ctx: dict, fam: dict, out: Path
         story = tpl("g-story.html").substitute(v, idea=esc(b["_story"]["idea"]), count=len(figs), parts="".join(
             f'<figure><div class="ground">{g}</div><figcaption>{c}</figcaption></figure>' for g, c in figs))
 
+    each = (gw - 2 * 18 - 2 * 6) / 3  # three columns between the page margins
+    pattern = {f"pattern_{k}": pattern_sheet(mark, ground, each / 100, 3.4)
+               for k, (mark, ground) in pattern_grounds(m, v).items()}
+
     cw, ch = lock.fit(150, 40)
     body = tpl("guidelines.html").substitute(
-        v, story=story, cover_logo=lock.svg(cw, ch), cover_logo_rev=m["lockup_rev"].svg(cw * 0.5, ch * 0.5),
+        v, **pattern, story=story, cover_logo=lock.svg(cw, ch), cover_logo_rev=m["lockup_rev"].svg(cw * 0.5, ch * 0.5),
         cover_icon=tone(m["icon"], v["tone_ink"]).svg(h=gh * 1.3, cls="cover-big"),
         variants=var_html, clear=clear, swatches="".join(sw), pairs="".join(prow), cmyk_note=html.escape(cmyk_note),
         display_family=html.escape(dfam), text_family=html.escape(tfam),
@@ -1309,6 +1423,8 @@ def main() -> int:
     ap.add_argument("--only", default="", help="comma list of pieces to render (default: all)")
     ap.add_argument("--layout", choices=("a", "b"), default="a",
                     help="a: restrained, paper grounds; b: bolder, brand colour and a cropped mark")
+    ap.add_argument("--series-photo", type=Path,
+                    help="the photo on the series' last frame (default: the first mockup in ../mockups)")
     ap.add_argument("--no-marks", action="store_true",
                     help="print PDFs with bleed but without crop marks (most online printers want this)")
     a = ap.parse_args()
@@ -1317,6 +1433,8 @@ def main() -> int:
     bad = [p for p in only if p not in PIECES]
     if bad:
         ap.error(f"unknown piece(s) {', '.join(bad)}; choose from {', '.join(PIECES)}")
+    if a.series_photo and not a.series_photo.is_file():
+        ap.error(f"--series-photo {a.series_photo} does not exist")
     if not browser.find_browser():
         sys.stderr.write("identity.py needs a Chromium-family browser (Chrome, Chromium, Edge) to lay out "
                          "and print the pieces.\n  Install one, or set CHROME=/path/to/chrome.\n")
@@ -1344,10 +1462,14 @@ def main() -> int:
             do_envelope(r, b, marks_, ctx, marks)
         if "signature" in only:
             do_signature(r, b, marks_, ctx)
+        if "pattern" in only:
+            do_pattern(r, marks_, ctx)
         if "social" in only:
             do_social(r, b, marks_, ctx)
         if "guidelines" in only:
             do_guidelines(r, b, marks_, ctx, fam, out)
+        if "series" in only:
+            do_series(r, b, marks_, ctx, a.series_photo.resolve() if a.series_photo else None)
     except RuntimeError as e:
         sys.stderr.write(f"render failed: {e}\n  Run `python3 {HERE / 'browser.py'} --which` to check the browser.\n")
         return 1

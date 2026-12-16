@@ -61,3 +61,19 @@
 .layout-b .sl .kicker{color:var(--accent-on-ink)}
 .layout-b .sl .title{color:var(--paper)}
 .layout-b .sl .sl-foot{right:44%;color:var(--muted-on-ink);border-top-color:var(--rule-on-ink)}
+
+/* The carousel: five frames of one size. Frames 2 and 3 are the two halves of one wide page. */
+.sr{position:absolute;inset:0;background:var(--paper);overflow:hidden}
+.sr-first{background:var(--ink);display:flex;align-items:center;justify-content:center}
+.sr-wide{position:absolute;top:0;bottom:0;display:flex}
+.sr-strip{width:270px;padding:0 0 84px 40px;display:flex;flex-direction:column;justify-content:flex-end;font-size:26px;
+  line-height:1.4;letter-spacing:0.02em}
+.sr-strip b{font-family:var(--font-display);font-weight:var(--w-display);font-size:30px;letter-spacing:0}
+.sr-strip.ink{background:var(--ink);color:var(--paper)}
+.sr-strip.accent{background:var(--accent);color:var(--on-accent)}
+.sr-mid{flex:1;display:flex;align-items:center;justify-content:center}
+/* whole on the second half: the cut may go through the logo, never through small type */
+.sr-wide .tag{position:absolute;left:calc(50% + 64px);right:310px;bottom:84px;font-size:42px;line-height:1.15;color:var(--ink)}
+.sr-photo{width:100%;height:100%;object-fit:cover;display:block}
+.sr-card{background:var(--ink);display:flex;align-items:center;justify-content:center}
+.sr-card img{width:78%;box-shadow:0 30px 80px rgba(0,0,0,.35)}

@@ -399,6 +399,20 @@ class Identity:
         self.cache[key] = im
         return im
 
+    def pattern(self, ground: str, w: int, h: int, across: float) -> Image.Image | None:
+        """identity.py's seamless tile repeated over w x h, about `across` marks wide; None before the identity is built."""
+        f = self.dir / "pattern" / f"pattern-{ground}.png" if self.dir else None
+        if not (f and f.exists()):
+            return None
+        tile = Image.open(f).convert("RGBA")
+        tw = max(8, round(w * 2 / across))
+        tile = tile.resize((tw, max(8, round(tile.height * tw / tile.width))), Image.LANCZOS)
+        im = Image.new("RGBA", (w, h))
+        for x in range(0, w, tile.width):
+            for y in range(0, h, tile.height):
+                im.paste(tile, (x, y))
+        return im
+
     def _ratio(self, piece):
         return PIECE_RATIO[(self.b.paper_standard if self.b.paper_standard in ("iso", "us") else "iso", piece)]
 
@@ -586,6 +600,10 @@ def build_content(surf, brand: Brand, logos: LogoSet, ident: Identity, px_w: int
         ax, ay = surf.get("anchor", [0.5, 0.5])
         im.alpha_composite(lg, (int(ax * w - lg.width / 2), int(ay * h - lg.height / 2)))
         return im
+    if shows == "pattern":
+        ground = surf.get("panel_fill", "accent")
+        return ident.pattern(ground, w, h, float(surf.get("across", 4))) \
+            or Image.new("RGBA", (w, h), p[ground] + (255,))
     if shows == "panel" and surf.get("panel_text"):
         # a wayfinding or door plate: brand colour, icon, one line of text
         bg = p[surf.get("panel_fill", "accent")]

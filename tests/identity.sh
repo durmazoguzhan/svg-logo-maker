@@ -93,6 +93,30 @@ if max(dark) >= min(red): sys.exit("FAIL the icon's transform is lost: the icon 
 PY
 python3 "$T/look.py" "$T/tr/business-card-front.png" "$S"
 
+# The pattern tile repeats without a seam, and the carousel's frames 2 and 3 are one page cut in two.
+python3 "$S/identity.py" --brand "$T/brand.json" --out "$T/tr" --only pattern,series > "$T/series.log"
+cat > "$T/seams.py" <<'PY'
+import sys
+sys.path.insert(0, sys.argv[2])
+from pyenv import ensure
+ensure("PIL", "numpy")
+import numpy as np
+from PIL import Image
+t = sys.argv[1]
+px = lambda f: np.asarray(Image.open(f"{t}/{f}").convert("RGB")).astype(int)
+far = lambda a, b: (np.abs(a - b).sum(axis=1) > 60).mean()
+for ground in ("paper", "ink", "accent"):
+    tile = px(f"pattern/pattern-{ground}.png")
+    if len(np.unique(tile[0], axis=0)) < 2: sys.exit(f"FAIL the {ground} tile has no mark across its edge")
+    if far(tile[0], tile[-1]) > .02 or far(tile[:, 0], tile[:, -1]) > .02: sys.exit(f"FAIL the {ground} tile shows a seam")
+frames = [px(f"social/series-{i}.png") for i in range(1, 6)]
+if {f.shape for f in frames} != {(1350, 1080, 3)}: sys.exit("FAIL the carousel's frames are not 1080 x 1350")
+if len(np.unique(frames[1][:, -1], axis=0)) < 2: sys.exit("FAIL the logo does not cross from frame 2 to frame 3")
+if far(frames[1][:, -1], frames[2][:, 0]) > .02: sys.exit("FAIL frames 2 and 3 do not meet")
+PY
+python3 "$T/seams.py" "$T/tr" "$S"
+grep -q 'shows the business card' "$T/series.log" || fail "a carousel without a mockup does not say what its last frame is"
+
 brand de '{}'
 python3 "$S/identity.py" --brand "$T/brand.json" --out "$T/de" --only letterhead > "$T/de.log"
 grep -q 'texts stay English' "$T/de.log" || fail "a language without texts is not reported"

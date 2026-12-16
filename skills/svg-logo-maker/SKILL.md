@@ -255,7 +255,8 @@ Read what `print.sh` prints at the end and pass it on: colour separation, spot
 colours and rich black stay manual, because SVG has no CMYK.
 
 **Corporate identity** (`references/identity.md`): business card front and
-back with bleed, letterhead, envelope, email signature, social images:
+back with bleed, letterhead, envelope, email signature, social images and the
+mark as a seamless pattern (mockups print it on bags and boxes):
 
     python3 ${CLAUDE_SKILL_DIR}/scripts/identity.py --brand logos/brand.json --out out/identity
 
@@ -272,14 +273,17 @@ If the person said not to download, leave out `--allow-download`: it renders
 what is cached and prints which scenes need a download and their size. A PSD
 mockup they already own renders with `--psd file.psd`.
 
-**Guidelines** last, so the applications page can show the mockups:
+**Guidelines and the carousel** last, so they can show the mockups. The carousel
+is five frames to post in order (`social/series-1.png` to `-5.png`); its last
+frame is the first mockup, or the one you name with `--series-photo` when
+another shows the logo better in a tall crop:
 
-    python3 ${CLAUDE_SKILL_DIR}/scripts/identity.py --brand logos/brand.json --out out/identity --only guidelines
+    python3 ${CLAUDE_SKILL_DIR}/scripts/identity.py --brand logos/brand.json --out out/identity --only guidelines,series
 
-Look at the mockups, the identity PNGs and, when there is a `story`, page 2 of
-`brand-guidelines.pdf` before handing over (is the coloured part the one its
-text names?); regenerate any that look wrong. Then tell the person what is
-where, in a short list.
+Look at the mockups, the identity PNGs, the five frames and, when there is a
+`story`, page 2 of `brand-guidelines.pdf` before handing over (is the coloured
+part the one its text names?); regenerate any that look wrong. Then tell the
+person what is where, in a short list.
 
 ### Putting it in a repository
 

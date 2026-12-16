@@ -48,7 +48,7 @@ görür, numarasıyla seçersin. Eklenti hangisini beğendiğini sana söylemez.
 | Seçim yaptığın sayfa | Gerçek sahnelerde | Bütün kit |
 |:--:|:--:|:--:|
 | ![On altı numaralı eskizin ilk sekizi: amblem, isimle birlikte, ahşap duvarda ve küçük boyda](docs/img/sheet.png) | ![Seçilen logo, bir mobilya atölyesine uygun dokuz sahnede](docs/img/mockups.jpg) | ![Kartvizitin iki yüzü, antetli kağıt, zarf, sosyal medya görseli ve e-posta imzası](docs/img/identity.png) |
-| her logo büyük, isimle birlikte, gerçek bir ürünün üzerinde ve küçük boyda | sektörüne uygun fotoğraf mockup'ları | kartvizit, antetli kağıt, zarf, sosyal medya görselleri, kılavuz |
+| her logo büyük, isimle birlikte, gerçek bir ürünün üzerinde ve küçük boyda | sektörüne uygun fotoğraf mockup'ları | kartvizit, antetli kağıt, zarf, desen, sosyal medya görselleri, kılavuz |
 
 Kitteki metinler senin dilinde yazılır (İngilizce ve Türkçe hazır gelir). Ayrıca ana SVG dosyasını ve renk varyantlarını, favicon'ları, gerçek bir `.ico`
 dosyasını ve yazıları path'e çevrilmiş baskı dosyalarını (PDF, EPS) alırsın.

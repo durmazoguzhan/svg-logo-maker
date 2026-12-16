@@ -50,7 +50,8 @@ script says so and uses the offline scenes.
 
 Paper surfaces (cards, letterhead, envelope) print `business-card-front.png`, `business-card-back.png`,
 `letterhead.png` and `envelope.png` from `--identity-dir` (default `out/identity/`). Build the identity first. When
-one is missing, the script draws a plain placeholder and says so.
+one is missing, the script draws a plain placeholder and says so. A `pattern` surface repeats
+`pattern/pattern-<ground>.png` from the same folder, or stays one flat colour without it.
 
 ## How scenes are picked
 
@@ -92,9 +93,9 @@ does not fit the brand.
      the ones whose name says design, logo, your image, smart object or screen.
    - `surfaces`: a list of `match` (a regular expression on the smart object's name) and/or `group_match` (on its
      group's name; first entry that matches wins) with
-     `shows` (`card-front`, `card-back`, `letterhead`, `envelope`, `lockup`, `icon`, `panel`, `app-screen`,
+     `shows` (`card-front`, `card-back`, `letterhead`, `envelope`, `lockup`, `icon`, `pattern`, `panel`, `app-screen`,
      `web-hero`) and optional `fill`, `anchor` ([x, y] as fractions), `max_h`, `panel_fill`, `panel_logo`,
-     `panel_text`, `material`, or `skip: true` to leave that face blank. psd-tools does not draw Photoshop layer
+     `panel_text`, `material`, `across` (for `pattern`: how many marks fit the width; its ground is `panel_fill`), or `skip: true` to leave that face blank. psd-tools does not draw Photoshop layer
      effects, so `shade` (darken, e.g. 0.55 for a 3D logo's extrusion copies), `blur` (pixels, for a shadow copy)
      and `alpha` stand in for them.
    - `recolour`: layer-name pattern to a palette key or hex, for colour-fill and shape layers (a mug's glaze, the

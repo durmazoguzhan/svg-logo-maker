@@ -10,7 +10,7 @@ piece is for, the sizes it uses, and the layout rules the templates in `assets/i
 colour and a large cropped mark. Render both and show the user both; it is a choice made by looking.
 `--no-marks` drops crop marks from the print PDFs and keeps the bleed. Most online printers want that version.
 
-Run the guidelines last, or on their own after the other pieces. The applications page uses the identity PNGs that
+Run the guidelines and the carousel last, or on their own after the other pieces. The applications page uses the identity PNGs that
 already exist and up to six images from `out/mockups/`. With a `story` in brand.json, the first page after the cover says
 what the logo means and shows one drawing per part, that part in colour and the rest faded; without one the page is left out and the numbers close up.
 
@@ -23,6 +23,8 @@ what the logo means and shows one drawing per part, that part in colour and the 
 | Envelope | `envelope.{pdf,png}` | DL 220 x 110 mm / #10 9.5 x 4.125 in | return address on made-up envelopes |
 | E-mail signature | `email-signature.html`, `-logo.png`, `-icon.png`, `email-signature.png` (preview) | 64 px mark or a 2x lockup | paste into Gmail, Outlook, Apple Mail |
 | Social | `social/avatar.png` 800x800, `x-header.png` 1500x500, `linkedin-cover.png` 1584x396, `og-image.png` 1200x630, `instagram-post.png` 1080x1080, `slide-title.png` 1920x1080 | px | profiles, link previews, a first post, a deck |
+| Pattern | `pattern/pattern-{paper,ink,accent}.{svg,png}` | one seamless tile each | wrapping paper, a box lining, the side of a bag, a fabric print |
+| Carousel | `social/series-1.png` to `series-5.png` | 1080 x 1350 px (4:5) | one swipe post that launches the logo |
 | Guidelines | `brand-guidelines.{html,pdf}` | A4 / Letter landscape | the rules, for whoever uses the logo next |
 
 The flat PNGs have the piece's own aspect ratio without bleed. The card PNG is 1200 px wide (about 360 dpi), the
@@ -37,6 +39,16 @@ Every word on the pieces comes from `assets/identity/strings/<lang>.json`; `lang
 `texts` replaces single entries (`brand-json.md`). The mockup screens use the same file. Never copy or patch the scripts
 to translate a piece.
 
+## Pattern and carousel
+
+The pattern repeats the mark upright, every second column half a row lower, because the guidelines forbid turning the
+logo. The tile has whole-number sides, so its PNG repeats without a seam. The guidelines draw the same pattern as
+vectors.
+
+The carousel's frames: the reversed logo on ink; the logo and the two colours on one wide page cut into frames 2 and 3, so
+the cut logo invites a swipe; the pattern on the accent; a photo. The cut may go through the logo, never through the
+tagline. Without a mockup the last frame shows the business card and `NOTES.txt` says so.
+
 ## Platform sizes, from the platforms' own help pages
 
 - X header 1500x500 and profile photo 400x400: "Recommended dimensions for profile images are 400x400 pixels.
@@ -48,7 +60,7 @@ to translate a piece.
   devices", and "keep your images as close to 1.91:1 aspect ratio as possible".
   https://developers.facebook.com/docs/sharing/webmasters/images/
 - Instagram 1080 wide: photos are kept "up to a width of 1080 pixels" when the ratio is "between 1.91:1 and 3:4". A
-  square is inside that range. https://help.instagram.com/1631821640426723
+  square and the carousel's 4:5 are inside that range. https://help.instagram.com/1631821640426723
 - The avatar is 800x800, twice X's 400x400. It also covers LinkedIn's 400x400 Page logo.
 - The slide is 1920x1080, a 16:9 deck at full HD. No platform defines it.
 

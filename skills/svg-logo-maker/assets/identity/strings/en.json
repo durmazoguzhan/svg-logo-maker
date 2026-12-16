@@ -80,6 +80,12 @@
   "type_small": "Captions and details: 7.5 pt minimum in print, never below 7 pt.",
   "type_missing": "One of the brand faces is not available on the machine that rendered this document, so a system sans stands in for it here.",
 
+  "pattern_h": "Pattern",
+  "pattern_lead": "The mark repeated, for surfaces that carry no message: wrapping paper, a box lining, the side of a bag. Keep the marks upright and all one size, and set no text or logo on top.",
+  "pattern_paper": "On paper, in full colour.",
+  "pattern_ink": "On ink.",
+  "pattern_accent": "On the accent, in one colour.",
+
   "use_h": "Using the logo well",
   "do_colour": "Full colour on paper.",
   "do_reversed": "Reversed on ink.",

@@ -750,8 +750,19 @@
     "retail": 6,
     "beauty": 5
    },
-   "recolour": {"^apron$": "ink", "^straps$": "accent", "^threads$": "accent2", "^background$": "paper"},
-   "surfaces": [{"match": "des", "shows": "lockup", "material": "ink"}],
+   "recolour": {
+    "^apron$": "ink",
+    "^straps$": "accent",
+    "^threads$": "accent2",
+    "^background$": "paper"
+   },
+   "surfaces": [
+    {
+     "match": "des",
+     "shows": "lockup",
+     "material": "ink"
+    }
+   ],
    "download_id": 141051,
    "zip": "MD1260_Apron_Mockup.zip",
    "size_mb": 131,
@@ -952,9 +963,8 @@
     },
     {
      "match": "left",
-     "shows": "panel",
-     "panel_fill": "accent",
-     "panel_logo": "none"
+     "shows": "pattern",
+     "across": 1.8
     }
    ],
    "download_id": 1628,
@@ -1088,9 +1098,31 @@
      "fill": 0.6
     },
     {
-     "match": "top$",
+     "match": "^1 / top$",
      "shows": "lockup",
      "fill": 0.5
+    },
+    {
+     "match": "^2 / side$",
+     "shows": "pattern",
+     "across": 1.4
+    },
+    {
+     "match": "^2 / ",
+     "shows": "pattern",
+     "across": 4.2
+    },
+    {
+     "match": "^3 / side$",
+     "shows": "pattern",
+     "panel_fill": "ink",
+     "across": 1.4
+    },
+    {
+     "match": "^3 / ",
+     "shows": "pattern",
+     "panel_fill": "ink",
+     "across": 4.2
     },
     {
      "match": ".",
@@ -2317,7 +2349,9 @@
    "sectors": {
     "logistics": 10
    },
-   "recolour": {"change truck front color": "ink"},
+   "recolour": {
+    "change truck front color": "ink"
+   },
    "surfaces": [],
    "download_id": 81184,
    "size_mb": 61,

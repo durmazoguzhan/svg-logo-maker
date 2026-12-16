@@ -48,7 +48,7 @@ sixteen and pick by number. It never tells you which one it likes.
 | The sheet you pick from | In real scenes | The whole kit |
 |:--:|:--:|:--:|
 | ![The first eight of sixteen numbered sketches, each as an emblem, with the name, on a wooden wall and at small sizes](docs/img/sheet.png) | ![The chosen logo in nine scenes for a furniture workshop](docs/img/mockups.jpg) | ![Business card front and back, letterhead, envelope, social image and email signature](docs/img/identity.png) |
-| each logo large, with the name, on a real product and small | photographic mockups matched to your sector | business card, letterhead, envelope, social, guidelines |
+| each logo large, with the name, on a real product and small | photographic mockups matched to your sector | business card, letterhead, envelope, pattern, social posts, guidelines |
 
 The kit is written in your language (English and Turkish are built in). You also get the master SVG and its colour variants, favicons and a real `.ico`,
 and print files (PDF, EPS) with the type converted to paths.
