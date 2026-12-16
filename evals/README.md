@@ -25,6 +25,15 @@ the private environment that `setup.sh` creates under `~/.local/share` is not
 visible there. The raw.githubusercontent.com grant lets `fontpath.py` fetch
 fonts.
 
+Without psd-tools system-wide the mockup case gets only the two scenes that ship
+with the skill. `no-trigger-on-css-fix` needs neither Bash nor any of these tools.
+
+Claude Code refuses a run with a Bash grant when it cannot keep a credential
+store out of the sandbox, and the case then scores 0 at $0.00. Two causes seen:
+`KUBECONFIG` holding a relative path, and `~/.docker/contexts` being a symbolic
+link, as Docker Desktop makes it on WSL. A container without credentials avoids
+both.
+
 Every run is a real model call on your account, and the first case starts
 four sketching subagents, so a full suite costs real money. While editing a
 grader, use `--ablation none --runs 1 --case <name>`.
