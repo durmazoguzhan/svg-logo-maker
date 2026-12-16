@@ -44,7 +44,8 @@ body.guidelines{counter-reset:sec pg}
 .story-parts{display:grid;grid-template-columns:repeat(3,1fr);gap:6mm}
 .story-parts.n1,.story-parts.n2,.story-parts.n4{grid-template-columns:repeat(2,1fr)}
 .story-parts .ground{height:40mm;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 0.3pt var(--rule)}
-.story-parts.n1 .ground,.story-parts.n2 .ground,.story-parts.n3 .ground{height:72mm}
+.story-parts.n3 .ground{height:72mm}
+.story-parts.n1 .ground,.story-parts.n2 .ground{height:90mm}
 .story-fig{position:relative}
 .story-fig svg{position:absolute;left:0;top:0}
 .story-parts figcaption{margin-top:2.5mm;font-size:8pt;line-height:1.4}

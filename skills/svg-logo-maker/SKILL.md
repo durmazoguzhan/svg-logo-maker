@@ -233,12 +233,12 @@ even here: letters are paths from `fontpath.py`) and complete
 `logos/brand.json`: palette, fonts with their files, contact details, `lang`
 (the person's language), and under `texts` the words this brand would print: its
 menu, its button, a short letter it would send. Under `story` goes what the logo
-says, in the same language: the concept's `idea` in one sentence, then which
-part of the drawing says what and where it is (`show`). Take a part's meaning
-from the approved drawing, the sketcher's `notes.md` and what the person said; a
-part that was drawn for its form alone is left out, and a mark without an idea
-gets no `story`. Read it to the person with the final logo, so they can correct
-it.
+says, in the same language: the `idea` from `logos/concepts.json` in one
+sentence, then which part of the drawing says what and where it is (`show`).
+Take a part's meaning from the approved drawing, the sketcher's `notes.md` and
+what the person said; a part drawn for its form alone, or only in the manner's
+style, is left out, and a mark without an idea gets no `story`. Read it to the
+person with the final logo, so they can correct it.
 
 ## 7. Deliver
 
@@ -276,9 +276,10 @@ mockup they already own renders with `--psd file.psd`.
 
     python3 ${CLAUDE_SKILL_DIR}/scripts/identity.py --brand logos/brand.json --out out/identity --only guidelines
 
-Look at the mockups, the identity PNGs and the guidelines' story page before
-handing over (is the coloured part the one its text names?); regenerate any
-that look wrong. Then tell the person what is where, in a short list.
+Look at the mockups, the identity PNGs and, when there is a `story`, page 2 of
+`brand-guidelines.pdf` before handing over (is the coloured part the one its
+text names?); regenerate any that look wrong. Then tell the person what is
+where, in a short list.
 
 ### Putting it in a repository
 

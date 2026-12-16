@@ -64,16 +64,17 @@ approved. `identity.py` and `mockup.py` read it.
 - `what` and `customer` are printed above the sketch sheet, in the person's
   language. `also_reads` is an optional list of other correct readings of the
   logo's largest line, for a name set on two lines or without its second word.
-- `story` is optional and prints as the guidelines' first page: `idea` is one
-  sentence (120 characters), `parts` up to six parts of the drawing (40) with
-  what each says (120). Each part gets its own drawing of the lockup, that part in
-  colour and the rest faded. `show` lists where the part is: a group id (`icon`,
-  `wordmark`) or `[x, y, width, height]` in the lockup's viewBox units, whole
-  letters rather than slices of them. `"empty": true` marks a hole or a gap: its
-  rectangles are painted in the accent behind the logo, so keep them inside the
-  shape that surrounds the hole. `identity.py` stops when a text is too long or
-  when nothing is drawn at a place. Only meanings the drawing has; without
-  `story` there is no such page.
+- `story` is optional and prints as the guidelines' first page after the cover:
+  `idea` is one sentence (120 characters), `parts` up to six parts of the
+  drawing (40) with what each says (120). Each part gets its own drawing of the
+  lockup, that part in colour and the rest faded. `show` lists where the part
+  is: the id of any element in the lockup (`icon`, `wordmark`, or the id of a
+  single shape) or, where one shape holds several parts, `[x, y, width, height]`
+  in the lockup's viewBox units. Show whole letters rather than slices of them.
+  `"empty": true` marks a hole or a gap: its rectangles are painted in the
+  accent behind the logo, so keep them inside the shape that surrounds the hole.
+  `identity.py` stops when a text is too long or when nothing is drawn at a
+  place. Only meanings the drawing has; without `story` there is no such page.
 - Optional keys may be missing (`accent2`, `icon_reversed`, `mono_*`); scripts
   derive what they need and say what they derived.
 - Contact details are placeholders until the person gives real ones. Never

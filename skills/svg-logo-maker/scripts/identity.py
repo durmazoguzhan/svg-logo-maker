@@ -1201,7 +1201,7 @@ def do_guidelines(r: Renderer, b: dict, m: dict, ctx: dict, fam: dict, out: Path
          f'{tone(lock, wrong).svg(tw_, th_)}</div>'),
         (t["dont_busy"], f'<div class="ground busy">{lock.svg(tw_, th_)}</div>'),
         (t["dont_rotate"], f'<div class="ground" style="background:{pal["paper"]}">'
-         f'{lock.svg(tw_, th_, style="transform:rotate(-14deg)")}</div>'),
+         f'{lock.svg(tw_, th_, style="transform:rotate(180deg)")}</div>'),
         (t["dont_dark"], f'<div class="ground" style="background:{pal["ink"]}">'
          f'{lock.svg(tw_, th_)}</div>'),
         (t["dont_effects"], f'<div class="ground" style="background:{pal["paper"]}">'
@@ -1265,9 +1265,9 @@ def do_guidelines(r: Renderer, b: dict, m: dict, ctx: dict, fam: dict, out: Path
     story = ""
     if b["_story"]:
         told = b["_story"]["parts"]
-        size = lock.fit(66, 30) if len(told) > 3 else lock.fit(70, 54)
+        size = lock.fit(*((66, 30) if len(told) > 3 else (70, 54) if len(told) == 3 else (100, 68)))
         figs = [(part_figure(lock, p, pal, *size), f"<b>{esc(p['part'])}</b>{esc(p['says'])}") for p in told] \
-            or [(lock.svg(*lock.fit(100, 60)), "")]
+            or [(lock.svg(*lock.fit(100, 68)), "")]
         story = tpl("g-story.html").substitute(v, idea=esc(b["_story"]["idea"]), count=len(figs), parts="".join(
             f'<figure><div class="ground">{g}</div><figcaption>{c}</figcaption></figure>' for g, c in figs))
 
