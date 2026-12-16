@@ -6,9 +6,9 @@
 </p>
 
 <p align="center">
-  Markan için on altı logo eskizi çizen bir Claude Code eklentisi.<br>
-  Hepsini numaralı tek sayfada, gerçek bir ürünün üzerinde görürsün.<br>
-  Seçtiğin logonun bütün kitini de eklenti hazırlar.
+  Özgün logolar ve eksiksiz marka kimlikleri tasarlayan bir Claude Code eklentisi.<br>
+  Her logoyu sıfırdan, SVG olarak, markanın ne yaptığına ve kime hitap ettiğine göre çizer.<br>
+  Gerçekçi mockup'lar, kartvizit, antetli kağıt, sosyal medya görselleri, baskı dosyaları ve marka kılavuzu alırsın.
 </p>
 
 <p align="center">

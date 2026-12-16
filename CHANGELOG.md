@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.0.7 — say what it makes
+
+The README, the plugin's listings and the social preview opened with how many
+sketches a run draws. They now say what a person gets: original logos, drawn for
+the brand, and the complete identity around the chosen one. Nothing in the run
+changed.
+
 ## 0.0.6 — show, don't ask; then deliver the whole kit
 
 The owner's verdict on 0.0.5: the logos were bland, the skill asked "which
