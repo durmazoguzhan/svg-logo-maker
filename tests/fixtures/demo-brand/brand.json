@@ -5,9 +5,9 @@
   "sector": "software",
   "paper_standard": "iso",
   "palette": {
-    "ink": "#14171A",
-    "paper": "#FAF7F2",
-    "accent": "#108864"
+    "ink": "#0A1030",
+    "paper": "#F4F2EE",
+    "accent": "#00A056"
   },
   "type": {
     "display": {"family": "Lato", "weight": 700},

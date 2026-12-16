@@ -1,7 +1,9 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="brand/logo-dark.png">
-  <img alt="svg-logo-maker" src="brand/logo.png">
-</picture>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="brand/logo-dark.png">
+    <img alt="svg-logo-maker" src="brand/logo.png" width="440">
+  </picture>
+</p>
 
 <p align="center">
   A Claude Code plugin that sketches sixteen logos for your brand,<br>
@@ -15,8 +17,8 @@
 
 <p align="center">
   <a href="https://skills.sh/durmazoguzhan/svg-logo-maker"><img alt="skills.sh" src="https://www.skills.sh/b/durmazoguzhan/svg-logo-maker"></a>
-  <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-2F3A57"></a>
-  <img alt="No API key" src="https://img.shields.io/badge/API%20key-none-9F5A39">
+  <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-0A1030"></a>
+  <img alt="No API key" src="https://img.shields.io/badge/API%20key-none-00A056">
 </p>
 
 ![Nine of the sixteen logo sketches for Pergel, a furniture workshop in Ankara, with their numbers](docs/img/hero.png)

@@ -16,6 +16,8 @@ release rebuilds the run around that.
   (`references/sketch.md`). In the owner's blind scoring of 84 emblems for two
   brands, marks that started from form were kept 24 times out of 32, marks that
   started from a subject 20 times out of 52.
+- **A new logo, drawn by the skill itself** (`brand/`): a pen cut in pixel steps on
+  one side and in a single curve on the other.
 - **What the skill learned from drawing its own logo.** The brief has a `Heart`
   line: what the brand is about, and whether its name only describes the product.
   Such a name gets no single-letter emblem. An object needs a tie the customer

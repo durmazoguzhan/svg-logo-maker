@@ -1,7 +1,9 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="brand/logo-dark.png">
-  <img alt="svg-logo-maker" src="brand/logo.png">
-</picture>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="brand/logo-dark.png">
+    <img alt="svg-logo-maker" src="brand/logo.png" width="440">
+  </picture>
+</p>
 
 <p align="center">
   Markan için on altı logo eskizi çizen bir Claude Code eklentisi.<br>
@@ -15,8 +17,8 @@
 
 <p align="center">
   <a href="https://skills.sh/durmazoguzhan/svg-logo-maker"><img alt="skills.sh" src="https://www.skills.sh/b/durmazoguzhan/svg-logo-maker"></a>
-  <a href="LICENSE"><img alt="MIT lisansı" src="https://img.shields.io/badge/licence-MIT-2F3A57"></a>
-  <img alt="API anahtarı yok" src="https://img.shields.io/badge/API%20key-none-9F5A39">
+  <a href="LICENSE"><img alt="MIT lisansı" src="https://img.shields.io/badge/licence-MIT-0A1030"></a>
+  <img alt="API anahtarı yok" src="https://img.shields.io/badge/API%20key-none-00A056">
 </p>
 
 ![Ankara'daki mobilya atölyesi Pergel için çizilen on altı logo eskizinden dokuzu, numaralarıyla](docs/img/hero.png)
