@@ -137,7 +137,19 @@ not say which one you like.
 Ask one question: which numbers they like, or which ones they would never use
 and why. Both answers work, and the reasons are worth the most. Then:
 
-- **They pick one to three:** go on to step 6.
+- **They pick one:** go on to step 6.
+- **They like two to six, or parts of them** ("the emblem of 30, the letters of
+  25"): put the finalists side by side, `30+25` being emblem + lettering:
+
+      python3 ${CLAUDE_SKILL_DIR}/scripts/finalists.py 19 30 30+25 --sketches out/sketches --brand logos/brand.json --out out/finalists --lang <en|tr>
+
+  Open `out/finalists/places.png` for them: on white, on near-black, small and in
+  one ink, with nothing but the logo changing. With two to four left, show
+  `grounds.png` too: twelve grounds. The script's `--help` shows how to set one
+  drawing in two palettes. Pass on what it prints, above all a logo without an
+  emblem, which is often unreadable as an icon. Here you may say which one holds
+  up best and why, from what the pictures show. A combination starts step 6 from
+  `out/finalists/30+25.svg`.
 - **They like one but want to see more of it:** start one `logo-sketcher` with
   `Variation of: <the files of that number>` and their words instead of a
   manner, folder `logos/sketches/r2-<number>/`, and repeat steps 4 and 5 for
@@ -159,8 +171,10 @@ without stopping.
 files) follow `references/craft.md` and write `logos/concepts/<number>-icon.svg`
 (512 x 512, no ground) and `logos/concepts/<number>-lockup.svg`, with the groups
 `icon` and `wordmark`. Keep the form the person chose; look at the clean version
-beside the sketch. A logo that is the name alone gets its icon from its most
-telling letter. List the picks in `logos/concepts.json`
+beside the sketch. A logo that is the name alone has no icon yet: say so,
+and draw one from a detail of its own lettering (a cut, a terminal, the way two
+letters meet), or let them choose an emblem from the sheet with `finalists.py`.
+A single letter only when the brief's `Heart` line gives it a reason. List the picks in `logos/concepts.json`
 (`references/brand-json.md`), then measure:
 
     python3 ${CLAUDE_SKILL_DIR}/scripts/check.py --favicon-size 16 logos/concepts/*.svg
@@ -292,8 +306,8 @@ does not use. Branch, commit, and open a pull request saying what was replaced.
 |---|---|---|
 | resvg *or* Inkscape *or* librsvg *or* ImageMagick | PNG renders (`render.sh`, the checks) | SVG files only; nothing rendered |
 | resvg *or* librsvg *or* Inkscape, plus Pillow and numpy | the sketch sheet (`sketches.py`) | no sheet; open the sketch SVGs one by one |
-| a Chromium-family browser | gallery PNG, identity PDFs, social images | the gallery HTML still opens; no PDFs |
-| Python: Pillow + numpy | the sketch sheet, photoreal mockups | no sheet and no mockups; everything else works |
+| a Chromium-family browser | the finalists, gallery PNG, identity PDFs, social images | the gallery HTML still opens; no PDFs |
+| Python: Pillow + numpy | the sketch sheet, the finalists, photoreal mockups | none of those three; everything else works |
 | Python: psd-tools | the downloaded PSD mockups | only the two bundled scenes |
 | Python: fontTools (uharfbuzz optional) | wordmarks as real font outlines | letters must be drawn from geometry |
 | Inkscape | text-to-path, PDF, EPS, icon extraction | those refuse and say why |

@@ -3,6 +3,23 @@
 The shape carries the identity; colour adapts to the surface. One rule covers
 almost every case: **navy on light, green on dark.**
 
+## What the parts say
+
+| Part | What it is | What it says |
+|---|---|---|
+| The whole emblem | a fountain pen, seen head-on | something gets drawn here, by hand and on purpose |
+| Left side, three steps | pixels | where an image usually starts: a grid, a screenshot, a rough idea |
+| Right side, one curve | a vector path | where it ends: one clean line that stays sharp at any size |
+| Eye and slit | the pen's breather hole and ink channel | they make the block a pen; the line between the two sides is where one becomes the other |
+| Green hyphens | the two hyphens of the name | they split three words that are typed as one, as square as the steps |
+| Cut tops of l, m and k | the emblem's curve, again | the name comes from the same tool |
+| Navy and green | one colour on light, one on dark | the shape is the identity; the colour adapts |
+
+No letter is hidden in it. The name only describes the tool, so an S or an M
+would say nothing about what it does.
+
+In one sentence: **a pen that turns pixels into a drawn line.**
+
 ## Construction
 
 The emblem is a square of 16 by 16 units (`icon.svg`: 32 px a unit).

@@ -95,6 +95,9 @@ jobs:
       - name: The identity pieces speak the brand's language and keep its logo whole
         run: ./tests/identity.sh
 
+      - name: The finalists stand side by side, joined and recoloured by the rule
+        run: ./tests/finalists.sh
+
       - name: A wordmark comes out as paths from a real font
         run: |
           S=skills/svg-logo-maker/scripts

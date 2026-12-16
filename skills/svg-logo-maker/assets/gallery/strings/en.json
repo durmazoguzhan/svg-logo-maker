@@ -51,6 +51,12 @@
     "negative_space": "Negative-space mark",
     "mascot": "Mascot"
   },
+  "final_light": "On white",
+  "final_dark": "On near-black",
+  "final_small": "Small",
+  "final_ink": "One ink",
+  "final_grounds": ["White", "Cream", "Light grey", "Yellow", "Pink", "Light blue", "Mid grey", "Red", "Green", "Blue",
+                    "Purple", "Near-black"],
   "sketch_legend": "Left to right: the emblem alone, with the name, on a product, and small.",
   "sketch_legend_no_product": "Left to right: the emblem alone, with the name, and small.",
   "sketch_awkward": "may be read as something rude",

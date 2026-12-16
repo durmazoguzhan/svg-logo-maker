@@ -16,6 +16,10 @@ release rebuilds the run around that.
   (`references/sketch.md`). In the owner's blind scoring of 84 emblems for two
   brands, marks that started from form were kept 24 times out of 32, marks that
   started from a subject 20 times out of 52.
+- **Finalists side by side** (`scripts/finalists.py`). Two to six sketches in the
+  same layout: on white, on near-black, small, in one ink, then on twelve
+  grounds. `30+25` puts the emblem of one beside the lettering of another, and
+  one drawing can stand in two palettes. A colour stays while it keeps 3:1.
 - **A new logo, drawn by the skill itself** (`brand/`): a pen cut in pixel steps on
   one side and in a single curve on the other.
 - **What the skill learned from drawing its own logo.** The brief has a `Heart`
