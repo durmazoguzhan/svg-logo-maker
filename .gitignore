@@ -1,3 +1,7 @@
 *.pyc
 __pycache__/
 .DS_Store
+evals/results/
+
+# legibility.sh paints needle points beside the file it measures
+*-points.png

@@ -1,0 +1,33 @@
+{
+ "schema": 2,
+ "scenes": [
+  {
+   "id": "card-desk-pair",
+   "title": "Business card front and back on an oak desk",
+   "group": "stationery",
+   "sectors": {
+    "general": 9
+   },
+   "order": 0,
+   "shows": [
+    "card-back",
+    "card-front"
+   ]
+  },
+  {
+   "id": "card-hand",
+   "title": "A business card held up in an office",
+   "group": "stationery",
+   "sectors": {
+    "general": 7,
+    "tech": 8,
+    "finance": 8,
+    "realestate": 7
+   },
+   "order": 1,
+   "shows": [
+    "card-front"
+   ]
+  }
+ ]
+}

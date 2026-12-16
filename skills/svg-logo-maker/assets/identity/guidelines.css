@@ -1,0 +1,146 @@
+/* Brand guidelines: landscape pages on a 12-column grid with 18 mm
+   margins. On screen the pages stack with a gap; in print, one per sheet. */
+body.guidelines{background:#E9E8E4}
+@media screen{.gpage{margin:10mm auto;box-shadow:0 1mm 6mm rgba(0,0,0,.12)}}
+.gpage{position:relative;overflow:hidden;background:var(--paper);color:var(--ink);font-size:9pt;line-height:1.5;
+  break-after:page;page-break-after:always;padding:18mm 18mm 16mm}
+.gpage:last-child{break-after:auto}
+.gpage.empty{display:none}
+.gh{display:flex;align-items:baseline;gap:6mm;padding-bottom:4mm;border-bottom:0.4pt solid var(--rule);margin-bottom:9mm}
+.gh .num{font-size:9pt;letter-spacing:0.12em;color:var(--accent-text);font-variant-numeric:tabular-nums}
+.gh h1{font-family:var(--font-display);font-weight:var(--w-display);font-size:20pt;line-height:1.1;letter-spacing:-0.01em}
+.gf{position:absolute;left:18mm;right:18mm;bottom:9mm;display:flex;justify-content:space-between;font-size:7.5pt;
+  color:var(--muted);letter-spacing:0.04em}
+.lead{font-size:12pt;line-height:1.45;max-width:150mm;color:var(--ink)}
+.intro{margin-bottom:8mm}
+.small{font-size:7.5pt;line-height:1.5;color:var(--muted)}
+.warn{color:var(--accent-text)}
+h2{font-family:var(--font-display);font-weight:var(--w-display);font-size:12pt;margin:0 0 2mm}
+p+h2{margin-top:7mm}
+.label{font-size:7.5pt;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:3mm}
+figure{margin:0}
+
+/* section and page numbers: an optional page shifts the ones after it */
+body.guidelines{counter-reset:sec pg}
+.gpage{counter-increment:pg}
+.gpage:not(.cover){counter-increment:sec pg}
+.gh .num::before{content:counter(sec,decimal-leading-zero)}
+.gf .pn::before{content:counter(pg)}
+
+/* cover */
+.cover{background:var(--ink);color:var(--paper)}
+.cover .cover-big{position:absolute;right:-30mm;top:-25mm}
+.cover .cover-logo{display:none}
+.cover .cover-title{position:absolute;left:18mm;bottom:40mm;max-width:170mm}
+.cover .kicker{font-size:9pt;letter-spacing:0.18em;text-transform:uppercase;color:var(--accent-on-ink);margin-bottom:6mm}
+.cover .cover-h{font-family:var(--font-display);font-weight:var(--w-display);font-size:34pt;line-height:1.06;
+  letter-spacing:-0.015em;color:var(--paper)}
+.cover .cover-foot{position:absolute;left:18mm;right:18mm;bottom:12mm;display:flex;justify-content:space-between;
+  font-size:7.5pt;letter-spacing:0.06em;color:var(--muted-on-ink)}
+.cover .cover-rev{position:absolute;left:18mm;top:18mm}
+
+/* story: one drawing per part, the part in colour and the rest of the logo faded */
+.story-idea{font-size:18pt;line-height:1.2;letter-spacing:-0.01em;max-width:210mm;text-wrap:balance;margin-bottom:7mm}
+.story-parts{display:grid;grid-template-columns:repeat(3,1fr);gap:6mm}
+.story-parts.n1,.story-parts.n2,.story-parts.n4{grid-template-columns:repeat(2,1fr)}
+.story-parts .ground{height:40mm;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 0.3pt var(--rule)}
+.story-parts.n3 .ground{height:72mm}
+.story-parts.n1 .ground,.story-parts.n2 .ground{height:90mm}
+.story-fig{position:relative}
+.story-fig svg{position:absolute;left:0;top:0}
+.story-parts figcaption{margin-top:2.5mm;font-size:8pt;line-height:1.4}
+.story-parts figcaption b{display:block;font-family:var(--font-display);font-weight:var(--w-display);font-size:9pt}
+
+/* variants */
+.variants{display:grid;grid-template-columns:repeat(3,1fr);gap:7mm 6mm}
+.variant .ground{height:44mm;display:flex;align-items:center;justify-content:center;
+  box-shadow:inset 0 0 0 0.3pt var(--rule)}
+.variant figcaption{margin-top:2.5mm;font-size:7.5pt;line-height:1.4;color:var(--muted)}
+.variant figcaption b{display:block;color:var(--ink);font-weight:inherit;font-family:var(--font-display);
+  font-weight:var(--w-display);font-size:8.5pt}
+
+/* clear space */
+.clear-grid{display:grid;grid-template-columns:7fr 5fr;gap:12mm;align-items:start}
+.clear-fig{display:flex;align-items:center;justify-content:center;min-height:118mm;
+  background:repeating-linear-gradient(0deg,transparent 0 4.9mm,var(--rule) 4.9mm 5mm),
+             repeating-linear-gradient(90deg,transparent 0 4.9mm,var(--rule) 4.9mm 5mm);background-color:var(--paper)}
+.cs{position:relative}
+.cs-zone{position:absolute;inset:0;background:color-mix(in srgb,var(--accent) 16%,var(--paper));
+  outline:0.4pt dashed var(--accent-text)}
+.cs-logo{position:absolute;background:var(--paper)}
+.cs-box{position:absolute;outline:0.4pt solid var(--accent-text)}
+.cs-x{position:absolute;display:flex;align-items:center;justify-content:center}
+.cs-x span{font-size:8pt;font-style:italic;color:var(--accent-text);background:transparent;padding:0 1mm}
+.cs-x.top{top:0;width:0;border-left:0.4pt solid var(--accent-text)}
+.cs-x.bottom{bottom:0;width:0;border-left:0.4pt solid var(--accent-text)}
+.cs-x.left{left:0;height:0;border-top:0.4pt solid var(--accent-text)}
+.cs-x.right{right:0;height:0;border-top:0.4pt solid var(--accent-text)}
+.cs-x.top span,.cs-x.bottom span{transform:translateX(2.2mm)}
+.cs-x.left span,.cs-x.right span{transform:translateY(-2.4mm)}
+.mins{display:flex;gap:10mm;align-items:flex-end;margin:3mm 0 4mm}
+.mins figure{display:flex;flex-direction:column;gap:3mm}
+.mins figcaption{font-size:7.5pt;line-height:1.45;color:var(--muted)}
+.mins figcaption b{color:var(--ink);font-weight:inherit}
+.clear-text p{max-width:110mm}
+
+/* colour */
+.swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:6mm}
+.swatch .chip{height:40mm;display:flex;align-items:flex-end;padding:3.5mm;font-family:var(--font-display);
+  font-weight:var(--w-display);font-size:11pt}
+.swatch dl{display:grid;grid-template-columns:13mm 1fr;row-gap:0.8mm;margin-top:3mm;font-size:8pt;
+  font-variant-numeric:tabular-nums}
+.swatch dt{color:var(--muted);letter-spacing:0.06em;font-size:7.5pt}
+.swatch dd{color:var(--ink)}
+.swatch .de{display:block;color:var(--muted);font-size:7.5pt}
+.colour-low{display:grid;grid-template-columns:7fr 5fr;gap:10mm;margin-top:8mm;align-items:start}
+.pairs{border-collapse:collapse;font-size:8pt;width:100%}
+.pairs th{text-align:left;font-weight:inherit;color:var(--muted);font-size:7.5pt;letter-spacing:0.06em;
+  padding:0 3mm 1.5mm 0;border-bottom:0.4pt solid var(--rule)}
+.pairs td{padding:1.3mm 3mm 1.3mm 0;border-bottom:0.3pt solid var(--rule);vertical-align:middle}
+.pairs .num{text-align:right;font-variant-numeric:tabular-nums}
+.pair{display:inline-block;width:9mm;height:6mm;line-height:6mm;text-align:center;font-family:var(--font-display);
+  font-weight:var(--w-display);box-shadow:inset 0 0 0 0.3pt var(--rule)}
+.note{margin-top:0}
+
+/* type */
+.type-grid{display:grid;grid-template-columns:6fr 6fr;gap:14mm}
+.spec-big{font-size:96pt;line-height:1;margin:0 0 4mm;color:var(--ink)}
+.spec-chars{font-size:12pt;line-height:1.45;margin-bottom:8mm;letter-spacing:0.02em}
+.spec-chars.text{font-family:var(--font-text);font-weight:var(--w-text)}
+.s-h1{font-size:28pt;line-height:1.06;letter-spacing:-0.015em;margin-bottom:5mm;text-wrap:balance}
+.s-h2{font-size:14pt;line-height:1.2;margin-bottom:4mm;color:var(--accent-text)}
+.s-body{font-size:10pt;line-height:1.55;max-width:115mm;margin-bottom:4mm}
+.s-small{font-size:7.5pt;color:var(--muted)}
+
+/* pattern */
+.patterns{display:grid;grid-template-columns:repeat(3,1fr);gap:6mm}
+.patterns .ground{height:100mm;box-shadow:inset 0 0 0 0.3pt var(--rule)}
+.patterns figcaption{margin-top:2.5mm;font-size:7.5pt;color:var(--muted)}
+
+/* do / don't */
+.dd-do{display:grid;grid-template-columns:repeat(5,1fr);gap:5mm;margin-bottom:8mm}
+.dd-dont{display:grid;grid-template-columns:repeat(6,1fr);gap:4mm}
+.dd .ground{height:34mm;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  box-shadow:inset 0 0 0 0.3pt var(--rule)}
+.dd-dont .ground{height:30mm}
+.dd-dont .ground svg{max-width:88%}
+.dd figcaption{margin-top:2.2mm;font-size:7.5pt;line-height:1.35;color:var(--ink)}
+.dd figcaption b{font-weight:700;margin-right:0.6mm}
+.dd.do figcaption b{color:var(--accent-text)}
+.dd.dont figcaption b{color:#B3261E}
+.ground.busy{background:
+  radial-gradient(circle at 20% 30%, var(--accent) 0 12%, transparent 13%),
+  radial-gradient(circle at 70% 60%, var(--accent2) 0 16%, transparent 17%),
+  radial-gradient(circle at 45% 85%, var(--ink) 0 10%, transparent 11%),
+  repeating-linear-gradient(35deg, var(--tone-paper) 0 3mm, var(--paper) 3mm 6mm),
+  linear-gradient(120deg, var(--accent), var(--paper))}
+
+/* applications */
+.apps{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:62mm;gap:6mm;align-items:center}
+.app{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%}
+.app img{max-width:100%;max-height:52mm;box-shadow:0 0.6mm 2.4mm rgba(0,0,0,.18),0 0 0 0.2pt rgba(0,0,0,.08)}
+.app figcaption{margin-top:3mm;font-size:7.5pt;color:var(--muted)}
+.app-letterhead{grid-row:span 2}
+.app-letterhead img{max-height:118mm}
+.mocks{display:grid;grid-template-columns:repeat(3,1fr);gap:5mm}
+.mock img{width:100%;height:68mm;object-fit:cover;display:block}

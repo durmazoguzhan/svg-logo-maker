@@ -1,0 +1,2688 @@
+{
+ "schema": 1,
+ "note": "Item pages only. The PSD files are downloaded at run time onto the user's machine, with their consent; never commit a PSD or a flattened blank (each source's licence).",
+ "items": [
+  {
+   "id": "md-card-floating",
+   "page": "https://mockups-design.com/floating-us-standard-business-card-mockup/",
+   "title": "Floating business card over a blue and white set",
+   "group": "stationery",
+   "sectors": {
+    "general": 8,
+    "tech": 8,
+    "finance": 7
+   },
+   "surfaces": [],
+   "download_id": 141765,
+   "zip": "MD1289_Business_Cards_Mockup.zip",
+   "size_mb": 227,
+   "checked_on": "2026-12-14",
+   "checked": true,
+   "recolour": {
+    "^bottom$": "accent"
+   },
+   "source": "mockups-design",
+   "tier": [
+    "universal",
+    "sector"
+   ],
+   "for": [
+    "finance"
+   ]
+  },
+  {
+   "id": "md-cards-85x55",
+   "page": "https://mockups-design.com/business-cards-mockup-85x55-mm/",
+   "title": "Business cards 85x55 mm, front and back",
+   "group": "stationery",
+   "sectors": {
+    "general": 8,
+    "finance": 7,
+    "realestate": 7
+   },
+   "surfaces": [],
+   "download_id": 1090,
+   "zip": "MD043_BusinessCard_Mockup_85x55.zip",
+   "size_mb": 65,
+   "checked_on": "2026-12-14",
+   "source": "mockups-design",
+   "tier": [
+    "catalogue"
+   ],
+   "for": []
+  },
+  {
+   "id": "md-card-pair",
+   "page": "https://mockups-design.com/business-card-pair-mockup/",
+   "title": "A pair of business cards",
+   "group": "stationery",
+   "sectors": {
+    "general": 8,
+    "tech": 6,
+    "health": 6
+   },
+   "surfaces": [],
+   "download_id": 12322,
+   "zip": "MDP007_Business_Card_85x55.zip",
+   "size_mb": 44,
+   "checked_on": "2026-12-14",
+   "source": "mockups-design",
+   "tier": [
+    "catalogue"
+   ],
+   "for": []
+  },
+  {
+   "id": "md-cards-stack",
+   "page": "https://mockups-design.com/business-cards-stack-mockup/",
+   "title": "A stack of business cards",
+   "group": "stationery",
+   "sectors": {
+    "general": 7,
+    "finance": 7,
+    "fitness": 6
+   },
+   "surfaces": [],
+   "download_id": 17482,
+   "zip": "MD351_Business_Card_Mockup_85x55.zip",
+   "size_mb": 160,
+   "checked_on": "2026-12-14",
+   "source": "mockups-design",
+   "tier": [
+    "catalogue"
+   ],
+   "for": []
+  },
+  {
+   "id": "md-card-black",
+   "page": "https://mockups-design.com/black-business-card-on-black-background-mockup/",
+   "title": "Black business card on black",
+   "group": "stationery",
+   "sectors": {
+    "general": 5,
+    "finance": 8,
+    "fitness": 8,
+    "fashion": 7,
+    "tech": 6
+   },
+   "surfaces": [],
+   "download_id": 21143,
+   "zip": "MDS173_Black_Business_Card_on_Black_Background.zip",
+   "size_mb": 118,
+   "checked_on": "2026-12-14",
+   "source": "mockups-design",
+   "tier": [
+    "catalogue"
+   ],
+   "for": []
+  },
+  {
+   "id": "md-cards-foil",
+   "page": "https://mockups-design.com/business-cards-with-metallic-foil-mockup/",
+   "title": "Business cards with metallic foil",
+   "group": "stationery",
+   "sectors": {
+    "general": 5,
+    "beauty": 8,
+    "fashion": 8,
+    "hospitality": 8,
+    "finance": 7
+   },
+   "surfaces": [],
+   "download_id": 48877,
+   "zip": "MD718_Foil_Business_Card_Mockup.zip",
+   "size_mb": 147,
+   "checked_on": "2026-12-14",
+   "source": "mockups-design",
+   "tier": [
+    "catalogue"
+   ],
+   "for": []
+  },
+  {
+   "id": "md-card-marble",
+   "page": "https://mockups-design.com/business-card-on-marble-mockup/",
+   "title": "Business card on marble",
+   "group": "stationery",
+   "sectors": {
+    "general": 6,
+    "beauty": 9,
+    "health": 7,
+    "hospitality": 7
+   },
+   "surfaces": [],
+   "download_id": 19230,
+   "zip": "MD367_Free_Business_Card_Mockup.zip",
+   "size_mb": 114,
+   "checked_on": "2026-12-14",
+   "source": "mockups-design",
+   "tier": [
+    "catalogue"
+   ],
+   "for": []
+  },
+  {
+   "id": "md-card-letterhead",
+   "page": "https://mockups-design.com/business-card-with-letterhead-mockup/",
+   "title": "Business card with letterhead",
+   "group": "stationery",
+   "sectors": {
+    "general": 7,
+    "finance": 8,
+    "realestate": 8,
+    "health": 7
+   },
+   "surfaces": [],
+   "download_id": 25018,
+   "zip": "MDS316_Business_Card_with_Letterhead.zip",
+   "size_mb": 20,
+   "checked_on": "2026-12-14",
+   "checked": true,
+   "source": "mockups-design",
+   "tier": [
+    "universal",
+    "sector"
+   ],
+   "for": [
+    "finance",
+    "realestate"
+   ]
+  },
+  {
+   "id": "md-stationery-corporate",
+   "page": "https://mockups-design.com/complete-corporate-stationery-mockup/",
+   "title": "Complete corporate stationery set",
+   "group": "stationery",
+   "sectors": {
+    "general": 8,
+    "finance": 9,
+    "realestate": 9,
+    "health": 8,
+    "tech": 7
+   },
+   "surfaces": [],
+   "download_id": 134798,
+   "zip": "MD1144_Stationery_Mockup.zip",
+   "size_mb": 255,
+   "checked_on": "2026-12-14",
+   "source": "mockups-design",
+   "tier": [
+    "catalogue"
+   ],
+   "for": []
+  },
+  {
+   "id": "md-stationery-desk",
+   "page": "https://mockups-design.com/stationery-on-the-wooden-desk-mockup/",
+   "title": "Stationery on a wooden desk",
+   "group": "stationery",
+   "sectors": {
+    "general": 7,
+    "food": 6,
+    "retail": 6,
+    "hospitality": 6
+   },
+   "surfaces": [],
+   "download_id": 20932,
+   "zip": "MD390_Free_Stationery_Mockup.zip",
+   "size_mb": 193,
+   "checked_on": "2026-12-14",
+   "source": "mockups-design",
+   "tier": [
+    "catalogue"
+   ],
+   "for": []
+  },
+  {
+   "id": "md-letterhead",
+   "page": "https://mockups-design.com/free-letterhead-mockup/",
+   "title": "A4 letterhead",
+   "group": "stationery",
+   "sectors": {
+    "general": 6,
+    "finance": 8,
+    "realestate": 7,
+    "health": 7
+   },
+   "surfaces": [],
+   "download_id": 7218,
+   "zip": "MD205_Letterhead_Mockup.zip",
+   "size_mb": 75,
+   "checked_on": "2026-12-14",
+   "source": "mockups-design",
+   "tier": [
+    "catalogue"
+   ],
+   "for": []
+  },
+  {
+   "id": "md-envelope-dl",
+   "page": "https://mockups-design.com/free-dl-envelope-mockup/",
+   "title": "DL envelope",
+   "group": "stationery",
+   "sectors": {
+    "general": 5,
+    "finance": 6,
+    "realestate": 6
+   },
+   "surfaces": [],
+   "download_id": 24060,
+   "zip": "MD452_Free_DL_Envelope_Mockup.zip",
+   "size_mb": 61,
+   "checked_on": "2026-12-14",
+   "source": "mockups-design",
+   "tier": [
+    "catalogue"
+   ],
+   "for": []
+  },
+  {
+   "id": "md-folder",
+   "page": "https://mockups-design.com/free-presentation-folder-mockup/",
+   "title": "Presentation folder",
+   "group": "stationery",
+   "sectors": {
+    "general": 5,
+    "finance": 7,
+    "realestate": 8,
+    "tech": 5
+   },
+   "surfaces": [],
+   "download_id": 10076,
+   "zip": "MD247_Free_Presentation_Folder_Mockup.zip",
+   "size_mb": 214,
+   "checked_on": "2026-12-14",
+   "source": "mockups-design",
+   "tier": [
+    "sector"
+   ],
+   "for": [
+    "finance",
+    "realestate"
+   ]
+  },
+  {
+   "id": "md-storefront",
+   "page": "https://mockups-design.com/storefront-mockup/",
+   "title": "Shop windows and door",
+   "group": "signage",
+   "sectors": {
+    "retail": 10,
+    "food": 9,
+    "fashion": 8,
+    "beauty": 8
+   },
+   "surfaces": [
+    {
+     "match": "left",
+     "shows": "panel",
+     "panel_fill": "ink",
+     "fill": 0.6,
+     "max_h": 0.3
+    },
+    {
+     "match": "right",
+     "shows": "panel",
+     "panel_fill": "paper",
+     "panel_logo": "icon",
+     "fill": 0.4,
+     "max_h": 0.4
+    },
+    {
+     "match": "door",
+     "shows": "panel",
+     "panel_fill": "accent",
+     "panel_logo": "none"
+    }
+   ],
+   "download_id": 24983,
+   "zip": "MDS315_Window_Shop_Mockup.zip",
+   "size_mb": 31,
+   "checked_on": "2026-12-14",
+   "checked": true,
+   "source": "mockups-design",
+   "tier": [
+    "sector"
+   ],
+   "for": [
+    "food",
+    "retail"
+   ]
+  },
+  {
+   "id": "md-shop-sign",
+   "page": "https://mockups-design.com/free-shop-sign-mockup/",
+   "title": "Shop sign",
+   "group": "signage",
+   "sectors": {
+    "retail": 9,
+    "food": 8,
+    "fashion": 7,
+    "beauty": 7,
+    "health": 5,
+    "general": 5
+   },
+   "surfaces": [],
+   "download_id": 1702,
+   "zip": "MD061_Free_Sign_Mockup.zip",
+   "size_mb": 66,
+   "checked_on": "2026-12-14",
+   "source": "mockups-design",
+   "tier": [
+    "catalogue"
+   ],
+   "for": []
+  },
+  {
+   "id": "md-office-logo",
+   "page": "https://mockups-design.com/logo-in-the-office-mockup/",
+   "title": "Logo on an office wall",
+   "group": "signage",
+   "sectors": {
+    "tech": 10,
+    "finance": 9,
+    "realestate": 8,
+    "health": 8,
+    "general": 6
+   },
+   "surfaces": [
+    {
+     "group_match": "^side$",
+     "shows": "lockup",
+     "shade": 0.55
+    },
+    {
+     "match": ".",
+     "shows": "lockup"
+    }
+   ],
+   "download_id": 53116,
+   "zip": "MD913_Logo_In_The_Office_Mockup.zip",
+   "size_mb": 95,
+   "checked_on": "2026-12-14",
+   "source": "mockups-design",
+   "tier": [
+    "catalogue"
+   ],
+   "for": [],
+   "unusable": "the extrusion copies carry Photoshop layer effects psd-tools does not draw; a pale plate shows behind the logo"
+  },
+  {
+   "id": "md-hanging-sign-brick",
+   "page": "https://mockups-design.com/hanging-sign-on-brick-wall-mockup/",
+   "title": "Hanging sign on a brick wall",
+   "group": "signage",
+   "sectors": {
+    "food": 9,
+    "retail": 8,
+    "hospitality": 7,
+    "beauty": 6
+   },
+   "surfaces": [],
+   "download_id": 48512,
+   "zip": "MD669_Free_Hanging_Sign_Mockup.zip",
+   "size_mb": 185,
+   "checked_on": "2026-12-14",
+   "source": "mockups-design",
+   "tier": [
+    "sector"
+   ],
+   "for": [
+    "hospitality"
+   ]
+  },
+  {
+   "id": "md-glass-sign",
+   "page": "https://mockups-design.com/free-glass-sign-mockup/",
+   "title": "Glass sign",
+   "group": "signage",
+   "sectors": {
+    "health": 8,
+    "finance": 7,
+    "beauty": 7,
+    "tech": 6,
+    "realestate": 6
+   },
+   "surfaces": [],
+   "download_id": 11254,
+   "zip": "MD307_Free_Glass_Sign_Mockup.zip",
+   "size_mb": 122,
+   "checked_on": "2026-12-14",
+   "source": "mockups-design",
+   "tier": [
+    "catalogue"
+   ],
+   "for": []
+  },
+  {
+   "id": "md-billboard-street",
+   "page": "https://mockups-design.com/billboard-in-the-street-environment-mockup/",
+   "title": "Billboard in a street",
+   "group": "signage",
+   "sectors": {
+    "retail": 7,
+    "food": 6,
+    "tech": 6,
+    "realestate": 7,
+    "logistics": 5
+   },
+   "surfaces": [],
+   "download_id": 48090,
+   "zip": "MD647_Free_Billboard_Mockup.zip",
+   "size_mb": 251,
+   "checked_on": "2026-12-14",
+   "source": "mockups-design",
+   "tier": [
+    "catalogue"
+   ],
+   "for": []
+  },
+  {
+   "id": "md-pole-sign",
+   "page": "https://mockups-design.com/free-pole-sign-mockup/",
+   "title": "Pole sign",
+   "group": "signage",
+   "sectors": {
+    "realestate": 8,
+    "health": 7,
+    "hospitality": 7,
+    "retail": 6
+   },
+   "surfaces": [],
+   "download_id": 18838,
+   "zip": "MDP081_Free_Pole_Sign_Mockup.zip",
+   "size_mb": 36,
+   "checked_on": "2026-12-14",
+   "source": "mockups-design",
+   "tier": [
+    "sector"
+   ],
+   "for": [
+    "realestate"
+   ]
+  },
+  {
+   "id": "md-sidewalk-sign",
+   "page": "https://mockups-design.com/stylish-sidewalk-sign-mockup/",
+   "title": "Sidewalk sign",
+   "group": "signage",
+   "sectors": {
+    "food": 8,
+    "retail": 7,
+    "beauty": 6
+   },
+   "surfaces": [
+    {
+     "match": "poster",
+     "shows": "panel",
+     "panel_fill": "accent",
+     "fill": 0.72,
+     "max_h": 0.3
+    }
+   ],
+   "download_id": 57826,
+   "zip": "MD1073_Sidewalk_Sign_Mockup.zip",
+   "size_mb": 40,
+   "checked_on": "2026-12-14",
+   "checked": true,
+   "source": "mockups-design",
+   "tier": [
+    "catalogue"
+   ],
+   "for": []
+  },
+  {
+   "id": "md-residential-sign",
+   "page": "https://mockups-design.com/residential-sign-mockup/",
+   "title": "Wall sign with three wayfinding plates",
+   "group": "signage",
+   "sectors": {
+    "realestate": 10,
+    "hospitality": 5
+   },
+   "surfaces": [
+    {
+     "match": "big",
+     "shows": "panel",
+     "panel_fill": "paper",
+     "fill": 0.62,
+     "max_h": 0.25,
+     "anchor": [
+      0.5,
+      0.4
+     ]
+    },
+    {
+     "match": "sign 1",
+     "shows": "panel",
+     "panel_fill": "accent",
+     "panel_text": "Reception"
+    },
+    {
+     "match": "sign 2",
+     "shows": "panel",
+     "panel_fill": "accent",
+     "panel_text": "Meeting rooms"
+    },
+    {
+     "match": "sign 3",
+     "shows": "panel",
+     "panel_fill": "ink",
+     "panel_text": "Studio"
+    }
+   ],
+   "download_id": 54756,
+   "zip": "MDU046_Residential_Sign_Mockup.zip",
+   "size_mb": 50,
+   "checked_on": "2026-12-14",
+   "checked": true,
+   "source": "mockups-design",
+   "tier": [
+    "sector"
+   ],
+   "for": [
+    "realestate"
+   ]
+  },
+  {
+   "id": "md-concrete-wall",
+   "page": "https://mockups-design.com/concrete-wall-mockup/",
+   "title": "Logo on a concrete wall",
+   "group": "signage",
+   "sectors": {
+    "fitness": 9,
+    "tech": 6,
+    "fashion": 6
+   },
+   "surfaces": [],
+   "download_id": 35190,
+   "zip": "MD511_Free_Concrete_Wall_Mockup.zip",
+   "size_mb": 44,
+   "checked_on": "2026-12-14",
+   "source": "mockups-design",
+   "tier": [
+    "catalogue"
+   ],
+   "for": []
+  },
+  {
+   "id": "md-tshirt-men",
+   "page": "https://mockups-design.com/mens-t-shirt-mockup/",
+   "title": "Men's t-shirt",
+   "group": "apparel",
+   "sectors": {
+    "fashion": 9,
+    "fitness": 9,
+    "tech": 6,
+    "food": 5,
+    "general": 5
+   },
+   "surfaces": [],
+   "download_id": 50876,
+   "zip": "MD815_T-Shirt_Mockup.zip",
+   "size_mb": 39,
+   "checked_on": "2026-12-14",
+   "hide": [
+    "^collar$"
+   ],
+   "checked": true,
+   "recolour": {
+    "^background$": "paper"
+   },
+   "source": "mockups-design",
+   "tier": [
+    "universal"
+   ],
+   "for": []
+  },
+  {
+   "id": "md-tshirt-flat",
+   "page": "https://mockups-design.com/flat-t-shirt-mockup/",
+   "title": "T-shirt lying flat",
+   "group": "apparel",
+   "sectors": {
+    "fashion": 9,
+    "fitness": 8,
+    "tech": 6
+   },
+   "surfaces": [],
+   "download_id": 16871,
+   "zip": "MDP046_Free_T-Shirt_Mockup.zip",
+   "size_mb": 39,
+   "checked_on": "2026-12-14",
+   "source": "mockups-design",
+   "tier": [
+    "catalogue"
+   ],
+   "for": []
+  },
+  {
+   "id": "md-hoodie",
+   "page": "https://mockups-design.com/free-hoodie-mockup/",
+   "title": "Hoodie",
+   "group": "apparel",
+   "sectors": {
+    "fashion": 8,
+    "fitness": 8,
+    "tech": 7,
+    "general": 4
+   },
+   "surfaces": [
+    {
+     "match": "^design$",
+     "shows": "lockup",
+     "fill": 0.34,
+     "anchor": [
+      0.5,
+      0.25
+     ],
+     "max_h": 0.15
+    }
+   ],
+   "download_id": 17113,
+   "zip": "MDP059_Hoodie_Mockup.zip",
+   "size_mb": 16,
+   "checked_on": "2026-12-14",
+   "checked": true,
+   "hide": [
+    "^lace"
+   ],
+   "source": "mockups-design",
+   "tier": [
+    "sector"
+   ],
+   "for": [
+    "tech"
+   ]
+  },
+  {
+   "id": "md-cap",
+   "page": "https://mockups-design.com/free-baseball-cap-mockup/",
+   "title": "Baseball cap",
+   "group": "apparel",
+   "sectors": {
+    "fitness": 8,
+    "fashion": 7,
+    "logistics": 6,
+    "food": 4
+   },
+   "surfaces": [],
+   "download_id": 17177,
+   "zip": "MD341_Free_Baseball_Cap_Mockup.zip",
+   "size_mb": 37,
+   "checked_on": "2026-12-14",
+   "source": "mockups-design",
+   "tier": [
+    "catalogue"
+   ],
+   "for": []
+  },
+  {
+   "id": "md-polo",
+   "page": "https://mockups-design.com/polo-shirt-mockup/",
+   "title": "Polo shirt",
+   "group": "apparel",
+   "sectors": {
+    "hospitality": 7,
+    "logistics": 7,
+    "fitness": 6,
+    "health": 5,
+    "realestate": 5
+   },
+   "surfaces": [],
+   "download_id": 50404,
+   "zip": "MD781_Polo_Shirt_Mockup.zip",
+   "size_mb": 40,
+   "checked_on": "2026-12-14",
+   "source": "mockups-design",
+   "tier": [
+    "catalogue"
+   ],
+   "for": []
+  },
+  {
+   "id": "md-apron",
+   "page": "https://mockups-design.com/stitched-bib-apron-mockup/",
+   "title": "Bib apron",
+   "group": "apparel",
+   "sectors": {
+    "food": 9,
+    "retail": 6,
+    "beauty": 5
+   },
+   "recolour": {
+    "^apron$": "ink",
+    "^straps$": "accent",
+    "^threads$": "accent2",
+    "^background$": "paper"
+   },
+   "surfaces": [
+    {
+     "match": "des",
+     "shows": "lockup",
+     "material": "ink"
+    }
+   ],
+   "download_id": 141051,
+   "zip": "MD1260_Apron_Mockup.zip",
+   "size_mb": 131,
+   "checked_on": "2026-12-14",
+   "source": "mockups-design",
+   "tier": [
+    "sector"
+   ],
+   "for": [
+    "bakery",
+    "food"
+   ]
+  },
+  {
+   "id": "md-mug-round",
+   "page": "https://mockups-design.com/round-bellied-mug-mockup/",
+   "title": "Round-bellied mug",
+   "group": "merch",
+   "sectors": {
+    "tech": 7,
+    "food": 7,
+    "general": 6,
+    "finance": 5
+   },
+   "surfaces": [],
+   "download_id": 141047,
+   "zip": "MD1258_Oval_Mug_Mockup.zip",
+   "size_mb": 118,
+   "checked_on": "2026-12-14",
+   "source": "mockups-design",
+   "tier": [
+    "catalogue"
+   ],
+   "for": []
+  },
+  {
+   "id": "md-mug-ceramic",
+   "page": "https://mockups-design.com/free-ceramic-mug-mockup/",
+   "title": "Ceramic mug",
+   "group": "merch",
+   "sectors": {
+    "tech": 7,
+    "food": 6,
+    "finance": 5,
+    "health": 5,
+    "general": 6
+   },
+   "surfaces": [
+    {
+     "match": ".",
+     "shows": "lockup",
+     "fill": 0.5,
+     "anchor": [
+      0.5,
+      0.3
+     ]
+    }
+   ],
+   "download_id": 21872,
+   "zip": "MD419_Free_Mug_Mockup.zip",
+   "size_mb": 60,
+   "checked_on": "2026-12-14",
+   "hide": [],
+   "checked": true,
+   "recolour": {
+    "^mug color$": "#FFFFFF",
+    "^mug inside$": "#FFFFFF",
+    "^background color$": "paper"
+   },
+   "material": "#FFFFFF",
+   "source": "mockups-design",
+   "tier": [
+    "universal",
+    "sector"
+   ],
+   "for": [
+    "coffee"
+   ]
+  },
+  {
+   "id": "md-coffee-cup",
+   "page": "https://mockups-design.com/paper-coffee-cup-mockup/",
+   "title": "Paper coffee cup",
+   "group": "merch",
+   "sectors": {
+    "food": 10,
+    "hospitality": 6,
+    "tech": 4
+   },
+   "surfaces": [
+    {
+     "match": ".",
+     "shows": "lockup",
+     "fill": 0.6,
+     "anchor": [
+      0.5,
+      0.4
+     ]
+    }
+   ],
+   "download_id": 1519,
+   "zip": "MD049_Free_Coffee_Paper_Cup_Mockup.zip",
+   "size_mb": 27,
+   "checked_on": "2026-12-14",
+   "checked": true,
+   "recolour": {
+    "^background color$": "paper"
+   },
+   "source": "mockups-design",
+   "tier": [
+    "sector"
+   ],
+   "for": [
+    "coffee"
+   ]
+  },
+  {
+   "id": "md-tote-hanging",
+   "page": "https://mockups-design.com/hanging-tote-bag-mockup/",
+   "title": "Hanging tote bag",
+   "group": "merch",
+   "sectors": {
+    "retail": 8,
+    "fashion": 8,
+    "beauty": 6,
+    "food": 5,
+    "general": 5
+   },
+   "surfaces": [
+    {
+     "match": ".",
+     "shows": "lockup",
+     "fill": 0.55,
+     "anchor": [
+      0.5,
+      0.68
+     ]
+    }
+   ],
+   "download_id": 17392,
+   "zip": "MDP071_Hanging_Tote_Bag_Mockup.zip",
+   "size_mb": 14,
+   "checked_on": "2026-12-14",
+   "checked": true,
+   "source": "mockups-design",
+   "tier": [
+    "universal",
+    "sector"
+   ],
+   "for": [
+    "education"
+   ]
+  },
+  {
+   "id": "md-tote-flat",
+   "page": "https://mockups-design.com/flat-lay-canvas-tote-bag-mockup/",
+   "title": "Canvas tote bag flat lay",
+   "group": "merch",
+   "sectors": {
+    "retail": 8,
+    "fashion": 8,
+    "food": 5,
+    "beauty": 5
+   },
+   "surfaces": [],
+   "download_id": 141721,
+   "zip": "MD1285_Canvas_Bag_Mockup.zip",
+   "size_mb": 277,
+   "checked_on": "2026-12-14",
+   "checked": true,
+   "source": "mockups-design",
+   "tier": [
+    "catalogue"
+   ],
+   "for": []
+  },
+  {
+   "id": "md-paper-bag",
+   "page": "https://mockups-design.com/free-paper-bag-mockup/",
+   "title": "Paper bag",
+   "group": "merch",
+   "sectors": {
+    "retail": 9,
+    "food": 8,
+    "fashion": 7,
+    "beauty": 7,
+    "general": 5
+   },
+   "surfaces": [
+    {
+     "match": "front",
+     "shows": "lockup",
+     "fill": 0.5,
+     "anchor": [
+      0.5,
+      0.55
+     ]
+    },
+    {
+     "match": "left",
+     "shows": "pattern",
+     "across": 1.8
+    }
+   ],
+   "download_id": 1628,
+   "zip": "MD059_PaperBag_Mockup.zip",
+   "size_mb": 16,
+   "checked_on": "2026-12-14",
+   "recolour": {
+    "^rope color$": "accent",
+    "^inside color$": "accent",
+    "^background color$": "paper"
+   },
+   "checked": true,
+   "source": "mockups-design",
+   "tier": [
+    "universal",
+    "sector"
+   ],
+   "for": [
+    "bakery",
+    "retail"
+   ]
+  },
+  {
+   "id": "md-shopping-bag",
+   "page": "https://mockups-design.com/elegant-shopping-bag-mockup/",
+   "title": "Elegant shopping bag",
+   "group": "merch",
+   "sectors": {
+    "fashion": 9,
+    "beauty": 8,
+    "retail": 8
+   },
+   "surfaces": [],
+   "download_id": 57143,
+   "zip": "MD1036_Paper_Shopping_Bag_Mockup.zip",
+   "size_mb": 69,
+   "checked_on": "2026-12-14",
+   "source": "mockups-design",
+   "tier": [
+    "sector"
+   ],
+   "for": [
+    "beauty"
+   ]
+  },
+  {
+   "id": "md-lanyard",
+   "page": "https://mockups-design.com/free-lanyard-id-badge-mockup/",
+   "title": "Lanyard and ID badge",
+   "group": "merch",
+   "sectors": {
+    "tech": 7,
+    "health": 7,
+    "hospitality": 6,
+    "finance": 5,
+    "logistics": 5,
+    "general": 4
+   },
+   "surfaces": [],
+   "download_id": 7076,
+   "zip": "MD197_Lanyard_ID_Badge_Mockup.zip",
+   "size_mb": 84,
+   "checked_on": "2026-12-14",
+   "source": "mockups-design",
+   "tier": [
+    "sector"
+   ],
+   "for": [
+    "education"
+   ]
+  },
+  {
+   "id": "md-sticker-round",
+   "page": "https://mockups-design.com/free-round-sticker-mockup/",
+   "title": "Round sticker",
+   "group": "merch",
+   "sectors": {
+    "tech": 6,
+    "food": 6,
+    "retail": 6
+   },
+   "surfaces": [],
+   "download_id": 17321,
+   "zip": "MD345_Free_Round_Sticker_Mockup.zip",
+   "size_mb": 102,
+   "checked_on": "2026-12-14",
+   "source": "mockups-design",
+   "tier": [
+    "catalogue"
+   ],
+   "for": []
+  },
+  {
+   "id": "md-water-bottle",
+   "page": "https://mockups-design.com/free-sport-water-bottle-mockup/",
+   "title": "Sport water bottle",
+   "group": "merch",
+   "sectors": {
+    "fitness": 10,
+    "health": 5
+   },
+   "surfaces": [],
+   "download_id": 58277,
+   "zip": "MD1096_Sport_Bottle_Mockup.zip",
+   "size_mb": 109,
+   "checked_on": "2026-12-14",
+   "source": "mockups-design",
+   "tier": [
+    "sector"
+   ],
+   "for": [
+    "fitness"
+   ]
+  },
+  {
+   "id": "md-box",
+   "page": "https://mockups-design.com/free-box-mockup/",
+   "title": "Product box",
+   "group": "packaging",
+   "sectors": {
+    "retail": 8,
+    "beauty": 8,
+    "tech": 5,
+    "logistics": 6,
+    "general": 5
+   },
+   "surfaces": [
+    {
+     "match": "^1 / front$",
+     "shows": "lockup",
+     "fill": 0.6
+    },
+    {
+     "match": "^1 / top$",
+     "shows": "lockup",
+     "fill": 0.5
+    },
+    {
+     "match": "^2 / side$",
+     "shows": "pattern",
+     "across": 1.4
+    },
+    {
+     "match": "^2 / ",
+     "shows": "pattern",
+     "across": 4.2
+    },
+    {
+     "match": "^3 / side$",
+     "shows": "pattern",
+     "panel_fill": "paper",
+     "across": 1.4
+    },
+    {
+     "match": "^3 / ",
+     "shows": "pattern",
+     "panel_fill": "paper",
+     "across": 4.2
+    },
+    {
+     "match": ".",
+     "skip": true
+    }
+   ],
+   "download_id": 10764,
+   "zip": "MD283_Free_Box_Mockup.zip",
+   "size_mb": 186,
+   "checked_on": "2026-12-14",
+   "checked": true,
+   "source": "mockups-design",
+   "tier": [
+    "sector"
+   ],
+   "for": [
+    "bakery",
+    "retail",
+    "logistics"
+   ]
+  },
+  {
+   "id": "md-mailer-box",
+   "page": "https://mockups-design.com/corrugated-mailer-box-mockup/",
+   "title": "Corrugated mailer box",
+   "group": "packaging",
+   "sectors": {
+    "logistics": 9,
+    "retail": 8,
+    "fashion": 6
+   },
+   "surfaces": [],
+   "download_id": 136775,
+   "zip": "MD1158_Box_On_The_Street_Mockup.zip",
+   "size_mb": 215,
+   "checked_on": "2026-12-14",
+   "source": "mockups-design",
+   "tier": [
+    "catalogue"
+   ],
+   "for": []
+  },
+  {
+   "id": "md-food-pouch",
+   "page": "https://mockups-design.com/free-food-pouch-mockup/",
+   "title": "Food pouch",
+   "group": "packaging",
+   "sectors": {
+    "food": 9,
+    "retail": 7,
+    "health": 4
+   },
+   "surfaces": [],
+   "download_id": 25022,
+   "zip": "MD474_Free_Food_Bag_Mockup.zip",
+   "size_mb": 175,
+   "checked_on": "2026-12-14",
+   "source": "mockups-design",
+   "tier": [
+    "catalogue"
+   ],
+   "for": []
+  },
+  {
+   "id": "md-cosmetic-tube",
+   "page": "https://mockups-design.com/free-cosmetic-tube-mockup/",
+   "title": "Cosmetic tube",
+   "group": "packaging",
+   "sectors": {
+    "beauty": 10,
+    "health": 7
+   },
+   "surfaces": [],
+   "download_id": 11933,
+   "zip": "MD315_Free_Tube_Mockup.zip",
+   "size_mb": 164,
+   "checked_on": "2026-12-14",
+   "source": "mockups-design",
+   "tier": [
+    "catalogue"
+   ],
+   "for": []
+  },
+  {
+   "id": "md-dropper-bottle",
+   "page": "https://mockups-design.com/amber-dropper-bottle-on-wooden-tray-mockup/",
+   "title": "Amber dropper bottle",
+   "group": "packaging",
+   "sectors": {
+    "beauty": 9,
+    "health": 8
+   },
+   "surfaces": [
+    {
+     "match": ".",
+     "shows": "panel",
+     "panel_fill": "paper",
+     "panel_logo": "lockup",
+     "fill": 0.7,
+     "max_h": 0.3
+    }
+   ],
+   "download_id": 19324,
+   "zip": "MDS003_Amber_Dropper_Bottle_On_Wooden_Tray_Mockup.zip",
+   "size_mb": 14,
+   "checked_on": "2026-12-14",
+   "checked": true,
+   "source": "mockups-design",
+   "tier": [
+    "sector"
+   ],
+   "for": [
+    "beauty"
+   ]
+  },
+  {
+   "id": "md-cosmetic-jar",
+   "page": "https://mockups-design.com/cosmetic-jar-with-label-mockup/",
+   "title": "Cosmetic jar with label",
+   "group": "packaging",
+   "sectors": {
+    "beauty": 9,
+    "health": 6,
+    "retail": 5
+   },
+   "surfaces": [
+    {
+     "match": "^project",
+     "shows": "lockup",
+     "fill": 0.5
+    },
+    {
+     "match": "top",
+     "shows": "icon",
+     "fill": 0.3
+    }
+   ],
+   "download_id": 19649,
+   "zip": "MDS033_Cosmetic_Jar_with_Label.zip",
+   "size_mb": 34,
+   "checked_on": "2026-12-14",
+   "checked": true,
+   "source": "mockups-design",
+   "tier": [
+    "sector"
+   ],
+   "for": [
+    "beauty"
+   ]
+  },
+  {
+   "id": "md-pharma-jar",
+   "page": "https://mockups-design.com/free-pharmaceutical-jar-mockup/",
+   "title": "Pharmaceutical jar",
+   "group": "packaging",
+   "sectors": {
+    "health": 10,
+    "beauty": 5
+   },
+   "surfaces": [],
+   "download_id": 6635,
+   "zip": "MD176_Free_Plastic_Jar_Mockup.zip",
+   "size_mb": 70,
+   "checked_on": "2026-12-14",
+   "source": "mockups-design",
+   "tier": [
+    "sector"
+   ],
+   "for": [
+    "health"
+   ]
+  },
+  {
+   "id": "md-wine-label",
+   "page": "https://mockups-design.com/wine-label-close-up-mockup/",
+   "title": "Wine label close-up",
+   "group": "packaging",
+   "sectors": {
+    "food": 8,
+    "hospitality": 7,
+    "retail": 6
+   },
+   "surfaces": [],
+   "download_id": 24247,
+   "zip": "MDS287_Wine_Bottle_Close-up.zip",
+   "size_mb": 22,
+   "checked_on": "2026-12-14",
+   "source": "mockups-design",
+   "tier": [
+    "catalogue"
+   ],
+   "for": []
+  },
+  {
+   "id": "md-pizza-box",
+   "page": "https://mockups-design.com/pizza-box-mockup/",
+   "title": "Pizza box",
+   "group": "packaging",
+   "sectors": {
+    "food": 8,
+    "logistics": 4
+   },
+   "surfaces": [],
+   "download_id": 49615,
+   "zip": "MD755_Pizza_Box_Mockup.zip",
+   "size_mb": 193,
+   "checked_on": "2026-12-14",
+   "source": "mockups-design",
+   "tier": [
+    "catalogue"
+   ],
+   "for": []
+  },
+  {
+   "id": "md-label-tag",
+   "page": "https://mockups-design.com/premium-clothing-label-tag-mockup/",
+   "title": "Clothing label tag",
+   "group": "packaging",
+   "sectors": {
+    "fashion": 10,
+    "retail": 7
+   },
+   "surfaces": [],
+   "download_id": 136692,
+   "zip": "MD1155_Label_Tag_Mockup.zip",
+   "size_mb": 290,
+   "checked_on": "2026-12-14",
+   "source": "mockups-design",
+   "tier": [
+    "catalogue"
+   ],
+   "for": []
+  },
+  {
+   "id": "md-iphone",
+   "page": "https://mockups-design.com/free-iphone-15-mockup/",
+   "title": "iPhone 15",
+   "group": "digital",
+   "sectors": {
+    "tech": 10,
+    "finance": 8,
+    "fitness": 6,
+    "food": 5,
+    "hospitality": 6,
+    "logistics": 5,
+    "health": 5,
+    "general": 6
+   },
+   "surfaces": [],
+   "download_id": 48324,
+   "zip": "MD659_Iphone_15_Mockup.zip",
+   "size_mb": 100,
+   "checked_on": "2026-12-14",
+   "checked": true,
+   "recolour": {
+    "^background$": "paper"
+   },
+   "source": "mockups-design",
+   "tier": [
+    "universal",
+    "sector"
+   ],
+   "for": [
+    "tech"
+   ]
+  },
+  {
+   "id": "md-laptop",
+   "page": "https://mockups-design.com/simple-laptop-mockup/",
+   "title": "Tablet with keyboard",
+   "group": "digital",
+   "sectors": {
+    "tech": 10,
+    "finance": 7,
+    "realestate": 5,
+    "general": 5
+   },
+   "surfaces": [],
+   "download_id": 25390,
+   "zip": "MDS326_Free_Laptop_Mockup.zip",
+   "size_mb": 15,
+   "checked_on": "2026-12-14",
+   "checked": true,
+   "source": "mockups-design",
+   "tier": [
+    "universal",
+    "sector"
+   ],
+   "for": [
+    "tech"
+   ]
+  },
+  {
+   "id": "md-ipad",
+   "page": "https://mockups-design.com/free-ipad-mockup/",
+   "title": "iPad",
+   "group": "digital",
+   "sectors": {
+    "tech": 7,
+    "health": 6,
+    "realestate": 6,
+    "hospitality": 5
+   },
+   "surfaces": [],
+   "download_id": 25901,
+   "zip": "MD504_Free_iPad_Mockup.zip",
+   "size_mb": 125,
+   "checked_on": "2026-12-14",
+   "source": "mockups-design",
+   "tier": [
+    "catalogue"
+   ],
+   "for": []
+  },
+  {
+   "id": "md-delivery-van",
+   "page": "https://mockups-design.com/delivery-van-mockup/",
+   "title": "Box truck",
+   "group": "vehicle",
+   "sectors": {
+    "logistics": 10,
+    "retail": 6,
+    "food": 6
+   },
+   "surfaces": [],
+   "download_id": 54150,
+   "zip": "MD956_Delivery_Van_Mockup.zip",
+   "size_mb": 37,
+   "checked_on": "2026-12-14",
+   "hide": [
+    "^front$",
+    "^frame$"
+   ],
+   "checked": true,
+   "recolour": {
+    "^background$": "paper"
+   },
+   "source": "mockups-design",
+   "tier": [
+    "sector"
+   ],
+   "for": [
+    "logistics"
+   ]
+  },
+  {
+   "id": "md-box-van",
+   "page": "https://mockups-design.com/box-body-delivery-van-mockup/",
+   "title": "Box-body delivery van",
+   "group": "vehicle",
+   "sectors": {
+    "logistics": 9,
+    "retail": 5
+   },
+   "surfaces": [],
+   "download_id": 136878,
+   "zip": "MD1164_Van_Mockup.zip",
+   "size_mb": 130,
+   "checked_on": "2026-12-14",
+   "source": "mockups-design",
+   "tier": [
+    "catalogue"
+   ],
+   "for": []
+  },
+  {
+   "id": "md-menu",
+   "page": "https://mockups-design.com/free-menu-mockup/",
+   "title": "Restaurant menu",
+   "group": "special",
+   "sectors": {
+    "food": 9,
+    "hospitality": 8
+   },
+   "surfaces": [],
+   "download_id": 10218,
+   "zip": "MD253_Free_Menu_Mockup.zip",
+   "size_mb": 210,
+   "checked_on": "2026-12-14",
+   "source": "mockups-design",
+   "tier": [
+    "catalogue"
+   ],
+   "for": []
+  },
+  {
+   "id": "md-credit-card",
+   "page": "https://mockups-design.com/free-credit-card-mockup/",
+   "title": "Credit card",
+   "group": "special",
+   "sectors": {
+    "finance": 10,
+    "tech": 6
+   },
+   "surfaces": [],
+   "download_id": 10010,
+   "zip": "MD244_Free_Credit_Card_Mockup.zip",
+   "size_mb": 164,
+   "checked_on": "2026-12-14",
+   "source": "mockups-design",
+   "tier": [
+    "catalogue"
+   ],
+   "for": []
+  },
+  {
+   "id": "md-key-tag",
+   "page": "https://mockups-design.com/free-key-tag-mockup/",
+   "title": "Hotel key tag",
+   "group": "special",
+   "sectors": {
+    "hospitality": 10,
+    "realestate": 5
+   },
+   "surfaces": [],
+   "download_id": 49092,
+   "zip": "MD728_Free_Key_Tag_Mockup.zip",
+   "size_mb": 37,
+   "checked_on": "2026-12-14",
+   "source": "mockups-design",
+   "tier": [
+    "sector"
+   ],
+   "for": [
+    "hospitality"
+   ]
+  },
+  {
+   "id": "md-gift-card",
+   "page": "https://mockups-design.com/free-gift-card-mockup/",
+   "title": "Gift card",
+   "group": "special",
+   "sectors": {
+    "retail": 7,
+    "beauty": 7,
+    "fashion": 6,
+    "food": 5
+   },
+   "surfaces": [],
+   "download_id": 11235,
+   "zip": "MD306_Free_Gift_Card_Mockup.zip",
+   "size_mb": 153,
+   "checked_on": "2026-12-14",
+   "source": "mockups-design",
+   "tier": [
+    "catalogue"
+   ],
+   "for": []
+  },
+  {
+   "id": "mr-card-marble",
+   "source": "mrmockup",
+   "page": "https://mrmockup.com/business-card-on-marble-mockup/",
+   "title": "Business card on marble",
+   "group": "stationery",
+   "sectors": {
+    "general": 6,
+    "beauty": 8,
+    "finance": 6
+   },
+   "surfaces": [],
+   "download_id": 62463,
+   "size_mb": 45,
+   "checked_on": "2026-12-14",
+   "checked": true,
+   "tier": [
+    "catalogue"
+   ],
+   "for": []
+  },
+  {
+   "id": "mr-cards-plywood",
+   "source": "mrmockup",
+   "page": "https://mrmockup.com/business-cards-on-plywood-mockup/",
+   "title": "Business cards on plywood",
+   "group": "stationery",
+   "sectors": {
+    "general": 6,
+    "food": 7,
+    "retail": 7
+   },
+   "surfaces": [],
+   "checked_on": "2026-12-14",
+   "download_id": 70404,
+   "size_mb": 65,
+   "tier": [
+    "catalogue"
+   ],
+   "for": []
+  },
+  {
+   "id": "mr-card-cactus",
+   "source": "mrmockup",
+   "page": "https://mrmockup.com/free-business-card-among-cactus-mockup/",
+   "title": "Business card among cactus",
+   "group": "stationery",
+   "sectors": {
+    "general": 5,
+    "retail": 6,
+    "beauty": 6
+   },
+   "surfaces": [],
+   "checked_on": "2026-12-14",
+   "download_id": 71140,
+   "size_mb": 54,
+   "tier": [
+    "catalogue"
+   ],
+   "for": []
+  },
+  {
+   "id": "mr-card-hand",
+   "source": "mrmockup",
+   "page": "https://mrmockup.com/business-card-in-women-hand-mockup/",
+   "title": "Business card in a hand",
+   "group": "stationery",
+   "sectors": {
+    "general": 7,
+    "beauty": 7,
+    "finance": 6,
+    "realestate": 6
+   },
+   "surfaces": [],
+   "download_id": 62458,
+   "size_mb": 86,
+   "checked_on": "2026-12-14",
+   "tier": [
+    "catalogue"
+   ],
+   "for": []
+  },
+  {
+   "id": "mr-card-succulent",
+   "source": "mrmockup",
+   "page": "https://mrmockup.com/free-business-card-on-succulent-mockup/",
+   "title": "Business card on a succulent",
+   "group": "stationery",
+   "sectors": {
+    "general": 5,
+    "health": 6,
+    "beauty": 6
+   },
+   "surfaces": [],
+   "checked_on": "2026-12-14",
+   "download_id": 72123,
+   "size_mb": 50,
+   "tier": [
+    "catalogue"
+   ],
+   "for": []
+  },
+  {
+   "id": "mr-mug-marble",
+   "source": "mrmockup",
+   "page": "https://mrmockup.com/free-mug-standing-on-marble-support-mockup/",
+   "title": "Mug on a marble stand",
+   "group": "merch",
+   "sectors": {
+    "general": 5,
+    "food": 7,
+    "tech": 6
+   },
+   "surfaces": [],
+   "checked_on": "2026-12-14",
+   "download_id": 109864,
+   "size_mb": 52,
+   "tier": [
+    "catalogue"
+   ],
+   "for": []
+  },
+  {
+   "id": "mr-tshirt-model",
+   "source": "mrmockup",
+   "page": "https://mrmockup.com/free-men-model-t-shirt-mockup/",
+   "title": "Man wearing a t-shirt",
+   "group": "apparel",
+   "sectors": {
+    "fashion": 9,
+    "fitness": 8,
+    "tech": 5
+   },
+   "surfaces": [],
+   "checked_on": "2026-12-14",
+   "download_id": 108307,
+   "size_mb": 71,
+   "tier": [
+    "sector"
+   ],
+   "for": [
+    "fashion"
+   ],
+   "checked": true
+  },
+  {
+   "id": "mr-paper-bag-sticker",
+   "source": "mrmockup",
+   "page": "https://mrmockup.com/free-paper-bag-with-sticker-mockup/",
+   "title": "Paper bag with a sticker",
+   "group": "merch",
+   "sectors": {
+    "food": 8,
+    "retail": 8
+   },
+   "surfaces": [],
+   "checked_on": "2026-12-14",
+   "download_id": 108357,
+   "size_mb": 73,
+   "tier": [
+    "catalogue"
+   ],
+   "for": []
+  },
+  {
+   "id": "mr-sign-building",
+   "source": "mrmockup",
+   "page": "https://mrmockup.com/free-sign-in-modern-building-mockup/",
+   "title": "Sign on a modern building",
+   "group": "signage",
+   "sectors": {
+    "finance": 8,
+    "tech": 7,
+    "realestate": 8,
+    "health": 7
+   },
+   "surfaces": [],
+   "checked_on": "2026-12-14",
+   "download_id": 107788,
+   "size_mb": 61,
+   "tier": [
+    "universal",
+    "sector"
+   ],
+   "for": [
+    "health",
+    "finance"
+   ],
+   "checked": true
+  },
+  {
+   "id": "mr-box-vertical",
+   "source": "mrmockup",
+   "page": "https://mrmockup.com/free-vertical-box-with-dieline-mockup/",
+   "title": "Vertical box",
+   "group": "packaging",
+   "sectors": {
+    "beauty": 7,
+    "retail": 7,
+    "tech": 5
+   },
+   "surfaces": [],
+   "checked_on": "2026-12-14",
+   "download_id": 109242,
+   "size_mb": 91,
+   "tier": [
+    "catalogue"
+   ],
+   "for": []
+  },
+  {
+   "id": "mr-can",
+   "source": "mrmockup",
+   "page": "https://mrmockup.com/free-circle-can-mockup/",
+   "title": "Drink can",
+   "group": "packaging",
+   "sectors": {
+    "food": 8,
+    "retail": 6,
+    "fitness": 5
+   },
+   "surfaces": [],
+   "checked_on": "2026-12-14",
+   "download_id": 107772,
+   "size_mb": 50,
+   "tier": [
+    "catalogue"
+   ],
+   "for": []
+  },
+  {
+   "id": "mr-tall-bottle",
+   "source": "mrmockup",
+   "page": "https://mrmockup.com/free-hand-holding-tall-bottle-mockup/",
+   "title": "Hand holding a tall bottle",
+   "group": "packaging",
+   "sectors": {
+    "food": 7,
+    "beauty": 6,
+    "fitness": 6
+   },
+   "surfaces": [],
+   "checked_on": "2026-12-14",
+   "download_id": 108342,
+   "size_mb": 33,
+   "tier": [
+    "catalogue"
+   ],
+   "for": []
+  },
+  {
+   "id": "mr-iphone-duo",
+   "source": "mrmockup",
+   "page": "https://mrmockup.com/free-open-iphone-duo-mockup/",
+   "title": "Two iPhones",
+   "group": "digital",
+   "sectors": {
+    "tech": 9,
+    "finance": 7,
+    "general": 4
+   },
+   "surfaces": [],
+   "checked_on": "2026-12-14",
+   "download_id": 108182,
+   "size_mb": 78,
+   "tier": [
+    "catalogue"
+   ],
+   "for": []
+  },
+  {
+   "id": "mr-macbook",
+   "source": "mrmockup",
+   "page": "https://mrmockup.com/free-open-macbook-with-doggy-mockup/",
+   "title": "Open MacBook",
+   "group": "digital",
+   "sectors": {
+    "tech": 8,
+    "finance": 5
+   },
+   "surfaces": [],
+   "checked_on": "2026-12-14",
+   "download_id": 108333,
+   "size_mb": 100,
+   "tier": [
+    "catalogue"
+   ],
+   "for": []
+  },
+  {
+   "id": "mr-poster-station",
+   "source": "mrmockup",
+   "page": "https://mrmockup.com/free-poster-on-train-station-mockup/",
+   "title": "Poster in a train station",
+   "group": "signage",
+   "sectors": {
+    "retail": 6,
+    "hospitality": 6,
+    "tech": 5,
+    "food": 5
+   },
+   "surfaces": [],
+   "checked_on": "2026-12-14",
+   "download_id": 109260,
+   "size_mb": 66,
+   "tier": [
+    "catalogue"
+   ],
+   "for": []
+  },
+  {
+   "id": "ps-wood-wall-logo",
+   "source": "psdsuckers",
+   "page": "https://www.psdsuckers.com/3d-wood-wall-logo-mockup/",
+   "title": "3D logo on a wood wall",
+   "group": "signage",
+   "sectors": {
+    "realestate": 8,
+    "hospitality": 8,
+    "food": 7,
+    "beauty": 6
+   },
+   "surfaces": [
+    {
+     "group_match": "^shadows$",
+     "shows": "icon",
+     "logo": "mono-ink",
+     "blur": 10,
+     "alpha": 0.35
+    },
+    {
+     "group_match": "^effects$",
+     "shows": "icon",
+     "shade": 0.5
+    },
+    {
+     "match": "your logo here",
+     "shows": "icon"
+    }
+   ],
+   "size_mb": 17,
+   "checked_on": "2026-12-14",
+   "checked": true,
+   "tier": [
+    "universal",
+    "sector"
+   ],
+   "for": [
+    "health",
+    "tech",
+    "fitness",
+    "finance",
+    "realestate",
+    "hospitality"
+   ]
+  },
+  {
+   "id": "ps-glass-wall-logo",
+   "source": "psdsuckers",
+   "page": "https://www.psdsuckers.com/3d-logo-mockup-glass-wall/",
+   "title": "3D logo on a glass wall",
+   "group": "signage",
+   "sectors": {
+    "tech": 8,
+    "finance": 8,
+    "health": 7
+   },
+   "surfaces": [],
+   "size_mb": 9,
+   "checked_on": "2026-12-14",
+   "tier": [
+    "catalogue"
+   ],
+   "for": [],
+   "unusable": "the sample LOGO MOCKUP letters are pixel copies, not smart objects, and the design layer is mirrored"
+  },
+  {
+   "id": "ps-tee-men-oversize",
+   "source": "psdsuckers",
+   "page": "https://www.psdsuckers.com/men-oversize-t-shirt-mockup/",
+   "title": "Men's oversize t-shirt",
+   "group": "apparel",
+   "sectors": {
+    "fashion": 9,
+    "fitness": 7
+   },
+   "surfaces": [],
+   "size_mb": 6,
+   "checked_on": "2026-12-14",
+   "checked": true,
+   "tier": [
+    "sector"
+   ],
+   "for": [
+    "fitness"
+   ]
+  },
+  {
+   "id": "ps-tee-women-oversize",
+   "source": "psdsuckers",
+   "page": "https://www.psdsuckers.com/woman-oversize-t-shirt-mockup/",
+   "title": "Women's oversize t-shirt",
+   "group": "apparel",
+   "sectors": {
+    "fashion": 9,
+    "fitness": 6,
+    "beauty": 5
+   },
+   "surfaces": [],
+   "size_mb": 20,
+   "checked_on": "2026-12-14",
+   "tier": [
+    "sector"
+   ],
+   "for": [
+    "fashion"
+   ]
+  },
+  {
+   "id": "ps-polo",
+   "source": "psdsuckers",
+   "page": "https://www.psdsuckers.com/man-polo-t-shirt-mockup/",
+   "title": "Polo shirt",
+   "group": "apparel",
+   "sectors": {
+    "hospitality": 7,
+    "logistics": 7,
+    "health": 5
+   },
+   "surfaces": [],
+   "size_mb": 4,
+   "checked_on": "2026-12-14",
+   "tier": [
+    "sector"
+   ],
+   "for": [
+    "health",
+    "hospitality",
+    "logistics"
+   ]
+  },
+  {
+   "id": "ps-zip-hoodie",
+   "source": "psdsuckers",
+   "page": "https://www.psdsuckers.com/men-zip-hoodie-mockup/",
+   "title": "Zip hoodie",
+   "group": "apparel",
+   "sectors": {
+    "fashion": 8,
+    "fitness": 8,
+    "tech": 6
+   },
+   "surfaces": [],
+   "size_mb": 4,
+   "checked_on": "2026-12-14",
+   "tier": [
+    "sector"
+   ],
+   "for": [
+    "fashion"
+   ]
+  },
+  {
+   "id": "ps-cap",
+   "source": "psdsuckers",
+   "page": "https://www.psdsuckers.com/mens-cap-mockup/",
+   "title": "Cap",
+   "group": "apparel",
+   "sectors": {
+    "fitness": 8,
+    "fashion": 7,
+    "logistics": 6
+   },
+   "surfaces": [
+    {
+     "match": "front",
+     "shows": "icon",
+     "fill": 0.16,
+     "max_h": 0.3,
+     "anchor": [
+      0.5,
+      0.5
+     ]
+    },
+    {
+     "match": "visor",
+     "skip": true
+    }
+   ],
+   "size_mb": 5,
+   "checked_on": "2026-12-14",
+   "checked": true,
+   "tier": [
+    "sector"
+   ],
+   "for": [
+    "fitness",
+    "logistics"
+   ]
+  },
+  {
+   "id": "ps-rollup",
+   "source": "psdsuckers",
+   "page": "https://www.psdsuckers.com/free-rollup-banner-mockup/",
+   "title": "Roll-up banner",
+   "group": "signage",
+   "sectors": {
+    "tech": 6,
+    "finance": 6,
+    "health": 6,
+    "realestate": 6
+   },
+   "surfaces": [],
+   "size_mb": 9,
+   "checked_on": "2026-12-14",
+   "tier": [
+    "catalogue"
+   ],
+   "for": []
+  },
+  {
+   "id": "ps-plate",
+   "source": "psdsuckers",
+   "page": "https://www.psdsuckers.com/free-ceramic-plate-mockup/",
+   "title": "Ceramic plate",
+   "group": "special",
+   "sectors": {
+    "food": 9,
+    "hospitality": 7
+   },
+   "surfaces": [],
+   "size_mb": 36,
+   "checked_on": "2026-12-14",
+   "tier": [
+    "catalogue"
+   ],
+   "for": []
+  },
+  {
+   "id": "mr-coffee-bag-kraft",
+   "source": "mrmockup",
+   "page": "https://mrmockup.com/free-kraft-coffee-bag-psd-mockup/",
+   "title": "Kraft coffee bag",
+   "group": "packaging",
+   "sectors": {
+    "coffee": 10,
+    "food": 5
+   },
+   "surfaces": [],
+   "download_id": 94861,
+   "size_mb": 83,
+   "checked_on": "2026-12-14",
+   "tier": [
+    "sector"
+   ],
+   "for": [
+    "coffee"
+   ],
+   "recolour": {
+    "^change wall color$": "paper"
+   },
+   "checked": true
+  },
+  {
+   "id": "mr-storefront-cafe",
+   "source": "mrmockup",
+   "page": "https://mrmockup.com/free-storefront-cafe-mockup/",
+   "title": "Café storefront",
+   "group": "signage",
+   "sectors": {
+    "coffee": 10,
+    "bakery": 9,
+    "food": 8,
+    "retail": 6
+   },
+   "surfaces": [
+    {
+     "match": ".",
+     "shows": "lockup",
+     "fill": 0.38
+    }
+   ],
+   "download_id": 91249,
+   "size_mb": 123,
+   "checked_on": "2026-12-14",
+   "tier": [
+    "sector"
+   ],
+   "for": [
+    "coffee",
+    "bakery"
+   ],
+   "checked": true,
+   "material": "#202020"
+  },
+  {
+   "id": "mr-cup-in-hand",
+   "source": "mrmockup",
+   "page": "https://mrmockup.com/free-paper-coffee-cup-in-hand-mockup/",
+   "title": "Takeaway cup in a hand",
+   "group": "merch",
+   "sectors": {
+    "coffee": 10,
+    "bakery": 6
+   },
+   "surfaces": [],
+   "download_id": 90910,
+   "size_mb": 69,
+   "checked_on": "2026-12-14",
+   "tier": [
+    "sector"
+   ],
+   "for": [
+    "coffee"
+   ]
+  },
+  {
+   "id": "mr-delivery-bag",
+   "source": "mrmockup",
+   "page": "https://mrmockup.com/free-delivery-bag-mockups/",
+   "title": "Food delivery bag",
+   "group": "merch",
+   "sectors": {
+    "food": 9,
+    "logistics": 7
+   },
+   "surfaces": [],
+   "download_id": 94067,
+   "size_mb": 69,
+   "checked_on": "2026-12-14",
+   "tier": [
+    "sector"
+   ],
+   "for": [
+    "food"
+   ]
+  },
+  {
+   "id": "mr-food-truck",
+   "source": "mrmockup",
+   "page": "https://mrmockup.com/free-food-truck-mockup/",
+   "title": "Food truck",
+   "group": "vehicle",
+   "sectors": {
+    "food": 9,
+    "coffee": 6
+   },
+   "surfaces": [],
+   "download_id": 90340,
+   "size_mb": 67,
+   "checked_on": "2026-12-14",
+   "tier": [
+    "sector"
+   ],
+   "for": [
+    "food"
+   ]
+  },
+  {
+   "id": "mr-menu-flowers",
+   "source": "mrmockup",
+   "page": "https://mrmockup.com/free-laying-menu-between-flowers-mockup/",
+   "title": "Menu card",
+   "group": "special",
+   "sectors": {
+    "food": 8,
+    "coffee": 6,
+    "hospitality": 6
+   },
+   "surfaces": [],
+   "download_id": 95628,
+   "size_mb": 58,
+   "checked_on": "2026-12-14",
+   "tier": [
+    "sector"
+   ],
+   "for": [
+    "food",
+    "hospitality"
+   ]
+  },
+  {
+   "id": "mr-cosmetic-tube",
+   "source": "mrmockup",
+   "page": "https://mrmockup.com/free-cosmetic-tube-on-table-mockup/",
+   "title": "Cosmetic tube",
+   "group": "packaging",
+   "sectors": {
+    "beauty": 10,
+    "health": 6
+   },
+   "surfaces": [],
+   "download_id": 106375,
+   "size_mb": 26,
+   "checked_on": "2026-12-14",
+   "tier": [
+    "sector"
+   ],
+   "for": [
+    "beauty"
+   ]
+  },
+  {
+   "id": "mr-cosmetic-box",
+   "source": "mrmockup",
+   "page": "https://mrmockup.com/free-cosmetic-box-with-dieline-mockup/",
+   "title": "Cosmetic box",
+   "group": "packaging",
+   "sectors": {
+    "beauty": 9,
+    "health": 6
+   },
+   "surfaces": [],
+   "download_id": 109892,
+   "size_mb": 85,
+   "checked_on": "2026-12-14",
+   "tier": [
+    "sector"
+   ],
+   "for": [
+    "beauty"
+   ]
+  },
+  {
+   "id": "mr-stickers-bag",
+   "source": "mrmockup",
+   "page": "https://mrmockup.com/free-stickers-on-a-bag-mockup/",
+   "title": "Stickers on a bag",
+   "group": "merch",
+   "sectors": {
+    "tech": 8,
+    "fashion": 5
+   },
+   "surfaces": [
+    {
+     "group_match": "^paper bag 1$",
+     "shows": "panel",
+     "panel_fill": "accent",
+     "panel_logo": "none"
+    },
+    {
+     "group_match": "^paper bag 2$",
+     "shows": "panel",
+     "panel_fill": "paper",
+     "panel_logo": "none"
+    },
+    {
+     "group_match": "^sticker 1$",
+     "shows": "icon",
+     "fill": 0.5
+    },
+    {
+     "group_match": "^sticker 2$",
+     "shows": "lockup",
+     "fill": 0.62,
+     "max_h": 0.25
+    }
+   ],
+   "download_id": 97181,
+   "size_mb": 102,
+   "checked_on": "2026-12-14",
+   "tier": [
+    "sector"
+   ],
+   "for": [
+    "tech"
+   ]
+  },
+  {
+   "id": "mr-box-truck",
+   "source": "mrmockup",
+   "page": "https://mrmockup.com/free-box-truck-mockup/",
+   "title": "Box truck",
+   "group": "vehicle",
+   "sectors": {
+    "logistics": 10
+   },
+   "recolour": {
+    "change truck front color": "ink"
+   },
+   "surfaces": [],
+   "download_id": 81184,
+   "size_mb": 61,
+   "checked_on": "2026-12-14",
+   "tier": [
+    "sector"
+   ],
+   "for": [
+    "logistics"
+   ]
+  },
+  {
+   "id": "mr-notebook-softcover",
+   "source": "mrmockup",
+   "page": "https://mrmockup.com/free-softcover-notebook-psd-mockup/",
+   "title": "Softcover notebook",
+   "group": "merch",
+   "sectors": {
+    "education": 8,
+    "general": 6,
+    "tech": 5
+   },
+   "surfaces": [
+    {
+     "group_match": "^notebook$",
+     "shows": "panel",
+     "panel_fill": "accent",
+     "panel_logo": "icon",
+     "fill": 0.22,
+     "anchor": [
+      0.5,
+      0.3
+     ]
+    },
+    {
+     "group_match": "^card$",
+     "shows": "lockup",
+     "fill": 0.5
+    }
+   ],
+   "download_id": 101418,
+   "size_mb": 52,
+   "checked_on": "2026-12-14",
+   "tier": [
+    "universal",
+    "sector"
+   ],
+   "for": [
+    "education"
+   ]
+  },
+  {
+   "id": "mr-book-hardcover",
+   "source": "mrmockup",
+   "page": "https://mrmockup.com/free-hardcover-book-on-concrete-mockup/",
+   "title": "Hardcover book",
+   "group": "special",
+   "sectors": {
+    "education": 10
+   },
+   "surfaces": [],
+   "download_id": 94132,
+   "size_mb": 122,
+   "checked_on": "2026-12-14",
+   "tier": [
+    "sector"
+   ],
+   "for": [
+    "education"
+   ]
+  },
+  {
+   "id": "mr-boutique-bag",
+   "source": "mrmockup",
+   "page": "https://mrmockup.com/free-paper-boutique-bag-mockup/",
+   "title": "Boutique shopping bag",
+   "group": "merch",
+   "sectors": {
+    "fashion": 9,
+    "retail": 8,
+    "beauty": 7
+   },
+   "surfaces": [],
+   "download_id": 88310,
+   "size_mb": 54,
+   "checked_on": "2026-12-14",
+   "tier": [
+    "sector"
+   ],
+   "for": [
+    "fashion",
+    "retail"
+   ]
+  },
+  {
+   "id": "mr-craft-bag",
+   "source": "mrmockup",
+   "page": "https://mrmockup.com/free-craft-paper-bag-mockup/",
+   "title": "Kraft paper bag",
+   "group": "merch",
+   "sectors": {
+    "bakery": 9,
+    "food": 7,
+    "retail": 7
+   },
+   "surfaces": [],
+   "download_id": 90863,
+   "size_mb": 160,
+   "checked_on": "2026-12-14",
+   "tier": [
+    "sector"
+   ],
+   "for": [
+    "bakery"
+   ]
+  },
+  {
+   "id": "ps-coffee-cup",
+   "source": "psdsuckers",
+   "page": "https://www.psdsuckers.com/coffee-cup-mockup/",
+   "title": "Coffee cup",
+   "group": "merch",
+   "sectors": {
+    "coffee": 9,
+    "bakery": 6
+   },
+   "surfaces": [],
+   "size_mb": 11,
+   "checked_on": "2026-12-14",
+   "tier": [
+    "catalogue"
+   ],
+   "for": []
+  },
+  {
+   "id": "ps-gym-tee-women",
+   "source": "psdsuckers",
+   "page": "https://www.psdsuckers.com/women-gym-t-shirt-and-shorts-mockup/",
+   "title": "Woman in a gym t-shirt",
+   "group": "apparel",
+   "sectors": {
+    "fitness": 10,
+    "fashion": 6
+   },
+   "surfaces": [],
+   "size_mb": 24,
+   "checked_on": "2026-12-14",
+   "tier": [
+    "sector"
+   ],
+   "for": [
+    "fitness"
+   ]
+  },
+  {
+   "id": "ps-clothing-tag",
+   "source": "psdsuckers",
+   "page": "https://www.psdsuckers.com/embossed-clothing-tag-logo-mockup/",
+   "title": "Embossed clothing tag",
+   "group": "special",
+   "sectors": {
+    "fashion": 10,
+    "retail": 6
+   },
+   "surfaces": [],
+   "size_mb": 8,
+   "checked_on": "2026-12-14",
+   "tier": [
+    "sector"
+   ],
+   "for": [
+    "fashion"
+   ]
+  },
+  {
+   "id": "ps-window-sign",
+   "source": "psdsuckers",
+   "page": "https://www.psdsuckers.com/window-signage-logo-mockup/",
+   "title": "Window sign",
+   "group": "signage",
+   "sectors": {
+    "retail": 8,
+    "health": 7,
+    "beauty": 6
+   },
+   "surfaces": [],
+   "size_mb": 15,
+   "checked_on": "2026-12-14",
+   "tier": [
+    "sector"
+   ],
+   "for": [
+    "health",
+    "retail"
+   ]
+  }
+ ],
+ "sources": {
+  "mockups-design": {
+   "site": "https://mockups-design.com/",
+   "licence_url": "https://mockups-design.com/license/",
+   "licence": "any purpose, including commercial purposes; no source attribution requirement; the PSD may not be distributed; a flattened mockup with your own design may be."
+  },
+  "mrmockup": {
+   "site": "https://mrmockup.com/",
+   "licence_url": "https://mrmockup.com/licenses/",
+   "licence": "freebies are royalty free for personal and commercial projects; no attribution required; the PSD may not be resold or redistributed as is."
+  },
+  "psdsuckers": {
+   "site": "https://www.psdsuckers.com/",
+   "licence_url": "https://www.psdsuckers.com/license/",
+   "licence": "royalty free for personal and commercial projects; the files may not be redistributed, even for free. Only psdsuckers.com's own items: a download that moves to another site is refused."
+  }
+ },
+ "universal_set": [
+  "md-card-floating",
+  "md-card-letterhead",
+  "md-tote-hanging",
+  "md-tshirt-men",
+  "ps-wood-wall-logo",
+  "md-iphone",
+  "md-laptop",
+  "mr-sign-building",
+  "mr-notebook-softcover",
+  "md-mug-ceramic",
+  "md-paper-bag"
+ ],
+ "sector_sets": {
+  "furniture": [
+   "ps-wood-wall-logo",
+   "md-hanging-sign-brick",
+   "mr-box-truck",
+   "md-apron",
+   "md-box"
+  ],
+  "coffee": [
+   "md-coffee-cup",
+   "mr-storefront-cafe",
+   "mr-coffee-bag-kraft",
+   "md-mug-ceramic",
+   "mr-cup-in-hand"
+  ],
+  "bakery": [
+   "md-paper-bag",
+   "mr-craft-bag",
+   "mr-storefront-cafe",
+   "md-apron",
+   "md-box"
+  ],
+  "food": [
+   "mr-menu-flowers",
+   "mr-delivery-bag",
+   "md-storefront",
+   "mr-food-truck",
+   "md-apron"
+  ],
+  "fashion": [
+   "ps-clothing-tag",
+   "mr-tshirt-model",
+   "ps-tee-women-oversize",
+   "mr-boutique-bag",
+   "ps-zip-hoodie"
+  ],
+  "beauty": [
+   "md-cosmetic-jar",
+   "mr-cosmetic-tube",
+   "md-dropper-bottle",
+   "mr-cosmetic-box",
+   "md-shopping-bag"
+  ],
+  "health": [
+   "ps-window-sign",
+   "ps-wood-wall-logo",
+   "md-pharma-jar",
+   "ps-polo",
+   "mr-sign-building"
+  ],
+  "tech": [
+   "md-laptop",
+   "md-iphone",
+   "ps-wood-wall-logo",
+   "mr-stickers-bag",
+   "md-hoodie"
+  ],
+  "fitness": [
+   "ps-gym-tee-women",
+   "md-water-bottle",
+   "ps-wood-wall-logo",
+   "ps-tee-men-oversize",
+   "ps-cap"
+  ],
+  "finance": [
+   "md-card-letterhead",
+   "ps-wood-wall-logo",
+   "md-card-floating",
+   "md-folder",
+   "mr-sign-building"
+  ],
+  "realestate": [
+   "md-residential-sign",
+   "md-pole-sign",
+   "ps-wood-wall-logo",
+   "md-card-letterhead",
+   "md-folder"
+  ],
+  "hospitality": [
+   "md-key-tag",
+   "ps-wood-wall-logo",
+   "md-hanging-sign-brick",
+   "mr-menu-flowers",
+   "ps-polo"
+  ],
+  "retail": [
+   "md-storefront",
+   "md-paper-bag",
+   "mr-boutique-bag",
+   "ps-window-sign",
+   "md-box"
+  ],
+  "logistics": [
+   "md-delivery-van",
+   "mr-box-truck",
+   "md-box",
+   "ps-polo",
+   "ps-cap"
+  ],
+  "education": [
+   "mr-book-hardcover",
+   "mr-notebook-softcover",
+   "md-tote-hanging",
+   "md-lanyard"
+  ]
+ }
+}

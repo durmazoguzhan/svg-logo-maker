@@ -1,0 +1,117 @@
+#!/usr/bin/env bash
+# The sketch round on a made-up brand: what `sketches.py` must accept, refuse and report.
+# Needs resvg (or rsvg-convert), Pillow and numpy. Writes only into a temporary folder.
+set -euo pipefail
+S="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/skills/svg-logo-maker/scripts"
+T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+cd "$T"
+fail() { echo "FAIL $1" >&2; exit 1; }
+has()  { grep -qF -- "$2" <<<"$1" || fail "$3 (got: $1)"; }
+hasnt() { if grep -qF -- "$2" <<<"$1"; then fail "$3 (got: $1)"; fi; }
+
+python3 - <<'PY'
+from pathlib import Path
+HEAD = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}">'
+def write(p, w, h, body): Path(p).write_text(HEAD.format(w=w, h=h) + body + "</svg>")
+for m, shape in (("calm", '<circle cx="400" cy="400" r="250"/>'), ("bold", '<rect x="180" y="180" width="440" height="440"/>')):
+    d = Path("logos/sketches/r1-" + m); (d / "tries").mkdir(parents=True)
+    for i in range(24):
+        write(d / f"tries/try-{i:02d}.svg", 200, 200, f'<circle cx="100" cy="100" r="{20 + i * 3}"/>')
+    (d / "notes.md").write_text("four finals\n")
+    word = '<g id="wordmark"><rect x="300" y="600" width="600" height="90" fill="#222"/></g>'
+    for n in range(1, 5):
+        icon = "" if n == 4 else f'<g id="icon" fill="#222" transform="translate(200 -100)">{shape}</g>'
+        write(d / f"final-{n}-sheet.svg", 1200, 800, f'<rect id="ground" width="1200" height="800" fill="#EEE"/>{icon}{word}')
+        write(d / f"final-{n}-lockup.svg", 1200, 800, icon + word)
+        if n < 4:
+            write(d / f"final-{n}-emblem.svg", 800, 800,
+                  f'<rect id="ground" width="800" height="800" fill="#EEE"/><g id="icon" fill="#222">{shape}</g>')
+Path("logos/brand.json").write_text('{"schema":1,"name":"Facts of Play","what":"wikis","customer":"players","sector":"tech"}')
+PY
+A=logos/sketches/r1-calm
+
+out=$(python3 "$S/sketches.py" check "$A");  has "$out" "ok (24 tries, 3 emblems, 0 to look at)" "a finished folder passes"
+python3 "$S/sketches.py" tries "$A" >/dev/null; [ -s "$A/tries/sheet-1.png" ] || fail "tries writes a contact sheet"
+
+# Each fault on its own has to be caught.
+cp "$A/final-2-lockup.svg" keep.svg; rm "$A/final-2-lockup.svg"
+if out=$(python3 "$S/sketches.py" check "$A"); then fail "a missing final must fail the check"; fi
+has "$out" "final-2-lockup.svg is missing" "the missing file is named"
+sed 's#</svg>#<text x="9" y="9">Kiln</text></svg>#' keep.svg > "$A/final-2-lockup.svg"
+if out=$(python3 "$S/sketches.py" check "$A"); then fail "live text must fail the check"; fi
+has "$out" "live text" "live text is named"
+cp keep.svg "$A/final-2-lockup.svg"
+cp "$A/final-1-emblem.svg" keep.svg
+cat > "$A/final-1-emblem.svg" <<'SVG'
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800"><rect id="ground" width="800" height="800" fill="#EEE"/>
+<g id="icon" fill="#222"><rect x="100" y="250" width="280" height="300"/><rect x="380" y="394" width="40" height="12"/><rect x="420" y="250" width="280" height="300"/></g></svg>
+SVG
+out=$(python3 "$S/sketches.py" check "$A");  has "$out" "hang together by" "a thin joint is measured"
+python3 - "$A/final-1-emblem.svg" <<'PY'
+import sys
+dots = "".join(f'<circle cx="{x}" cy="{y}" r="9" fill="#EEE"/>' for x in range(180, 640, 40) for y in range(180, 640, 40))
+open(sys.argv[1], "w").write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800"><rect id="ground" width="800" height="800" '
+                             f'fill="#EEE"/><g id="icon" fill="#222"><circle cx="400" cy="400" r="260"/>{dots}</g></svg>')
+PY
+out=$(python3 "$S/sketches.py" check "$A");  has "$out" "changes at 32 px" "detail that small sizes lose is measured"
+cp keep.svg "$A/final-1-emblem.svg"
+
+# Numbers are shuffled once and then stay, also when a round is added.
+python3 "$S/sketches.py" read "$A" --out out/sketches >/dev/null; cp out/sketches/key.json first.json
+python3 "$S/sketches.py" read logos/sketches/r1-* --out out/sketches >/dev/null
+python3 - <<'PY' || fail "a number changed when a round was added"
+import json
+a, b = json.load(open("first.json")), json.load(open("out/sketches/key.json"))
+raise SystemExit(not (len(a) == 4 and len(b) == 8 and all(b[k] == v for k, v in a.items())))
+PY
+[ "$(ls out/sketches/read/*-emblem.png | wc -l)" -eq 6 ] || fail "only logos with an emblem get an emblem picture"
+[ "$(ls out/sketches/read/*-name.png | wc -l)" -eq 8 ] || fail "every logo gets a name picture"
+
+[ "$(wc -l < out/sketches/read/list.txt)" -eq 22 ] || fail "the reader gets a list of every picture"
+echo '{"1": {"reading": "Facts of Play"}}' > out/sketches/checks-1.json
+if out=$(python3 "$S/sketches.py" faults --brand logos/brand.json --out out/sketches 2>&1); then fail "an unread sketch must not pass"; fi
+has "$out" "no entry for 2, 3, 4, 5, 6, 7, 8" "the unread numbers are named"
+python3 "$S/sketches.py" read "$A" --out out/sketches >/dev/null   # only the first folder: numbers 1 to 4
+cat > out/sketches/checks-1.json <<'JSON'
+{"1": {"sees": ["disc"], "logo": 4, "reading": "Facts of Polay", "letter_risk": []},
+ "2": {"sees": ["disc"], "logo": 4, "reading": "FACTS\nOF PIAY", "letter_risk": [], "gaps": ["a heart"]},
+ "3": {"sees": ["walking sack"], "logo": 2, "reading": "Facts of Play", "letter_risk": []},
+ "4": {"reading": "Facts of Play", "letter_risk": ["a bird stands where the t is"]}}
+JSON
+out=$(python3 "$S/sketches.py" faults --brand logos/brand.json --out out/sketches)
+has "$out" 'the name was read as "Facts of Polay"' "an extra letter sends the sketch back"
+has "$out" "walking sack" "a drawing that reads as a cartoon goes back with the reader's words"
+has "$out" "LOOK  a bird stands where the t is" "a picture in a letter's place is passed on"
+has "$out" "LOOK  the empty space shows a heart" "a shape in the gaps is passed on"
+has "$out" "2 of 4 sketches" "case, line breaks and a plain stroke for l are not spelling faults"
+
+# A reader that writes two entries for one number says the same thing.
+python3 -c 'import json; c = json.load(open("out/sketches/checks-1.json")); one = c.pop("3"); c["03-emblem"] = {k: one[k] for k in ("sees", "logo")}; c["03-name"] = {"reading": one["reading"]}; json.dump(c, open("out/sketches/checks-1.json", "w"))'
+has "$(python3 "$S/sketches.py" faults --brand logos/brand.json --out out/sketches)" "2 of 4 sketches" "split entries are joined"
+
+# A second reader adds what it saw; one of them is enough to send a sketch back.
+python3 -c 'import json; c = json.load(open("out/sketches/checks-1.json")); json.dump({n: {"reading": "Facts of Play", "broken": ["a cut-off piece"] if n == "4" else []} for n in c}, open("out/sketches/checks-2.json", "w"))'
+out=$(python3 "$S/sketches.py" faults --brand logos/brand.json --out out/sketches)
+has "$out" "3 of 4 sketches" "either reader can send a sketch back"
+for k in 1 2; do python3 - "$k" <<'PY'
+import json, sys
+f = f"out/sketches/checks-{sys.argv[1]}.json"; c = json.load(open(f))
+c["2"]["awkward"] = [{"what": "a bare bottom, upside down", "of_ten": 4}]
+if sys.argv[1] == "1": c["1"]["awkward"] = [{"what": "a cannon", "of_ten": 4}]
+json.dump(c, open(f, "w"))
+PY
+done
+out=$(python3 "$S/sketches.py" faults --brand logos/brand.json --out out/sketches)
+has "$out" "about 4 of 10 people will think of a bare bottom, upside down" "a rude reading that comes easily goes back"
+hasnt "$out" "a cannon" "one reader's far-fetched idea is not passed on"
+rm out/sketches/checks-*.json
+
+out=$(python3 "$S/sketches.py" sheet logos/sketches/r1-* --brand logos/brand.json --out out/sketches --no-product)
+has "$out" "8 sketches: 1, 2, 3, 4, 5, 6, 7, 8" "every sketch is on the sheet, flagged or not"
+[ -s out/sketches/sheet.png ] || fail "the sheet is written"
+
+# A ground outside <g id="icon"> must not hide the mark from the geometry measurements.
+printf '%s' '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect id="ground" width="512" height="512" fill="#EEE"/>
+  <g id="icon"><path d="M64 224 L448 256 L64 288 Z" fill="#222"/></g></svg>' > ground.svg
+out=$(python3 "$S/geometry.py" ground.svg || true); has "$out" "sharp-corner" "a needle on a ground is still seen"
+echo "ok   the sketch round"

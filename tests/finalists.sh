@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# Finalists: joining one sketch's emblem with another's lettering, the 3:1 colour rule, and what is refused.
+# Needs resvg (or rsvg-convert), Pillow and a Chromium-family browser. Writes only into a temporary folder.
+set -euo pipefail
+S="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/skills/svg-logo-maker/scripts"
+T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+cd "$T"
+fail() { echo "FAIL $1" >&2; exit 1; }
+refuses() { if python3 "$S/finalists.py" "$1" --brand brand.json >out.log 2>&1; then fail "$3"; fi; grep -qF -- "$2" out.log || fail "$3 says why (got: $(cat out.log))"; }
+
+mkdir -p out/sketches s
+python3 - <<'PY'
+from pathlib import Path
+import json
+H = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800">'
+G = '<rect id="ground" width="1200" height="800" fill="#EEE"/>'
+def sketch(n, icon, word):
+    for kind, ground in (("sheet", G), ("lockup", "")):
+        Path(f"s/final-{n}-{kind}.svg").write_text(H + ground + icon + word + "</svg>")
+# 1: a red emblem inside a moved group, its own name on one line. 2: a name on several lines, no emblem.
+sketch(1, '<g transform="translate(100 50) scale(.5)"><g id="icon"><rect width="600" height="600" fill="#D93A1E"/></g></g>',
+       '<g id="wordmark"><rect x="500" y="600" width="600" height="80" fill="#1D1A16"/></g>')
+sketch(2, "", '<g id="wordmark"><rect x="200" y="100" width="500" height="250" fill="#0A1030"/><rect x="200" y="350" width="500" height="50" fill="#00A056"/></g>')
+Path("out/sketches/key.json").write_text(json.dumps({"1": "../../s/final-1", "2": "../../s/final-2"}))
+Path("brand.json").write_text('{"schema": 1, "name": "Two <b>"}')
+PY
+
+python3 "$S/finalists.py" 1 2 1+2 "1+2:name=night,text=#0A1030,mark=#0A1030,dark-mark=#1FE08A" --brand brand.json --lang tr > run.log
+for f in places.png grounds.png 1+2.svg 1+2-ink.svg 1+2-night.svg; do [ -s "out/finalists/$f" ] || fail "$f is written"; done
+grep -q '^  2: no emblem' run.log || fail "a name without an emblem is pointed out"
+grep -q '1+2-night: the emblem keeps a colour of its own on 11 of 12' run.log || fail "navy on light and green on dark hold on 11 grounds (got: $(cat run.log))"
+
+python3 - "$S" <<'PY'
+import sys
+sys.path.insert(0, sys.argv[1])
+import finalists as f, identity
+root = identity.parse_svg(f.Path("out/finalists/1+2.svg"))
+box = {g: identity.measure(identity.only_group(root, g)) for g in ("icon", "wordmark")}
+(ix, iy, iw, ih), (wx, wy, ww, wh) = box["icon"], box["wordmark"]
+assert ix + iw < wx, f"FAIL the emblem stands left of the name: {box}"
+assert abs(iy - wy) < 4 and abs(ih - wh) < 4, f"FAIL a name on several lines is as tall as the emblem: {box}"
+assert abs(iw - ih) < 4, f"FAIL the emblem keeps its proportions: {box}"
+one = f.Finalist("1", {1: "../../s/final-1"}, f.Path("out/sketches"))
+for g in f.GROUNDS:
+    pal = one.palette(g)
+    assert all(f.ratio(c, g) >= f.FLOOR for c in pal.values()), f"FAIL a colour under 3:1 on {g}: {pal}"
+assert one.palette("#FFFFFF")["mark"] == "#D93A1E", "FAIL red stays red on white"
+assert one.palette("#D93A1E")["mark"] != "#D93A1E", "FAIL red gives way on red"
+PY
+
+refuses 9 "no sketch 9" "a number that is not on the sheet"
+refuses 2+1 "has no emblem" "an emblem that does not exist"
+refuses 1:colour=#000 "unknown colour" "a misspelt palette key"
+echo "ok   the finalists"

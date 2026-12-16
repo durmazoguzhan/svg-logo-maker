@@ -1,0 +1,10 @@
+{
+ "id": "card-hand",
+ "image": "card-hand.jpg",
+ "title": "A business card held up in an office",
+ "group": "stationery",
+ "sectors": {"general": 7, "tech": 8, "finance": 8, "realestate": 7},
+ "surfaces": [
+  {"id": "front", "quad": [[436, 306], [1108, 307], [1112, 731], [433, 728]], "shows": "card-front", "finish": "ink", "occlusion": 0.22}
+ ]
+}

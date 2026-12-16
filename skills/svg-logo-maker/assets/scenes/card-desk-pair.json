@@ -1,0 +1,11 @@
+{
+ "id": "card-desk-pair",
+ "image": "card-desk-pair.jpg",
+ "title": "Business card front and back on an oak desk",
+ "group": "stationery",
+ "sectors": {"general": 9},
+ "surfaces": [
+  {"id": "back", "quad": [[341, 559], [698, 457], [875, 530], [498, 648]], "shows": "card-back", "finish": "ink"},
+  {"id": "front", "quad": [[554, 676], [928, 547], [1155, 660], [770, 799]], "shows": "card-front", "finish": "ink"}
+ ]
+}

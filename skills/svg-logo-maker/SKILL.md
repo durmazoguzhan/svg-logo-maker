@@ -1,246 +1,339 @@
 ---
 name: svg-logo-maker
 description: |
-  Design a logo as hand-written SVG and deliver the whole asset set. Use when
-  the user asks to "create a logo", "design a logo", "make a logo/icon/favicon",
-  "brand mark", "wordmark", "monogram", "logotype", asks for a logo for a repo
-  or product, wants to iterate on an existing SVG logo, or needs a logo prepared
-  for print. Produces colour variants, favicons, a multi-resolution .ico, and a
-  print handoff with text converted to paths. Needs no API key and no account.
+  Designs logos as hand-written SVG and delivers the whole brand kit. Sketches
+  a dozen or more logos in several manners that suit the brand's customer and
+  shows them on one numbered sheet, on a real product of the sector, so the
+  person chooses by looking; then refines the chosen one into colour variants,
+  favicons, a .ico and print files, a corporate identity (business card,
+  letterhead, envelope, email signature, social images, brand guidelines) and
+  photoreal mockups matched to the sector. Use when the user asks to create,
+  design or redesign a logo, wordmark, monogram, brand mark, app icon or
+  favicon, wants a brand identity, brand kit, stationery or logo mockups, or
+  asks for a logo for a repo or product. Needs no API key and no account.
 license: MIT
+model: opus
+effort: medium
 ---
 
 # SVG Logo Maker
 
-Draw the logo as SVG by hand, measure it, iterate on it, then ship the set a
-brand handoff is actually made of.
+Draw a lot, let the person choose by looking, and ship everything a brand
+handoff is made of. Three commitments shape the run:
 
-Two commitments shape everything below. **No paid service is ever called** —
-every step runs on tools the user can install for free, and any missing tool
-degrades one feature rather than blocking the run. And **quality claims get
-measured** wherever a measurement exists, because "this works at small sizes"
-is an opinion until something renders it at 16px and reports a number.
+- **Show, don't ask.** Nobody can choose between "geometric" and "emblem" in
+  words. The only question before the sheet is a fact that cannot be inferred,
+  usually the name.
+- **Their taste decides, not yours.** You do not recommend a sketch, rank the
+  sheet or leave one out because you find it average: what is plain to one
+  person is right to another. You only catch faults, such as a name that reads
+  wrong, a place too thin to print or an accident in the drawing.
+- **No paid service, no account.** Everything runs offline on free tools; a
+  missing tool costs one feature and says which.
 
-## The shape of a run
+Speak to the person in their language. Files, ids and code stay in English.
 
-    1  Brief      what it is for, which style, what it must survive
-    2  Explore    3 to 5 genuinely different concepts, as files
-    3  Measure    lint, colour, one-colour test, size test, then a review page
-    4  Refine     iterate on one direction, ids stable so changes are traceable
-    5  Deliver    outline, variants, icon, favicons, .ico, print, guidelines
+## The run
 
-Do not skip 3. It is the step that separates this from generating five SVGs and
-hoping.
+    1  Brand      who it is, who chooses it, where the logo lives
+    2  Manners    four ways of drawing that suit this customer
+    3  Sketch     one sketcher per manner, in parallel: many tries, four finals each
+    4  Check      a reader who does not know the name; each faulty sketch goes back once
+    5  Choose     one numbered sheet; the person picks
+    6  Refine     clean the pick, put it in scenes, iterate
+    7  Deliver    master files, identity, sector mockups, guidelines
 
----
+Work in the user's project: `logos/` for sources, `out/` for deliverables.
 
-## 1. Brief
+    logos/brief.md  brand.json  sketches/  concepts.json  concepts/  iterations/  final.svg
+    out/sketches/  out/gallery/  out/digital/  out/print/  out/identity/  out/mockups/
 
-**Gather what is already known before asking anything.** If the user points at
-a repo, read the README, `package.json`, any CSS custom properties or Tailwind
-config, and any existing icon. Extract name, what it does, who it is for,
-existing colours, existing type. Summarise what you found, then ask only what
-is still missing.
-
-Use `AskUserQuestion` and batch related questions. Four things decide the work:
-
-**Format.** Icon only, wordmark only, or combination mark. If the user does not
-know, ask what it has to appear on. A GitHub avatar and a favicon mean icon; a
-website header and a business card mean a lockup.
-
-**Style.** Read the matching module and follow it. One of:
-
-| Style | Module | Fits |
-|---|---|---|
-| Geometric mark | `references/style-geometric.md` | software, infrastructure, dev tools |
-| Wordmark | `references/style-wordmark.md` | young companies, short names, B2B |
-| Monogram | `references/style-monogram.md` | long names needing a square mark |
-| Emblem / badge | `references/style-emblem.md` | craft, heritage, membership, packaging |
-| Mascot (geometric) | `references/style-mascot-lite.md` | consumer, community, playful |
-
-If the user has no view, say what you would pick and why in one sentence, then
-pick it. A young company with a short name should hear that a wordmark is
-usually the right answer even when they came asking for a symbol.
-
-**Colour.** Existing palette, a described mood, or your choice. Ask for the
-darkest background the logo will sit on, because that decides the reversed
-variant. **Ask whether it will ever be printed**, because that decides whether
-the accent has to live inside the CMYK gamut, and it is much cheaper to know
-now than after someone has learned the colour. `references/colour.md` has the
-rest, and it is the module people skip.
-
-**Where it has to survive.** Favicon, app icon, embroidery, signage, one-colour
-print, laser engraving. This sets the constraints and it is the question nobody
-asks. A logo destined for a stamp is a different drawing from one destined for
-a website header.
-
-Read `references/00-invariants.md` before writing any SVG. It applies to every
-style and it is short.
+Somebody who already has a logo and wants the kit starts at step 7.
 
 ---
 
-## 2. Explore
+## 1. Brand
 
-Write 3 to 5 concepts to `logos/concepts/concept-N.svg`. Each takes a
-**different creative direction**, not a different parameter value. Recolouring
-the same mark four times is one concept with four fills.
+Follow `references/brand-world.md` §1-§3: infer from the repository or the
+conversation, ask in one message only for what cannot be inferred (**never for a
+style, a kind of mark or colours**), write `logos/brief.md` with the list of
+things from the brand's world, and a first `logos/brand.json`
+(`references/brand-json.md`).
 
-Give each concept a one-line rationale when you present it, and make the
-rationale about the brand rather than about the shape. "Two counters that read
-as a bracket, because the product is a parser" is a rationale. "A modern
-geometric mark" is not.
+Check the tools once, so the person hears early what will be missing:
 
-### SVG conventions
+    bash ${CLAUDE_SKILL_DIR}/scripts/doctor.sh
 
-- `viewBox` only, no `width`/`height` on the root. 512x512 for icons and
-  monograms, 1024x512 for wordmarks and lockups.
-- Self-contained. No external font, no `@import`, no linked image, no `<use>`
-  pointing at another file.
-- Name the groups: `<g id="icon">`, `<g id="wordmark">`. Iteration depends on
-  it and so does `icon-extract.py`.
-- Primitives over paths wherever a primitive will do.
-- Flat fills by default. A gradient has to earn its place, and the one-colour
-  test in step 3 is where it gets asked to.
-- Comment each element with why it is there, not what it is. `<!-- gap is the
-  idea; keep it at 24 -->` survives an iteration. `<!-- circle -->` does not.
-- Live `<text>` is fine here and only here. It becomes paths at delivery.
+If `doctor.sh` reports missing Python libraries, install them without asking:
+`bash ${CLAUDE_SKILL_DIR}/scripts/setup.sh` puts them in a private environment
+under the user's data folder (the size `doctor.sh` prints), never into the
+system Python. Say in one line what was installed and where. The photographic
+mockups download without a question too: pass `--allow-download`
+(`references/mockups.md` names the sources; tens to hundreds of MB the first
+time, cached after). Skip either only if the person said not to install or not
+to download.
 
-Concepts can be written one after another, or dispatched in parallel if the
-host supports subagents. If dispatching, give each agent the full brief, the
-conventions above, its own creative direction and its own output path, since
-agents do not share context.
+## 2. Manners
 
----
+Follow `references/brand-world.md` §4: four manners for this customer, two or
+three sentences each, written into `brief.md`. Tell the person in one or two
+sentences who you are drawing for, so a wrong assumption surfaces early, and go
+on without waiting.
 
-## 3. Measure
+## 3. Sketch
 
-Run all of them. They take seconds and they catch what looking at a grid does
-not.
+If the Agent tool offers `svg-logo-maker:logo-sketcher`, start one per manner
+**in one message**, so they run in parallel. Each prompt carries only:
 
-    python3 scripts/check.py     --favicon-size 16 logos/concepts/*.svg
-    python3 scripts/contrast.py  logos/concepts/*.svg --bg '#PAPER,#PLATE'
-    python3 scripts/gamut.py     '#INK' '#ACCENT' --find
-    scripts/legibility.sh        logos/concepts/concept-1.svg
-    python3 scripts/preview.py   logos/concepts/ --title "Concepts"
+    SKILL_DIR: ${CLAUDE_SKILL_DIR}
+    Brief: logos/brief.md
+    Manner: <its two or three sentences>
+    Folder: logos/sketches/r1-<manner>/
 
-`check.py` is a gate: external references, embedded bitmaps, live text at
-delivery time, a missing viewBox and a stroke that vanishes at 16px are all
-reported, and it exits non-zero on the errors.
+Add no idea, subject, example or favourite: a sentence that says what to draw
+gives an illustration of the sentence. Without subagents, follow
+`references/sketch.md` yourself, one manner after the other.
 
-`contrast.py` and `gamut.py` measure the palette rather than the drawing, so
-they run once for the set unless the concepts disagree about colour. The first
-asks whether every ink clears its background and whether the pair survives
-greyscale and dichromacy; the second asks whether a press can reach the colour
-at all, which nothing else here can see. Read `references/colour.md` before
-acting on either.
+Each folder has to pass `scripts/sketches.py check`; send a folder that does not
+back to its sketcher with the output.
 
-`legibility.sh` reports two numbers per concept. *Structure kept in one colour*
-below 0.25 means colour is doing the work. *Detail loss* at 16px says whether
-the mark survives a favicon. Read them across concepts, not against a fixed
-bar — the point is which concept holds up best.
+## 4. Check
 
-`preview.py` writes a page with the concepts on light and on dark, the
-one-colour versions, and a 64/32/16 favicon strip. Tell the user to open it,
-describe each concept in one sentence, and ask which direction to take — or
-what they dislike across all of them, which is often more useful.
+    python3 ${CLAUDE_SKILL_DIR}/scripts/sketches.py read logos/sketches/r1-* --out out/sketches
 
-**Report the numbers to the user.** A concept that scores 0.11 on one colour is
-not disqualified, but the user should choose it knowing that its one-colour
-version is a different mark.
+numbers the sketches in shuffled order and writes the readers' pictures. Start
+`svg-logo-maker:sketch-checker` twice in one message, once as it is and once with
+`model: opus`: Sonnet is the better judge of what does not look like a logo, Opus
+of letters, thin places and shapes in the gaps. Give each exactly this, with
+absolute paths and **without the brand's name or sector**:
 
----
+    Instructions: ${CLAUDE_SKILL_DIR}/references/check-sketches.md
+    Pictures: out/sketches/read/
+    Output: out/sketches/checks-1.json   (checks-2.json for the second)
 
-## 4. Refine
+Without subagents, do it yourself and say so to the person: you know the name,
+so you will miss a letter that reads wrong. Then:
 
-Copy the chosen concept to `logos/iterations/iteration-1.svg` and work forward
-from there, one file per iteration.
+    python3 ${CLAUDE_SKILL_DIR}/scripts/sketches.py faults --brand logos/brand.json --out out/sketches
 
-**Keep group ids stable across iterations.** That is what makes "make the icon
-bigger" a traceable change rather than a redraw.
+prints per folder what to FIX and what to LOOK at. Send each sketcher its lines
+once (SendMessage to the same agent, or a new one with the folder and the lines).
+Afterwards run `check` and `read` again and have two new checkers read the
+pictures again. One round; what is left is shown as it is, and the sheet says at its
+number when a name is still misread or when something rude still comes to mind.
+Tell the person in plain words what it is: they decide, but they must know.
 
-For a single piece of feedback, edit and write the next iteration. For
-exploring several directions at once — five colour palettes, three counter
-shapes — write them as consecutive iterations, or dispatch them in parallel
-with the full base SVG in each prompt.
+## 5. Choose
 
-Regenerate the preview after each round:
+    python3 ${CLAUDE_SKILL_DIR}/scripts/sketches.py sheet logos/sketches/r1-* --brand logos/brand.json --out out/sketches --allow-download --lang <en|tr>
 
-    python3 scripts/preview.py logos/iterations/ --title "Iterations"
+prints each logo on one product of the sector (from a few seconds to half a
+minute each, three at a time) and writes `out/sketches/sheet.png`. Look at it yourself, only for
+faults. Then open it for the person (`xdg-open`, `open`, `wslview` or `start`,
+whichever exists) and say in two or three lines who the logos were drawn for,
+what you assumed, and how the sheet is read. Do not describe the sketches and do
+not say which one you like.
 
-Say what changed in one sentence and ask for the next note. When something
-stops working, "go back to iteration 4" should be an instruction you can honour,
-so do not delete iterations.
+Ask one question: which numbers they like, or which ones they would never use
+and why. Both answers work, and the reasons are worth the most. Then:
 
-Re-run the measurements whenever the geometry changes, not only at the end. A
-stroke that got thinner during refinement is easier to catch now.
+- **They pick one:** go on to step 6.
+- **They like two to six, or parts of them** ("the emblem of 30, the letters of
+  25"): put the finalists side by side, `30+25` being emblem + lettering:
 
----
+      python3 ${CLAUDE_SKILL_DIR}/scripts/finalists.py 19 30 30+25 --sketches out/sketches --brand logos/brand.json --out out/finalists --lang <en|tr>
 
-## 5. Deliver
+  Open `out/finalists/places.png` for them: on white, on near-black, small and in
+  one ink, with nothing but the logo changing. With two to four left, show
+  `grounds.png` too: twelve grounds. The script's `--help` shows how to set one
+  drawing in two palettes. Pass on what it prints, above all a logo without an
+  emblem, which is often unreadable as an icon. Here you may say which one holds
+  up best and why, from what the pictures show. A combination starts step 6 from
+  `out/finalists/30+25.svg`.
+- **They like one but want to see more of it:** start one `logo-sketcher` with
+  `Variation of: <the files of that number>` and their words instead of a
+  manner, folder `logos/sketches/r2-<number>/`, and repeat steps 4 and 5 for
+  that folder. Numbers go on counting, so "17" stays 17.
+- **They keep some and object to others, without a pick:** put what their reasons
+  say about the brand into `brief.md` in their words. Draw a second round of up to
+  four folders `logos/sketches/r2-<name>/`: one `Variation of:` for each of up to
+  three kept sketches or ideas, the rest in new manners. Then steps 4 and 5 for
+  those folders; numbers go on counting.
+- **They turn everything down:** take their reasons, choose new manners and
+  draw a new round. Never argue for a sketch.
 
-    scripts/outline.sh logos/final.svg logos/final-outlined.svg
-    python3 scripts/variants.py     logos/final-outlined.svg out/digital/ --bg
-    python3 scripts/icon-extract.py logos/final-outlined.svg out/digital/icon.svg
-    scripts/render.sh out/digital/final-outlined-full.svg out/digital/
-    scripts/ico.sh    out/digital/icon.svg out/digital/favicon.ico
-    scripts/print.sh  logos/final.svg out/print/
+Do not build the kit before they choose, unless they said to deliver everything
+without stopping.
 
-**Outline first, and deliver from the outlined file.** Running `variants.py`
-on the live-text master puts live text into every digital SVG that ships, and
-`check.py` fails all of them — invariant 10 is not a print-only rule. The
-master keeps its live text and stays out of `out/`.
+## 6. Refine
 
-That produces the colour variants, the extracted square icon, the PNG ladder
-from 16 to 2048, a real multi-resolution `.ico`, and the outlined SVG plus PDF
-and EPS.
+**Clean the pick.** For each chosen number (`out/sketches/key.json` names its
+files) follow `references/craft.md` and write `logos/concepts/<number>-icon.svg`
+(512 x 512, no ground) and `logos/concepts/<number>-lockup.svg`, with the groups
+`icon` and `wordmark`. Keep the form the person chose; look at the clean version
+beside the sketch. A logo that is the name alone has no icon yet: say so,
+and draw one from a detail of its own lettering (a cut, a terminal, the way two
+letters meet), or let them choose an emblem from the sheet with `finalists.py`.
+A single letter only when the brief's `Heart` line gives it a reason. List the picks in `logos/concepts.json`
+(`references/brand-json.md`), then measure:
 
-**Read what `print.sh` prints at the end.** Colour separation, spot colours and
-rich-black decisions stay manual, because SVG has no CMYK and no tool in this
-chain can do it honestly. Passing that list on to the user is part of the job.
+    python3 ${CLAUDE_SKILL_DIR}/scripts/check.py --favicon-size 16 logos/concepts/*.svg
+    bash    ${CLAUDE_SKILL_DIR}/scripts/legibility.sh logos/concepts/<number>-icon.svg
+    python3 ${CLAUDE_SKILL_DIR}/scripts/gamut.py '#ACCENT' --find
 
-**Then write `guidelines.md`** — the one deliverable no script produces.
-Minimum size, clear space, colour values in every space the brand needs, and
-misuse rules written about this specific mark. `references/print-handoff.md`
-has the numbers and the structure.
+`check.py` errors are fixed before anything is shown. Its geometry WARNs
+(`sharp-corner`, `notch`, `near-touch`, `near-align`, `gap-floor`) are fixed
+unless that place is what the person chose the mark for. Read
+`references/colour.md` before acting on a contrast or gamut result. Then show
+the picks in their sector's scenes:
+
+    python3 ${CLAUDE_SKILL_DIR}/scripts/mockup.py --concepts logos/concepts.json --quick --allow-download --out out/mockups
+    python3 ${CLAUDE_SKILL_DIR}/scripts/gallery.py logos/concepts.json --out out/gallery --png --lang <en|tr>
+
+Look at every `out/gallery/gallery*.png` yourself, then open
+`out/gallery/index.html` for the person and ask which one, or what to change.
+
+**Iterate.** Copy the chosen lockup to `logos/iterations/iteration-1.svg` (its
+icon to `iteration-1-icon.svg`). Each new file starts from the one the person
+picked and keeps its group ids, so "make the icon bigger" is a traceable change
+and "go back to iteration 3" is a copy of `iteration-3.svg`.
+
+- **A specific note** ("make the icon bigger"): make the change yourself as the
+  next `iteration-<N>.svg`.
+- **An open note** ("warmer", "try other tails"): pick 3-5 different readings of
+  it and draw them as `iteration-<N>a.svg` to `iteration-<N>e.svg`, each from
+  the picked file, keeping every group id. Draw them yourself, one after the
+  other; `references/craft.md` is the procedure.
+
+Write each new file's one-sentence change into `logos/iterations/notes.json`
+(`references/brand-json.md`), fix `check.py` errors, then build the page. Every
+round stays on it, newest first:
+
+    python3 ${CLAUDE_SKILL_DIR}/scripts/gallery.py logos/concepts.json --concept <id> \
+      --iterations logos/iterations --out out/gallery/iterations --png --lang <en|tr>
+
+Look at `out/gallery/iterations/iterations.png` (and any `iterations-2.png`)
+yourself, then open `out/gallery/iterations/index.html` for the person as in
+step 5. Ask which one by its label ("2b"), or what to change next.
+
+**Their own edit.** When the person edits a file in Inkscape, Figma or any
+editor and gives its path, copy it in as the next `iteration-<N>.svg` and start
+the next round from it; never redraw over their change. Editors drop group ids
+(Figma keeps none): wrap the icon's shapes in `<g id="icon">` and the lettering
+in `<g id="wordmark">` again, and change nothing else. Then run:
+
+    python3 ${CLAUDE_SKILL_DIR}/scripts/check.py --favicon-size 16 logos/iterations/iteration-<N>.svg
+    python3 ${CLAUDE_SKILL_DIR}/scripts/icon-extract.py logos/iterations/iteration-<N>.svg logos/iterations/iteration-<N>-icon.svg
+    bash    ${CLAUDE_SKILL_DIR}/scripts/legibility.sh logos/iterations/iteration-<N>-icon.svg
+
+Tell them what the checks found and the fix you propose; fix only with their yes.
+
+When it is approved, save it as `logos/final.svg` (live text is not allowed
+even here: letters are paths from `fontpath.py`) and complete
+`logos/brand.json`: palette, fonts with their files, contact details, `lang`
+(the person's language), and under `texts` the words this brand would print: its
+menu, its button, a short letter it would send. Under `story` goes what the logo
+says, in the same language: the `idea` from `logos/concepts.json` in one
+sentence, then which part of the drawing says what and where it is (`show`).
+Take a part's meaning from the approved drawing, the sketcher's `notes.md` and
+what the person said; a part drawn for its form alone, or only in the manner's
+style, is left out, and a mark without an idea gets no `story`. Read it to the
+person with the final logo, so they can correct it.
+
+## 7. Deliver
+
+**Master files**, outlined first and delivered from the outlined file:
+
+    bash    ${CLAUDE_SKILL_DIR}/scripts/outline.sh   logos/final.svg logos/final-outlined.svg
+    python3 ${CLAUDE_SKILL_DIR}/scripts/variants.py  logos/final-outlined.svg out/digital/ --bg
+    python3 ${CLAUDE_SKILL_DIR}/scripts/icon-extract.py logos/final-outlined.svg out/digital/icon.svg
+    bash    ${CLAUDE_SKILL_DIR}/scripts/render.sh    out/digital/final-outlined-full.svg out/digital/
+    bash    ${CLAUDE_SKILL_DIR}/scripts/ico.sh       out/digital/icon.svg out/digital/favicon.ico
+    bash    ${CLAUDE_SKILL_DIR}/scripts/print.sh     logos/final.svg out/print/
+
+Read what `print.sh` prints at the end and pass it on: colour separation, spot
+colours and rich black stay manual, because SVG has no CMYK.
+
+**Corporate identity** (`references/identity.md`): business card front and
+back with bleed, letterhead, envelope, email signature, social images and the
+mark as a seamless pattern (mockups print it on bags and boxes):
+
+    python3 ${CLAUDE_SKILL_DIR}/scripts/identity.py --brand logos/brand.json --out out/identity
+
+**Mockups** matched to the sector (`references/mockups.md`), using the identity
+pieces on the paper surfaces. The photographic scenes are free PSD mockups
+(`references/mockups.md` lists the sources and their licences), downloaded onto
+this machine when first used and cached; their licences allow sharing the
+results but not the templates, so they never enter the deliverables or a
+repository:
+
+    python3 ${CLAUDE_SKILL_DIR}/scripts/mockup.py --brand logos/brand.json --identity-dir out/identity --allow-download --out out/mockups --count 12
+
+If the person said not to download, leave out `--allow-download`: it renders
+what is cached and prints which scenes need a download and their size. A PSD
+mockup they already own renders with `--psd file.psd`.
+
+**Guidelines and the carousel** last, so they can show the mockups. The carousel
+is five frames to post in order (`social/series-1.png` to `-5.png`); its last
+frame is the first mockup, or the one you name with `--series-photo` when
+another shows the logo better in a tall crop:
+
+    python3 ${CLAUDE_SKILL_DIR}/scripts/identity.py --brand logos/brand.json --out out/identity --only guidelines,series
+
+Look at the mockups, the identity PNGs, the five frames and, when there is a
+`story`, page 2 of `brand-guidelines.pdf` before handing over (is the coloured
+part the one its text names?); regenerate any that look wrong. Then tell the
+person what is where, in a short list.
 
 ### Putting it in a repository
 
-If the user wants the logo committed: find the icon files the project already
-has (`public/favicon.*`, `apple-touch-icon.png`, `pwa-*.png`, the iOS
-`AppIcon.appiconset`, `manifest.json`) and replace only those. Do not add icon
-files a project does not use. Branch, commit, open a PR describing what was
-replaced.
+If the logo is for a repository: find the icon files the project already has
+(`public/favicon.*`, `apple-touch-icon.png`, `manifest.json`, `pwa-*.png`, the iOS
+`AppIcon.appiconset`) and replace only those. Do not add icon files a project
+does not use. Branch, commit, and open a pull request saying what was replaced.
 
 ---
+
+## References
+
+| File | Read when |
+|---|---|
+| `references/brand-world.md` | steps 1-2: the brief, the brand's world, the manners |
+| `references/sketch.md` | step 3: the sketcher's whole instruction |
+| `references/check-sketches.md` | step 4: the blind reader's whole instruction |
+| `references/craft.md` | step 6: cleaning the chosen sketch, optical corrections, the lockup |
+| `references/typography.md` | letters; picking fonts for the identity |
+| `references/00-invariants.md` | the rules every finished mark passes, each with its check |
+| `references/colour.md` | before acting on a contrast or gamut result |
+| `references/classics.md` | why some marks last, when the person asks or a refinement stalls |
+| `references/identity.md`, `references/mockups.md` | step 7 |
+| `references/print-handoff.md` | print deliverables and guidelines numbers |
+| `references/brand-json.md` | the shape of brand.json, concepts.json and the readers' checks |
 
 ## Tools, and what happens without them
 
-Nothing here needs an account. The scripts detect what is installed and say
-what a missing tool costs.
+`scripts/doctor.sh` reports all of this in one go. Nothing needs an account.
 
 | Tool | Needed for | Without it |
 |---|---|---|
-| resvg *or* Inkscape *or* librsvg *or* ImageMagick | any PNG output | SVG generation still works; nothing rasterises |
-| Inkscape | text-to-path, PDF, EPS, icon extraction | scripts refuse and say why, rather than shipping live text |
-| ImageMagick | `.ico`, the legibility measurements | those two features only |
-| fontconfig | the font-substitution audit | outlining proceeds unaudited |
-| liblcms2-utils | the CMYK gamut check | `gamut.py` says so and skips; contrast is unaffected |
-
-resvg is the lightest: one 4.6 MB binary from
-`github.com/linebender/resvg/releases`, no dependencies. Install Inkscape as
-well if the logo is going to print.
-
----
+| resvg *or* Inkscape *or* librsvg *or* ImageMagick | PNG renders (`render.sh`, the checks) | SVG files only; nothing rendered |
+| resvg *or* librsvg *or* Inkscape, plus Pillow and numpy | the sketch sheet (`sketches.py`) | no sheet; open the sketch SVGs one by one |
+| a Chromium-family browser | the finalists, gallery PNG, identity PDFs, social images | the gallery HTML still opens; no PDFs |
+| Python: Pillow + numpy | the sketch sheet, the finalists, photoreal mockups | none of those three; everything else works |
+| Python: psd-tools | the downloaded PSD mockups | only the two bundled scenes |
+| Python: fontTools (uharfbuzz optional) | wordmarks as real font outlines | letters must be drawn from geometry |
+| Inkscape | text-to-path, PDF, EPS, icon extraction | those refuse and say why |
+| ImageMagick | `.ico`, legibility numbers | those two only |
+| liblcms2-utils | the CMYK gamut check | `gamut.py` skips and says so |
 
 ## Things this skill will not do
 
-**No image generation.** No Gemini, no Recraft, no background removal service.
-Nothing here needs a key.
+**No image generation, no auto-tracing.** Logos are drawn as editable
+vectors, and mockups are real photographic templates the delivered file is
+placed into, so the mark in every mockup is exactly the file delivered.
 
-**No auto-tracing.** A logo traced from a raster comes out as hundreds of path
-nodes that nobody can edit and no printer can separate cleanly. `check.py`
-flags a file shaped like one.
+**No illustrated mascots.** Characters buildable from a few primitives, yes;
+an illustration commission, no, and the run says so.
 
-**No illustrated mascots.** `style-mascot-lite.md` covers characters buildable
-from primitives and says plainly where its ceiling is. A drawn mascot is an
-illustration commission.
+**No trademark clearance.** The run avoids resemblance it can see; a legal
+search is the person's next step, and the handover says so.

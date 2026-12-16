@@ -9,14 +9,22 @@
     {
       "name": "svg-logo-maker",
       "source": "./",
-      "description": "Design logos as hand-written SVG and deliver colour variants, favicons, .ico and a print handoff with text outlined",
+      "description": "Sixteen logo sketches on one numbered sheet to choose from, then the full kit: variants, favicons, print files, corporate identity and sector mockups. No API keys.",
       "author": {
         "name": "Oguzhan Durmaz"
       },
       "homepage": "https://github.com/durmazoguzhan/svg-logo-maker",
       "license": "MIT",
       "category": "design",
-      "tags": ["logo", "svg", "branding", "favicon", "print"]
+      "tags": [
+        "logo",
+        "svg",
+        "branding",
+        "brand-identity",
+        "mockup",
+        "favicon",
+        "print"
+      ]
     }
   ]
 }

@@ -1,6 +1,7 @@
 # Prior art
 
-Five Claude Code logo skills, read in September 2026. Every number below was
+Five Claude Code logo skills, read in September 2026, and the ones that
+appeared by December 2026 (see [the December update](#december-2026-update)). Every number below was
 measured by running something, not read off a README.
 
 This exists because "we looked at the alternatives" is worth nothing without
@@ -25,7 +26,7 @@ The skills circulate through aggregator sites under different names. Deduplicate
 | [ReScienceLab/opc-skills](https://github.com/ReScienceLab/opc-skills) `logo-creator` | 1754 (whole repo) | 2026-09-03 | Apache-2.0 | raster, then auto-traced to SVG |
 | [neonwatty/logo-designer-skill](https://github.com/neonwatty/logo-designer-skill) | 79 | 2026-08-26 | MIT | SVG |
 | [rknall/claude-skills](https://github.com/rknall/claude-skills) `svg-logo-designer` | 66 | 2025-10-20 | none declared | SVG |
-| [sennabruno/claude-skills](https://github.com/sennabruno/claude-skills) | 1 | 2026-03-14 | none declared | SVG |
+| [sennabruno/claude-skills](https://github.com/sennabruno/claude-skills) | 1 | 2026-03-14 | Apache-2.0 (corrected; see the December update) | SVG |
 
 Star count and quality run in opposite directions here, which is why the survey
 was done by reading the files.
@@ -177,3 +178,55 @@ curl -o /dev/null -w '%{http_code}\n' https://registry.npmjs.org/@aspect-build%2
 ```
 
 If any of it is wrong, open an issue and it gets corrected.
+
+---
+
+## December 2026 update
+
+Version 2 of this skill was preceded by a second survey: the five above
+re-checked, and every logo, brand-identity and mockup skill findable on GitHub,
+skills.sh, claude-plugins.dev and the official marketplace read. Counts were
+taken on 2026-12-14 with the GitHub API.
+
+### Correction
+
+The September table said sennabruno/claude-skills declared no licence. It did:
+an Apache-2.0 `LICENSE` was added in commit `8b772d8` on 2026-02-09, months
+before the survey, and the GitHub API reports `Apache-2.0`. Its logo skill is
+still an abridged copy of the unlicensed rknall text, so nothing changes in
+what could be reused from it.
+
+### The five, three months on
+
+| Skill | Stars then → now | Change |
+|---|---|---|
+| op7418/logo-generator-skill | 2066 → 2445 | no commits since 2026-04-15; still no licence |
+| ReScienceLab/opc-skills `logo-creator` | 1754 → 1960 | no commits to the logo skill since September |
+| neonwatty/logo-designer-skill | 79 → 230 | the npm 404 described above is fixed (`8ef97d7`, "Remove automatic npx resvg fallback") |
+| rknall/claude-skills | 66 → 100 | no change; the most installed logo skill on skills.sh (10,614) |
+
+### What is new, and what it changed here
+
+| Skill | Stars | Licence | What it does well |
+|---|---|---|---|
+| kaankiziltug/logo-design-skill | 9238 | MIT | idea before drawing: a word map, 8-12 one-sentence concepts, three types compared; tells the model to render and look; a critique scorecard |
+| fatihaydost/brand-identity-skill | 575 | MIT | a written list of the defaults a model reaches for, and a reflex test against them |
+| cihantopac/markilo | 5 | Apache-2.0 | one subagent per concept; concepts that differ in kind; a polished offline HTML gallery |
+| shadowtor/BrandDesign | 3 | MIT | the closest to a full kit: concepts, sector merch, letterhead, card, social kit, guidelines PDF |
+| krVatsal/logo-mockup-skill | 1 | MIT | offline photographic mockups from a base photo, a mask and its shading |
+
+Three things the survey settled for version 2:
+
+- **Show, don't ask.** The skills that ask nothing and show several kinds of mark
+  give the person a real choice. One measured counterpoint exists: markilo
+  records two lost rounds when it skipped a question about the kind of mark.
+  Version 2 answers it by drawing several kinds in the first round, so the
+  question is answered by looking.
+- **A kit around a bland mark is still a bland mark.** BrandDesign's and
+  fatihaydost's own example marks are their weakest part. Version 2 spends its
+  effort on drawing first: many rough tries in several manners, from form and
+  not from an idea sentence, and one sheet on which the person chooses.
+- **Photoreal mockups need no paid key.** Base photographs generated once and
+  composited offline keep the mark exact and the run free. The flat CSS mockups
+  most skills draw do not look like photographs.
+
