@@ -79,6 +79,7 @@ SECTOR_WORDS = [
     ("coffee", "coffee cafe café espresso roaster roastery barista tea house"),
     ("bakery", "bakery bakehouse bread pastry patisserie cake donut bagel"),
     ("food", "restaurant food bar bistro pizza kitchen catering wine beer juice burger diner grill"),
+    ("furniture", "furniture mobilya woodwork joinery joiner carpenter carpentry marangoz cabinetmaker upholstery"),
     ("education", "school education academy university college course learning tutor kindergarten library"),
     ("fashion", "fashion apparel clothing boutique streetwear jewel textile wear denim tailor shoe"),
     ("realestate", "real estate property realty homes architecture construction interior building"),
@@ -1401,11 +1402,13 @@ def pick_scenes(scenes, sector_cat, count, quick):
                     "filled from the universal set")
             picks += fill[:count - len(picks)]
         return picks, note
+    # a single picture is of an object, unless paper is what the sector is known by
+    paper_limit = 0 if count == 1 and sector_cat not in STATIONERY_LED else 2
     picks, paper = [], 0
     for s in sector:
         # at most two paper scenes even for paper-led sectors: the photo set is about objects
         if s["group"] == "stationery":
-            if paper >= 2:
+            if paper >= paper_limit:
                 continue
             paper += 1
         picks.append(s)
@@ -1418,7 +1421,7 @@ def pick_scenes(scenes, sector_cat, count, quick):
             continue
         # at most two paper scenes: cards and letterheads are the delivered kit, not the photo set's subject
         if s["group"] == "stationery":
-            if paper >= 2:
+            if paper >= paper_limit:
                 continue
             paper += 1
         picks.append(s)

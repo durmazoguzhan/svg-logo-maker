@@ -1,35 +1,35 @@
-# Craft: building the mark in SVG
+# Craft: turning a chosen sketch into a logo
 
-The invisible layer that separates a drawing from a logo: construction you can
-state, and the optical corrections that make geometry look right rather than
-measure right. Read while drawing and again while refining. The rules every
-mark must pass, with their checks, are in `00-invariants.md`.
+Read when the person has picked a sketch, and again while refining it. The
+sketch was chosen for its form, so the work here is to make that form exact,
+not to improve on it: put the clean version beside the sketch, and if it lost
+what made it alive, the sketch was right. The rules every mark must pass, with
+their checks, are in `00-invariants.md`.
 
 ## Contents
 
-1. Describe it, then draw it
+1. Find the construction in the sketch
 2. Writing the SVG
 3. Optical corrections
 4. Weight, balance and rhythm
 5. Negative space and compound paths
 6. Strokes and fills
 7. Points, terminals and corners
-8. Look at it
+8. The lockup
+9. Look at it
 
 ---
 
-## 1. Describe it, then draw it
+## 1. Find the construction in the sketch
 
-Before any path data, write the construction in one or two sentences with
-numbers: "Circle r=168 at (256,256); a 64-wide slot cut at 30° from the upper
-right; the slot's lower edge continues as the K's leg." If it cannot be said,
-it is not decided, and the SVG will show the indecision.
-
-Pick a unit (8 or 16 in a 512 viewBox) and place key coordinates on it. Keep
-the radii to a set of three or four and the angles to 0, 15, 30, 45, 60, 90.
-An element at 43° looks like a mistake; at 45° it looks placed. Then break the
-grid once, on purpose, where the idea lives. A construction drawing with forty
-circles is a presentation trick, not rigour.
+Say in one or two sentences with numbers what the sketch already is: "a disc,
+r=168, cut once at 30°; the lower part is shifted by 48." That tells which
+irregularities are the idea and which are accidents. Pick a unit (8 or 16 in a
+512 viewBox), bring the accidents onto it, and keep radii and angles to a small
+set. An element at 43° looks like a mistake; at 45° it looks placed. Leave a
+drawn, hand-cut irregularity alone when the manner asks for it, but make it
+clearly intended. A construction drawing with forty circles is a presentation
+trick, not rigour.
 
 ## 2. Writing the SVG
 
@@ -125,7 +125,7 @@ aggressive and brittle; small, they turn to grey fuzz.
 - Decide the terminal once, from the brief's form line, and use it everywhere:
   a round end (an arc whose radius is the stroke's half width), a flat cut
   perpendicular to the stroke, or a slanted cut at one angle from the set.
-- No point sharper than about 40° unless a point is the idea. Blunt the rest:
+- A point sharper than about 40° stays only when it is deliberate. Blunt the rest:
   end the taper at a width of at least 1/64 of the mark (8 units in 512) and
   round or cut that end.
 - One corner radius for the whole mark, or two with a reason. A soft wing
@@ -141,20 +141,34 @@ each needle and the size of each notch. It also reports each near miss:
 a point closer than the gap floor to another edge, or a few units short of
 an edge's line.
 
-## 8. Look at it
+## 8. The lockup
+
+The symbol and the name are a pair. Decide the symbol's height against the cap
+height (often 1.5 to 2 times), the gap (often the width of a counter or a stem)
+and the line they share: base on baseline, top on cap line (a round top passes
+it by 1 to 3 %), or both centred on the cap band. Align by eye, not by bounding
+box, and name the shared line in a comment. Match the symbol's weight to the
+letters' stems, or make it a clear multiple. When the symbol could be read as a
+letter in front of the name, put it above. The name is drawn for this mark
+(`typography.md`, Customisation moves); a font at its defaults beside a symbol
+is unfinished. Each half also has to stand alone: the symbol is the avatar, the
+name is the invoice header.
+
+The smallest gap that must stay open is 1/16 of the mark's width, one device
+pixel at 16 px. If the form needs a narrower one, ship a simplified small
+variant as well.
+
+## 9. Look at it
 
 Drawing in SVG is drawing blind. After every change, render and look:
 
     bash ${CLAUDE_SKILL_DIR}/scripts/render.sh drawing.svg logos/work/<id>/ 512 64 32 16
 
 then open the PNGs with the image-reading tool and describe what you see before
-deciding anything. For the whole set side by side, in black only, at true 32
-and 16 px: `gallery.py logos/concepts.json --sheet` writes
-`out/gallery/sheet.png`. Look at it in black first (colour hides weak form), at 512 for nicks and
-needle points, at 32 and 16 px (the idea must survive), mirrored and rotated 90° (unintended
-readings appear there: a letter that becomes another letter, a shape that
-becomes something rude), and next to the other concepts (a weak one is obvious
-beside a strong one).
+deciding anything. Look at it in black first (colour hides weak form), at 512
+for nicks and needle points, at 32 and 16 px, and mirrored and rotated by 90°
+(unintended readings appear there). Look at the empty space as well: a heart or
+a face that nobody meant is a fault.
 
 The ideas in §3 and §4 are standard practice in identity design; the way they
 are phrased here owes a debt to kaankiziltug/logo-design-skill (MIT), credited

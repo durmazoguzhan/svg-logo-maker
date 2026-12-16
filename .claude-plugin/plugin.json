@@ -1,7 +1,7 @@
 {
   "name": "svg-logo-maker",
   "version": "0.0.6",
-  "description": "Logo design that shows instead of asking: several hand-drawn SVG concepts in a gallery with photoreal mockups, then the chosen one delivered as variants, favicons, .ico, print files, a corporate identity (business card, letterhead, envelope, social, guidelines) and sector mockups. No API keys.",
+  "description": "Logo design that shows instead of asking: sixteen hand-drawn SVG sketches in four manners on one numbered sheet, then the chosen one delivered as variants, favicons, .ico, print files, a corporate identity (business card, letterhead, envelope, social, guidelines) and sector mockups. No API keys.",
   "author": {
     "name": "Oguzhan Durmaz",
     "email": "durmazoguzhan@yahoo.com"

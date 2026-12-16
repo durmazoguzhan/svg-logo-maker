@@ -3,9 +3,9 @@
 ## What this project is
 
 `svg-logo-maker` is a set of Markdown instruction files, two subagent
-definitions and nineteen scripts. Installing it copies those files into a
+definitions and twenty-one scripts. Installing it copies those files into a
 plugin or skills directory; using it means a model reads the Markdown, starts
-designer and critic subagents, and runs the scripts on files in your working
+sketching and checking subagents, and runs the scripts on files in your working
 directory. Claude Code's own permission prompt shows each command unless you
 have allowed it.
 

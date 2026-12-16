@@ -193,5 +193,6 @@ Run them as a gate, not as inspiration. Draw first, then walk the list. Rules
 1, 2, 3 and 9 have scripts and take seconds. Rules 4, 5, 6 and 7 need a person
 and are where the actual judgement is.
 
-If a design fails 4 or 7, start again. Those are decisions about what the mark
-*is*, and no amount of adjusting stroke weights repairs them.
+If a mark the person chose fails 4 or 7, tell them before you refine it. Those
+are decisions about what the mark *is*, and no amount of adjusting stroke
+weights repairs them.

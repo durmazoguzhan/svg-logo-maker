@@ -13,9 +13,9 @@ listed here with its notice.
 
 | Source | Licence | What came from it |
 |---|---|---|
-| [kaankiziltug/logo-design-skill](https://github.com/kaankiziltug/logo-design-skill) | MIT, Copyright (c) 2026 kaankiziltug | The idea-first funnel (word map, a longlist of one-sentence concepts, three types compared), the render-and-look instruction, a critique pass before presenting, and the optical-correction checklist that `references/craft.md` restates. |
-| [fatihaydost/brand-identity-skill](https://github.com/fatihaydost/brand-identity-skill) | MIT, Copyright (c) 2026 Fatih Aydost | Keeping an explicit list of the defaults a model reaches for, and testing every concept against it (`references/ideation.md` §3). |
-| [cihantopac/markilo](https://github.com/cihantopac/markilo) | Apache-2.0 | The idea only: one designer subagent per concept, and concepts that differ in kind. No text or code. |
+| [kaankiziltug/logo-design-skill](https://github.com/kaankiziltug/logo-design-skill) | MIT, Copyright (c) 2026 kaankiziltug | The render-and-look instruction and the optical-correction checklist that `references/craft.md` restates. |
+| [fatihaydost/brand-identity-skill](https://github.com/fatihaydost/brand-identity-skill) | MIT, Copyright (c) 2026 Fatih Aydost | The idea only, in an early draft: testing a drawing against what a model reaches for by default. No text or code. |
+| [cihantopac/markilo](https://github.com/cihantopac/markilo) | Apache-2.0 | The idea only: drawing in parallel subagents, so that the results differ. No text or code. |
 | [neonwatty/logo-designer-skill](https://github.com/neonwatty/logo-designer-skill) | MIT, Copyright (c) 2026 Jeremy Watt | Ideas only, studied at commit `589b412`: refining with variations drawn in parallel and shown side by side, newest first; continuing from the person's own hand edit; a README row that shows a run from concepts to the final mark. No text or code. |
 | [krVatsal/logo-mockup-skill](https://github.com/krVatsal/logo-mockup-skill) | MIT | Confirmation of an approach, not code: offline mockups from a base photo, a surface quad and the photo's own shading. The compositor here was written and tested before that repository was read. |
 
@@ -73,8 +73,7 @@ seed and date are in `provenance.json`.
 
 ## The logos the owner admires
 
-`references/classics.md` describes how sixteen well-known marks are built, in
-words. None of their files is in this repository: each is a trademark of its
+`references/classics.md` tells why some well-known marks last, in words. None of their files is in this repository: each is a trademark of its
 owner, and several owners' guidelines forbid other uses.
 
 ## Licence status of the skills surveyed in September 2026

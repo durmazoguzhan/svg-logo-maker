@@ -2544,6 +2544,13 @@
   "md-paper-bag"
  ],
  "sector_sets": {
+  "furniture": [
+   "ps-wood-wall-logo",
+   "md-hanging-sign-brick",
+   "mr-box-truck",
+   "md-apron",
+   "md-box"
+  ],
   "coffee": [
    "md-coffee-cup",
    "mr-storefront-cafe",

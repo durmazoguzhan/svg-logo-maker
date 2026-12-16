@@ -224,8 +224,8 @@ Three things the survey settled for version 2:
   question is answered by looking.
 - **A kit around a bland mark is still a bland mark.** BrandDesign's and
   fatihaydost's own example marks are their weakest part. Version 2 spends its
-  effort on the idea and the drawing first: a longlist, one designer per
-  concept, a render-and-look loop and a fresh-eyes critic.
+  effort on drawing first: many rough tries in several manners, from form and
+  not from an idea sentence, and one sheet on which the person chooses.
 - **Photoreal mockups need no paid key.** Base photographs generated once and
   composited offline keep the mark exact and the run free. The flat CSS mockups
   most skills draw do not look like photographs.

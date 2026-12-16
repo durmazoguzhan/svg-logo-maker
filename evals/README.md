@@ -6,7 +6,7 @@ too, so the score says what the skill adds.
 
 | Case | What it pins |
 |---|---|
-| `shows-concepts-not-questions` | a name and a sector are enough: no question about style, mark type or colour, at least four concepts of different kinds, a gallery |
+| `shows-concepts-not-questions` | a name and a sector are enough: no question about style, mark type or colour, at least twelve different sketches on one numbered sheet |
 | `infers-brief-from-repo` | a repository with a README needs no design question and yields a brief built from it |
 | `kit-for-existing-logo` | an existing logo gets an identity set and photoreal mockups |
 | `no-trigger-on-css-fix` | a CSS fix that mentions a logo does not start the skill |
@@ -26,5 +26,5 @@ visible there. The raw.githubusercontent.com grant lets `fontpath.py` fetch
 fonts.
 
 Every run is a real model call on your account, and the first case starts
-several designer subagents, so a full suite costs real money. While editing a
+four sketching subagents, so a full suite costs real money. While editing a
 grader, use `--ablation none --runs 1 --case <name>`.

@@ -290,7 +290,7 @@ that space. What escapes it is not the simple form but the specific one.
 
 The first round's concepts were also, correctly, called out as looking like
 they were drawn in Paint. That is a real defect in this skill's doctrine:
-the geometric style module of the time (since replaced by `mark-types.md`
+the geometric style module of the time (since replaced by `sketch.md`
 and `craft.md`) preferred primitives to paths, the invariants all push
 toward chunky gap-separated forms, and `legibility.sh` rewards big simple
 blocks over finely drawn ones. Nothing in the skill is about drawing well. The

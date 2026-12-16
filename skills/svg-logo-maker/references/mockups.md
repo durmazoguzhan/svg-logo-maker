@@ -55,7 +55,7 @@ one is missing, the script draws a plain placeholder and says so.
 ## How scenes are picked
 
 `sector` in brand.json is free text. The script maps it to one of coffee, bakery, food, fashion, beauty, health,
-tech, fitness, finance, realestate, hospitality, retail, logistics, education, or general. `psd-items.json` holds
+tech, fitness, finance, realestate, hospitality, retail, logistics, furniture, education, or general. `psd-items.json` holds
 two tiers:
 
 - `sector_sets`: for each sector, 3-5 objects a business of that sector really uses (for coffee: a takeaway cup,
@@ -64,7 +64,8 @@ two tiers:
   screen, laptop website, sign, notebook). The full set fills from here.
 
 `--quick` (the gallery, three images a concept) takes three sector-tier scenes, cached and smaller downloads
-first, and no business card unless the sector leads with paper (finance, real estate). `--count 12` takes the
+first, and no business card unless the sector leads with paper (finance, real estate); `--count 1`, the sketch sheet's picture, keeps
+the same rule. `--count 12` takes the
 whole sector tier, then the universal tier, with at most two paper scenes. A sector with fewer than three
 sector-tier scenes fills from the universal tier and the script says so; general or unknown sectors get the
 universal tier. Pass `--scenes` when the brief names other objects; `--list` shows each scene's tiers.

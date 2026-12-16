@@ -4,7 +4,6 @@
   "concepts": [
     {"id": "a", "name": "Held ring", "mark_type": "abstract",
      "idea": "A ring interrupted once, the interruption held by a measured block.",
-     "recommended": true,
      "files": {"lockup": "../../../brand/logo.svg", "icon": "../../../brand/icon.svg"},
      "palette": {"ink": "#14171A", "paper": "#FAF7F2", "accent": "#108864"},
      "risk": "The block reads as a cursor more than a measurement."},

@@ -1,5 +1,5 @@
 ---
-description: A name and a sector are enough to reach the gallery without a style question.
+description: A name and a sector are enough to reach the sheet without a style question.
 max_turns: 200
 timeout_seconds: 3600
 runs: 1

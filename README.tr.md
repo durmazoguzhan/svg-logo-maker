@@ -1,8 +1,8 @@
 ![svg-logo-maker](brand/logo.png)
 
 <p align="center">
-  Markan için altı logo konseptini aynı anda çizen bir Claude Code eklentisi.<br>
-  Bir eleştirmen zayıfları eler, kalanları gerçekçi mockup'larda görürsün.<br>
+  Markan için on altı logo eskizi çizen bir Claude Code eklentisi.<br>
+  Hepsini numaralı tek sayfada, gerçek bir ürünün üzerinde görürsün.<br>
   Seçtiğin logonun bütün kitini de eklenti hazırlar.
 </p>
 
@@ -31,11 +31,10 @@ Diğer ajanlar için: `npx skills add durmazoguzhan/svg-logo-maker`
 
 > İstanbul'da Kestrel adında küçük bir kahve kavurmacısı açıyorum. Logo tasarlar mısın?
 
-Brief bu kadar. Eklenti hangi tarzı istediğini sormaz. Önce on iki tek cümlelik
-fikir yazar ve türü birbirinden farklı altısını seçer. Altı tasarımcı ajan bu
-fikirleri aynı anda çizer. Bir eleştirmen ajan zayıf olanları eler, kalanları yan
-yana görürsün. Yukarıdaki altı konsept bu cümleyle yapılan tek bir çalıştırmada
-15 dakikada çıktı.
+Brief bu kadar. Eklenti hangi tarzı istediğini sormaz. Önce müşterinin kim olduğunu
+çıkarır ve ona uyan dört çizim tavrı seçer. Her tavrı ayrı bir eskiz ajanı çizer. Her
+ajan en az 24 kaba deneme yapar, bunlardan dördünü teslim eder. On altı eskizin hepsini
+görür, numarasıyla seçersin. Eklenti hangisini beğendiğini sana söylemez.
 
 ![Aynı çalıştırma dört adımda: istek, altı konsept, seçilen logonun üç varyasyonu, mockup'larda kit](docs/img/journey.tr.png)
 
@@ -52,14 +51,14 @@ dosyasını ve yazıları path'e çevrilmiş baskı dosyalarını (PDF, EPS) al�
 ## Nasıl çalışır
 
 ```
-bağlamdan brief → 12 fikir → 6 paralel tasarımcı → eleştirmen → galeri → sen seçersin → kit
+marka ve müşteri → 4 tavır → 4 eskiz ajanı, en az 24'er deneme → hata kontrolü → numaralı sayfa → sen seçersin → kit
 ```
 
-Opus ya da Sonnet ile çalıştır; tasarımcı ve eleştirmen ajanları her zaman Opus kullanır.
-Logolar SVG olarak elle çizilir, bu yüzden her dosya düzenlenebilir kalır. Yazı
-logoları açık lisanslı gerçek fontlardan path olarak üretilir. Her çizim sana
-gösterilmeden önce render edilir ve ölçülür: kontrast, baskı gamı, tek renkte
-yapı ve 16 px'te okunabilirlik.
+Opus ya da Sonnet ile çalıştır; eskiz ajanları her zaman Opus kullanır. Sayfa sana
+gelmeden önce markanın adını bilmeyen ayrı bir ajan bütün eskizleri okur. İsmi yanlış
+okunan ya da küçülünce dağılan logo bir kez düzeltmeye gider. Hiçbir eskiz zevke göre
+elenmez. Seçtiğin logo temizlenir ve ölçülür: kontrast, baskı gamı, tek renkte yapı ve
+16 px'te okunabilirlik. Her dosya elle yazılmış SVG'dir ve düzenlenebilir kalır.
 
 ## Neyi kurar, neyi indirir
 

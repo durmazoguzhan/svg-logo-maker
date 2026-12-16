@@ -35,9 +35,9 @@ check "[ -f skills/$PLUGIN/SKILL.md ]"                     "skill is at skills/$
 check "[ -d skills/$PLUGIN/references ]"                   "reference directory exists"
 check "[ -d skills/$PLUGIN/scripts ]"                      "script directory exists"
 
-# SKILL.md starts these by name (svg-logo-maker:logo-designer, :logo-critic);
+# SKILL.md starts these by name (svg-logo-maker:logo-sketcher, :sketch-checker);
 # a renamed file would make the parallel drawing step fall back silently.
-for agent in logo-designer logo-critic; do
+for agent in logo-sketcher sketch-checker; do
   check "[ -f agents/$agent.md ] && grep -qE '^name: $agent\$' agents/$agent.md" "agent $agent is defined"
 done
 

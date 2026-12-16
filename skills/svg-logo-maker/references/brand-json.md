@@ -1,8 +1,8 @@
-# brand.json and concepts.json
+# brand.json, concepts.json and the readers' checks
 
-Two small files carry every fact the scripts share, so the gallery, the
+Small files carry every fact the scripts share, so the sheet, the gallery, the
 identity and the mockups cannot disagree about a colour or a file. Relative
-paths inside either file resolve against that file's own directory.
+paths inside a file resolve against that file's own directory.
 
 ## logos/brand.json
 
@@ -13,6 +13,8 @@ approved. `identity.py` and `mockup.py` read it.
 {
   "schema": 1,
   "name": "Kiln",
+  "what": "a small coffee roastery in Istanbul",
+  "customer": "Chosen by people who pick a small roaster over the chains",
   "tagline": "Small-batch coffee roasters",
   "sector": "coffee",
   "paper_standard": "iso",
@@ -45,6 +47,9 @@ approved. `identity.py` and `mockup.py` read it.
   system sans and says so.
 - `name` is required: `identity.py` stops with a message when it is missing or empty.
   `palette.ink`, `palette.paper`, `palette.accent` and `logo.lockup` are required too.
+- `what` and `customer` are printed above the sketch sheet, in the person's
+  language. `also_reads` is an optional list of other correct readings of the
+  logo's largest line, for a name set on two lines or without its second word.
 - Optional keys may be missing (`accent2`, `icon_reversed`, `mono_*`); scripts
   derive what they need and say what they derived.
 - Contact details are placeholders until the person gives real ones. Never
@@ -52,27 +57,30 @@ approved. `identity.py` and `mockup.py` read it.
 
 ## logos/concepts.json
 
-Written in step 3 from the designers' reports, updated in step 4. `gallery.py`
-and `mockup.py --concepts` read it.
+Written in step 6: the one to three sketches the person picked, cleaned. The id
+is the sketch's number. `gallery.py` and `mockup.py --concepts` read it.
 
 ```json
 {
   "schema": 1,
   "brand": "brand.json",
   "concepts": [
-    {"id": "a", "name": "Arch K", "mark_type": "letterform",
+    {"id": "17", "name": "17 · Arch K", "mark_type": "letterform",
      "idea": "A K whose leg is the kiln's arched firing mouth.",
-     "recommended": true,
-     "files": {"lockup": "concepts/a-lockup.svg", "icon": "concepts/a-icon.svg"},
+     "files": {"lockup": "concepts/17-lockup.svg", "icon": "concepts/17-icon.svg"},
      "palette": {"ink": "#1B1B1B", "paper": "#FAF7F2", "accent": "#C8442A"},
-     "mockups": ["../out/mockups/a/card-desk.jpg"],
+     "mockups": ["../out/mockups/17/card-desk.jpg"],
      "risk": "Reads as an R at 16 px if the arch closes."}
   ]
 }
 ```
 
-Exactly one concept carries `"recommended": true`: the one you would choose and
-can defend in one sentence.
+## out/sketches/checks-1.json, checks-2.json
+
+Written in step 4 by the two blind readers, one entry per sketch number;
+`sketches.py faults` and `sketches.py sheet` read both. `check-sketches.md` says what each field
+holds. `out/sketches/key.json`, written by `sketches.py read`, maps each number
+to its files (`…/final-2` stands for `final-2-sheet.svg` and the others).
 
 ## logos/iterations/notes.json
 

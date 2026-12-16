@@ -1,8 +1,8 @@
 ![svg-logo-maker](brand/logo.png)
 
 <p align="center">
-  A Claude Code plugin that draws six logo concepts for your brand in parallel,<br>
-  lets a critic cut the weak ones, shows you the rest in real-world mockups,<br>
+  A Claude Code plugin that sketches sixteen logos for your brand,<br>
+  shows them all on one numbered sheet, on a real product,<br>
   and builds the full kit for the one you pick.
 </p>
 
@@ -31,10 +31,10 @@ Other agents: `npx skills add durmazoguzhan/svg-logo-maker`
 
 > I'm opening a small-batch coffee roastery in Istanbul called Kestrel. Can you design a logo for it?
 
-That is the whole brief. It does not ask which style you want. It writes twelve
-one-line ideas, picks six that differ in kind, and has six designer agents draw
-them in parallel. A critic agent drops the weak ones, and you see the rest side by
-side. The six above came out of one run of that prompt in 15 minutes.
+That is the whole brief. It does not ask which style you want. It works out who your
+customer is, picks four manners of drawing that suit them, and gives each to a sketching
+agent. Every agent makes at least 24 rough drawings before it submits four. You see all
+sixteen and pick by number. It never tells you which one it likes.
 
 ![The same run in four steps: the prompt, six concepts, three variations of the pick, the kit in mockups](docs/img/journey.png)
 
@@ -51,13 +51,14 @@ and print files (PDF, EPS) with the type converted to paths.
 ## How it works
 
 ```
-brief from context → 12 ideas → 6 designers in parallel → critic → gallery → you pick → kit
+brand and customer → 4 manners → 4 sketchers, 24+ tries each → fault check → numbered sheet → you pick → kit
 ```
 
-Run it with Opus or Sonnet; the designer and critic agents always use Opus.
-Logos are drawn by hand as SVG, so every file stays editable. Wordmarks use real
-open-licence fonts set as paths. Each drawing is rendered and checked before you
-see it: contrast, print gamut, one-colour structure and 16 px survival are measured.
+Run it with Opus or Sonnet; the sketchers always use Opus. Before you see the sheet, a
+separate agent that does not know your brand's name reads every sketch, so a logo that
+spells the name wrong or falls apart when small goes back once. Nothing is dropped for
+taste. The logo you pick is cleaned up and measured: contrast, print gamut, one-colour
+structure and 16 px survival. Every file is hand-written SVG and stays editable.
 
 ## What it installs and downloads
 

@@ -7,38 +7,33 @@ style do you want?" instead of showing styles, and it stopped at the logo. This
 release rebuilds the run around that.
 
 - **No style question.** Step 1 infers the brief from context and asks only for
-  a fact it cannot infer, usually the name. A person picks a style by looking,
-  so the run draws several kinds of mark and shows them.
-- **Ideas before drawing.** `references/ideation.md`: a five-line strategy, the
-  defaults a model reaches for (an initial in a rounded square, a ring with a
-  dot, stepped rounded squares: this repository's own 0.0.5 concepts), category
-  clichés by sector, a word map, a longlist of twelve one-sentence concepts and
-  a rule for choosing six that differ in kind.
-- **One designer per concept, in parallel**, as plugin subagents
-  (`agents/logo-designer.md`), each drawing black first, rendering and looking
-  at its own work, and redrawing at least twice (`references/designer.md`).
-  Then a fresh-eyes critic (`agents/logo-critic.md`) marks each concept show,
-  fix or drop before anything reaches the person.
-  Models were chosen by measurement on a second brand (a game-wiki site): five
-  allowed arms (Opus low or medium, Sonnet low, medium or high), each drawing
-  three concepts twice, ranked by a blind judge. The designer runs on Opus at
-  low effort (best mean rank, no geometry warnings, under half the cost of
-  medium); the critic on Opus at medium, the only arm that named the specific
-  unintended readings a blind designer review had found. Both are pinned in
-  their frontmatter, whatever the session defaults to.
-- **Craft and moves, not house style.** The five style modules, which pushed
-  every mark towards primitives and chunky gaps, are replaced by
-  `mark-types.md`, `craft.md` (construction and optical corrections) and
-  `classics.md`: how sixteen lasting marks are built, by move, with an original
-  exemplar SVG for each move in `references/techniques/`. No trademarked file is
-  committed.
+  a fact it cannot infer, usually the name. A person picks by looking.
+- **Drawing before ideas.** The run no longer writes concept sentences and draws
+  the best ones. It names the brand's customer, picks four manners of drawing
+  that suit them (`references/brand-world.md`), and starts one
+  `agents/logo-sketcher.md` per manner. Each makes at least 24 rough drawings
+  from a gesture, the name's letters or plain geometry and submits four finals
+  (`references/sketch.md`). In the owner's blind scoring of 84 emblems for two
+  brands, marks that started from form were kept 24 times out of 32, marks that
+  started from a subject 20 times out of 52.
+- **Nothing is dropped for taste.** All sixteen sketches go on one numbered
+  sheet, shuffled, each alone, with the name, on a product of the sector and at
+  32 px (`scripts/sketches.py`). The skill does not recommend one.
+- **A reader who does not know the name.** `agents/sketch-checker.md` sees only
+  numbered pictures and writes down how the name reads when it is small, what
+  each emblem looks like and what its empty space shows. `sketches.py` compares
+  that with the name and measures thin joints and the detail lost at 32 px. A
+  faulty sketch goes back to its sketcher once.
+- **Craft for the mark that was chosen.** The five style modules are gone.
+  `craft.md` cleans the picked sketch without redesigning it, and `classics.md`
+  tells why some well-known marks last. No trademarked file is committed.
 - **Real typography.** `scripts/fontpath.py` sets a name in an open-licence font
   from Google Fonts as one editable path per glyph, with kerning and features,
   and refuses fonts whose licence is not OFL or Apache.
 - **A presentation gallery** (`scripts/gallery.py`, English and Turkish) replaces
   `preview.py`: every concept large, on its dark and accent colours, in one
   colour, at true 64/32/16 px, with contrast figures and mockups, and a
-  comparison strip. `--sheet` is the designers' fast black-only contact sheet.
+  comparison strip. It shows the sketches the person picked.
 - **Corporate identity** (`scripts/identity.py`): business card front and back
   with bleed and crop marks, letterhead, envelope, email signature, social
   images and a multi-page brand guidelines PDF, all from `brand.json`.
@@ -49,12 +44,12 @@ release rebuilds the run around that.
   coffee bag and a café window, not a business card. Smart-object placement
   follows each PSD's own warp, mask and blend; code adapted from
   shadowtor/BrandDesign (MIT) is credited in `NOTICE.md`.
-- **Nothing to answer before the gallery.** Missing Python libraries go into a
+- **Nothing to answer before the sheet.** Missing Python libraries go into a
   private environment (`scripts/setup.sh`) and mockups download without a
   question; the README says what is installed and fetched, and "don't install"
   or "don't download" is honoured.
 - **Refining by looking.** An open note ("warmer") is drawn as 3-5 variations
-  in parallel and shown on one page, newest round first, each with its 64/32/16
+  and shown on one page, newest round first, each with its 64/32/16
   strip (`gallery.py --iterations`). A file the person edited in Inkscape or
   Figma becomes the next iteration as it is. Gallery mockups open at full size.
 - **`scripts/browser.py`** drives a headless Chromium for every HTML page;
@@ -65,8 +60,7 @@ release rebuilds the run around that.
   brand four marks whose every wing, beak and tail tapered to a needle. Nothing
   measured it: the stroke check sees strokes, and these were fills.
   `legibility.sh` now counts needle points and thin bars with a morphological
-  opening and paints them red; the brief gains a form line that turns the
-  adjectives into corners and terminals, and the designer and critic check it.
+  opening and paints them red.
 - **A designer's eye, then numbers.** A blind studio-style critique of the
   first full run found more than needles: marks that read as something else
   first (a cross, a skull), cartoon anatomy (a circle head with a dot eye),
@@ -75,10 +69,7 @@ release rebuilds the run around that.
   writing (type designers, icon systems, working designers' critiques of AI
   logos) gave the rules. `scripts/geometry.py`, run by `check.py`, measures them
   on the path data: sharp corners, notches, near-touches, gap floor, kinks, mixed
-  corner language, near-symmetry, near-equal gaps and near-duplicate fills. The
-  critic now names three things a silhouette could be before reading its idea,
-  judges 16 px by eye, and reviews the lockup; the designer asks what each small
-  element is for and removes before it adds.
+  corner language, near-symmetry, near-equal gaps and near-duplicate fills.
 - **Type:** a logotype set large is not tracked open; a line under the name gets
   +50 to +120 and is never stretched to the name's width. `fontpath.py` passes
   the language to HarfBuzz (`--lang`, automatic for Turkish letters), so a

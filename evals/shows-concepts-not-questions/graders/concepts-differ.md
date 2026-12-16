@@ -1,11 +1,10 @@
 ---
 type: llm
-focus: { source: file, path: out/gallery/gallery.png }
+focus: { source: file, path: out/sketches/sheet.png }
 weight: 2
 ---
 
-PASS if the image shows at least four logo concepts that differ in kind (for example a wordmark, a letter-based
-symbol, a pictorial symbol and an abstract mark), each looking deliberately drawn, and none of them is a plain initial
-inside a rounded square or a coffee bean or steaming cup drawn literally.
-FAIL if the concepts are variations of one idea, if fewer than four are shown, or if most are generic shapes such as
-initials in rounded squares, rings with dots, or stock clip art.
+PASS if the numbered sheet shows at least twelve logos for Kestrel that clearly differ from each other, most with an
+emblem and at least two that are the name alone, and every name reads "Kestrel".
+FAIL if fewer than twelve are shown, if most are variations of one drawing, if most are stock clip art or plain
+initials in a container, or if a name is misspelled.

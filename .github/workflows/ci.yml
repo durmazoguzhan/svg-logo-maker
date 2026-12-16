@@ -34,7 +34,7 @@ jobs:
         run: ./scripts/check-structure.sh
 
       - name: Shell scripts parse
-        run: for f in skills/svg-logo-maker/scripts/*.sh scripts/*.sh; do bash -n "$f"; done
+        run: for f in skills/svg-logo-maker/scripts/*.sh scripts/*.sh tests/*.sh; do bash -n "$f"; done
 
       - name: Python scripts compile
         run: |
@@ -78,17 +78,19 @@ jobs:
           bash    $S/legibility.sh   examples/self/logos/final-icon.svg
           bash    $S/print.sh        examples/self/logos/final.svg "$out/print"
           python3 $S/gallery.py      tests/fixtures/demo-brand/concepts.json --out "$out/gallery" --png
-          python3 $S/gallery.py      tests/fixtures/demo-brand/concepts.json --out "$out/gallery" --sheet
           python3 $S/gallery.py      --iterations tests/fixtures/demo-brand/iterations --out "$out/gallery/iterations" --png
           test -s "$out/digital/favicon.ico"
           test -s "$out/print/final.pdf"
           test "$(grep -c '<text' "$out/outlined.svg")" -eq 0
-          test -s "$out/gallery/gallery.png" && test -s "$out/gallery/sheet.png"
+          test -s "$out/gallery/gallery.png"
           test -s "$out/gallery/iterations/index.html" && test -s "$out/gallery/iterations/iterations.png"
           # Newest round first, and every tile labelled: 2a, 2b, 2c before 1.
           test "$(grep -o 'class="it-label">[^<]*' "$out/gallery/iterations/index.html" | cut -d'>' -f2 | tr '\n' ' ')" = "2a 2b 2c 1 "
           # What the corrected order buys: nothing shipped carries live text.
           python3 $S/check.py --favicon-size 16 "$out"/digital/*.svg
+
+      - name: The sketch round accepts, refuses and reports what it should
+        run: ./tests/sketches.sh
 
       - name: A wordmark comes out as paths from a real font
         run: |
@@ -154,7 +156,7 @@ jobs:
           test "$(count /tmp/block.svg sharp-corner)" -eq 0
           test "$(count /tmp/block.svg notch)" -eq 0
           test "$(count /tmp/block.svg near-touch)" -eq 0
-          # check.py carries the same lines, so the step 4 gate shows them.
+          # check.py carries the same lines, so step 6 shows them.
           python3 $S/check.py /tmp/needle.svg | grep -q 'WARN  sharp-corner'
 
       - name: Colour is measured, not asserted

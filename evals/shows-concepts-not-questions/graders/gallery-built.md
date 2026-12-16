@@ -1,4 +1,4 @@
 ---
 type: file_exists
-path: out/gallery/index.html
+path: out/sketches/sheet.png
 ---

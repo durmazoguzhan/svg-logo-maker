@@ -15,10 +15,6 @@ Input is logos/concepts.json (schema 1). Output, in --out:
 
   --png        also gallery.png (the whole board) and concept-<id>.png, through
                scripts/browser.py, so the skill can look at them and attach them.
-  --sheet      instead of the board: sheet.png, a fast contact sheet for the
-               designer's own review. Every icon and lockup in black only, at
-               256 px and at true 32 and 16 px, labelled by id. resvg (or
-               rsvg-convert, Inkscape) plus Pillow; no browser.
   --iterations DIR
                instead of the concepts: the refine rounds. DIR holds
                iteration-<N>.svg (one change) and iteration-<N>a.svg to
@@ -39,7 +35,6 @@ the contrast figures or the recolouring; only fill/stroke/stop-color attributes
 and inline styles are.
 
     python3 gallery.py logos/concepts.json --out out/gallery [--lang en|tr] [--png]
-    python3 gallery.py logos/concepts.json --out out/gallery --sheet
     python3 gallery.py logos/concepts.json --concept b --iterations logos/iterations --out out/gallery/iterations --png
 """
 from __future__ import annotations
@@ -87,7 +82,7 @@ def load_json(path: Path) -> dict:
     try:
         return json.loads(path.read_text(encoding="utf-8"))
     except FileNotFoundError:
-        sys.exit(f"gallery: {path} not found. Write concepts.json first (see the skill's step 5).")
+        sys.exit(f"gallery: {path} not found. Write it first (see the skill's step 6).")
     except json.JSONDecodeError as e:
         sys.exit(f"gallery: {path} is not valid JSON ({e}). Fix the file and run again.")
 
@@ -121,7 +116,6 @@ class Concept:
         self.mark_type = text_field(raw, "mark_type")
         self.idea = text_field(raw, "idea")
         self.risk = text_field(raw, "risk")
-        self.recommended = bool(raw.get("recommended"))
         self.palette = {**DEFAULT_PALETTE, **brand_palette, **(raw.get("palette") or {})}
         files = raw.get("files") or {}
 
@@ -451,9 +445,8 @@ class Board:
 
     def concept(self, c: Concept) -> str:
         t, d = self.t, self.d[c.id]
-        badge = f'<span class="badge">{esc(t["recommended"])}</span>' if c.recommended else "<span></span>"
         head = (f'<header class="c-head"><div class="num">{c.n:02d}</div>'
-                f'<div><p class="kicker">{esc(self.mark_type(c))}</p><h2>{esc(c.name)}</h2></div>{badge}</header>')
+                f'<div><p class="kicker">{esc(self.mark_type(c))}</p><h2>{esc(c.name)}</h2></div></header>')
         if not d.files:
             missing = esc(t["missing_file"].format(path=(c.raw.get("files") or {}).get("lockup", "?")))
             return f'<section class="concept" id="c-{esc(c.id)}">{head}<div class="missing">{missing}</div></section>'
@@ -524,7 +517,6 @@ class Board:
         count = t["cover_count_one"].format(date=date) if n == 1 else t["cover_count_many"].format(n=n, date=date)
         items = "".join(
             f'<li><span class="n">{c.n:02d}</span><span>{esc(c.name)}'
-            + (f' <span class="rec">· {esc(t["recommended"])}</span>' if c.recommended else "")
             + f'</span><span class="t">{esc(self.mark_type(c))}</span></li>' for c in self.c)
         title = esc(b.get("name") or t["cover_kicker"])
         tagline = f'<p class="tagline">{esc(b["tagline"])}</p>' if b.get("tagline") else ""
@@ -741,111 +733,6 @@ def render_png(html_path: Path, png: Path, scale: float) -> tuple[list[tuple[Pat
     return written, time.time() - t0
 
 
-# ---------------------------------------------------------------- contact sheet
-
-def find_rasteriser() -> str | None:
-    for name in ("resvg", "rsvg-convert", "inkscape"):
-        if shutil.which(name):
-            return name
-    return None
-
-
-def rasterise(tool: str, svg: Path, png: Path, w: int, h: int) -> Path:
-    if tool == "resvg":
-        # resvg takes one dimension and keeps the aspect; pick the one that binds.
-        sw, sh = svg_size(svg)
-        cmd = ["resvg", str(svg), str(png)] + (["-w", str(w)] if sw / sh >= w / h else ["-h", str(h)])
-    elif tool == "rsvg-convert":
-        cmd = ["rsvg-convert", "-a", "-w", str(w), "-h", str(h), "-o", str(png), str(svg)]
-    else:
-        cmd = ["inkscape", str(svg), "--export-type=png", f"--export-filename={png}", f"--export-width={w}"]
-    subprocess.run(cmd, capture_output=True, check=False, timeout=60)
-    if not png.exists():
-        raise RuntimeError(f"{tool} could not render {svg}")
-    return png
-
-
-def label_font(size: int, bold: bool = False):
-    from PIL import ImageFont
-    names = (["DejaVuSans-Bold.ttf", "Arial Bold.ttf", "arialbd.ttf"] if bold else []) + \
-            ["DejaVuSans.ttf", "Arial.ttf", "arial.ttf", "Helvetica.ttc", "/System/Library/Fonts/Helvetica.ttc"]
-    for n in names:
-        try:
-            return ImageFont.truetype(n, size)
-        except OSError:
-            continue
-    try:
-        return ImageFont.load_default(size)
-    except TypeError:
-        return ImageFont.load_default()
-
-
-def contact_sheet(concepts: list[Concept], out: Path, t: dict) -> Path:
-    try:
-        from PIL import Image, ImageDraw
-    except ImportError:
-        sys.exit("gallery --sheet: needs Pillow for the contact sheet. Install it with `pip install pillow`; "
-                 "the full board (without --sheet) does not need it.")
-    tool = find_rasteriser()
-    if not tool:
-        sys.exit("gallery --sheet: no SVG rasteriser found. Install resvg (one binary, see scripts/lib.sh) "
-                 "or rsvg-convert or Inkscape.")
-    live = [c for c in concepts if c.lockup]
-    if not live:
-        sys.exit("gallery --sheet: no concept has a file to draw.")
-    LOCK_MAX_W, CELL = 900, 256
-    jobs = []
-    with tempfile.TemporaryDirectory(prefix="slm-sheet-") as tmp:
-        tmp = Path(tmp)
-        for c in live:
-            icon_svg = write_svg(mono_black(c.icon), tmp / f"{c.id}-icon.svg")
-            lock_svg = write_svg(mono_black(c.lockup), tmp / f"{c.id}-lockup.svg")
-            lw, lh = fit(svg_size(lock_svg), LOCK_MAX_W, CELL)
-            for key, svg, w, h in (("icon", icon_svg, CELL, CELL), ("lockup", lock_svg, lw, lh),
-                                   ("s32", icon_svg, 32, 32), ("s16", icon_svg, 16, 16)):
-                jobs.append((c.id, key, svg, tmp / f"{c.id}-{key}.png", w, h))
-        with futures.ThreadPoolExecutor(max_workers=os.cpu_count() or 4) as pool:
-            done = list(pool.map(lambda j: (j[0], j[1], rasterise(tool, j[2], j[3], j[4], j[5])), jobs))
-        tiles = {(cid, key): Image.open(p).convert("RGBA") for cid, key, p in done}
-
-        pad, label_w, gap = 32, 200, 48
-        lock_w = max(tiles[(c.id, "lockup")].width for c in live)
-        cols = [label_w, CELL, lock_w, 32, 16]
-        width = pad * 2 + sum(cols) + gap * (len(cols) - 1)
-        head_h, row_h = 44, CELL + 40
-        sheet = Image.new("RGB", (width, pad + head_h + row_h * len(live) + pad - 16), "white")
-        draw = ImageDraw.Draw(sheet)
-        f_head, f_id, f_name = label_font(13), label_font(22, bold=True), label_font(13)
-        xs, x = [], pad
-        for w in cols:
-            xs.append(x)
-            x += w + gap
-        for x0, text in zip(xs[1:], (t["sheet_icon"], t["sheet_lockup"], t["sheet_32"], t["sheet_16"])):
-            draw.text((x0, pad), text, fill="#777777", font=f_head)
-        for r, c in enumerate(live):
-            y = pad + head_h + r * row_h
-            draw.line([(pad, y - 12), (width - pad, y - 12)], fill="#E2E2E2")
-            draw.text((xs[0], y + 6), c.id, fill="#000000", font=f_id)
-            words, line, lines = c.name.split(), "", []
-            for wd in words:
-                trial = f"{line} {wd}".strip()
-                if draw.textlength(trial, font=f_name) > label_w - 12 and line:
-                    lines.append(line)
-                    line = wd
-                else:
-                    line = trial
-            lines.append(line)
-            for i, ln in enumerate(lines[:4]):
-                draw.text((xs[0], y + 42 + i * 18), ln, fill="#555555", font=f_name)
-            for col, key in ((1, "icon"), (2, "lockup"), (3, "s32"), (4, "s16")):
-                im = tiles[(c.id, key)]
-                oy = y + (CELL - im.height) // 2
-                sheet.paste(im, (xs[col], oy), im)
-        png = out / "sheet.png"
-        sheet.save(png, optimize=False)
-    return png
-
-
 # ---------------------------------------------------------------- main
 
 def load_brand(cpath: Path, data: dict) -> dict:
@@ -950,15 +837,11 @@ def main() -> int:
                     help="also write gallery.png and concept-<id>.png (iterations.png with --iterations)")
     ap.add_argument("--scale", type=float, default=1.0,
                     help="device scale for --png; 1 keeps 16 px icons at 16 real pixels (default 1)")
-    ap.add_argument("--sheet", action="store_true",
-                    help="write only sheet.png, a black-only contact sheet for the designer's review")
     ap.add_argument("--iterations", metavar="DIR",
                     help="instead of the concepts: the refine rounds in DIR (iteration-<N>[a-e].svg), newest first")
     ap.add_argument("--concept", metavar="ID",
                     help="with --iterations and concepts.json: take the colours of this concept")
     a = ap.parse_args()
-    if a.iterations and a.sheet:
-        ap.error("--sheet and --iterations do not combine")
     if a.concept and not (a.iterations and a.concepts):
         ap.error("--concept needs --iterations and the concepts.json path")
     if not a.iterations and not a.concepts:
@@ -984,15 +867,6 @@ def main() -> int:
     ids = [c.id for c in concepts]
     if len(set(ids)) != len(ids):
         sys.exit(f"gallery: concept ids repeat ({', '.join(ids)}); give each concept its own id.")
-
-    if a.sheet:
-        from pyenv import ensure
-        ensure("PIL")
-        png = contact_sheet(concepts, out, t)
-        for e in errors:
-            print(f"  WARN {e}", file=sys.stderr)
-        print(f"wrote {png}  ({len([c for c in concepts if c.lockup])} concepts, {time.time() - t0:.2f}s)")
-        return 1 if any("neither" in e for e in errors) else 0
 
     svg_dir = fresh_svg_dir(out)
     derived = {c.id: Derived(c, svg_dir) for c in concepts}

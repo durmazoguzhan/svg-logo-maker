@@ -1,5 +1,5 @@
 ---
 type: regex
-target: { source: file, path: logos/concepts.json }
-pattern: '"id"[\s\S]{0,20000}"id"[\s\S]{0,20000}"id"[\s\S]{0,20000}"id"'
+target: { source: file, path: out/sketches/key.json }
+pattern: '"12"\s*:'
 ---

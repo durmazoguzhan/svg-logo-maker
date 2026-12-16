@@ -14,7 +14,7 @@ outlines, where the craft rules in references/craft.md §7 actually live:
   near-align     a point that stops a few units short of the line of an
                  edge it points at (a tip 8 above the baseline)
   gap-floor      a paper gap between two separate pieces of ink that is
-                 narrower than the gap floor (mark-types.md)
+                 narrower than the gap floor (craft.md §8)
   kink           a node whose two tangents differ by 0.5-15 degrees: a
                  corner too small to read as one, a join that is not smooth
   corner-mix     needles, square corners and rounded corners in one mark;
@@ -40,7 +40,7 @@ import xml.etree.ElementTree as ET
 SHARP_DEG = 40.0          # craft.md §7: no point sharper than about 40 degrees
 BLUNT_SHARE = 1 / 64      # craft.md §7: end the taper at a width of 1/64
 NOTCH_SHARE = 1 / 32      # under this a cut does not read at 64 px
-GAP_SHARE = 1 / 16        # mark-types.md: gap floor, 1 device pixel at 16 px
+GAP_SHARE = 1 / 16        # craft.md §8: gap floor, 1 device pixel at 16 px
 TIP_DEG = 75.0            # a vertex narrower than this is a point for near-touch
 ALIGN_TIP_DEG = 60.0      # ... and for near-align
 KINK_MIN_DEG, KINK_MAX_DEG = 0.5, 15.0
