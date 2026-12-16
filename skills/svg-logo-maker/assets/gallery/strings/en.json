@@ -53,6 +53,7 @@
   },
   "sketch_legend": "Left to right: the emblem alone, with the name, on a product, and small.",
   "sketch_legend_no_product": "Left to right: the emblem alone, with the name, and small.",
+  "sketch_awkward": "may be read as something rude",
   "sketch_reads": "reads as \"{reading}\"",
   "open_full": "Open at full size",
   "close": "Close",

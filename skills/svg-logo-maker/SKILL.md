@@ -120,7 +120,8 @@ prints per folder what to FIX and what to LOOK at. Send each sketcher its lines
 once (SendMessage to the same agent, or a new one with the folder and the lines).
 Afterwards run `check` and `read` again and have two new checkers read the
 pictures again. One round; what is left is shown as it is, and the sheet says at its
-number when a name is still misread.
+number when a name is still misread or when something rude still comes to mind.
+Tell the person in plain words what it is: they decide, but they must know.
 
 ## 5. Choose
 

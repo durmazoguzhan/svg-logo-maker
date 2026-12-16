@@ -12,8 +12,8 @@ final-N-emblem.svg (the emblem alone on its ground).
                       places at 20 mm and its detail at 32 px. Exit 1 on a FAIL; a WARN is
                       for the sketcher to look at.
   read FOLDERS...     numbers the finals in a shuffled order that stays the same in later
-                      calls, and writes what the blind reader looks at: NN-emblem.png and
-                      NN-name.png (the logo as it looks 160 px wide).
+                      calls, and writes what the blind readers look at: NN-emblem.png,
+                      NN-name.png (the logo as it looks 160 px wide) and NN-turned.png.
   faults              compares what the readers wrote (every checks*.json) with the brand's
                       name and prints which sketches go back to their sketcher once, and why.
   sheet FOLDERS...    sheet.png: every sketch alone, with its name, on a product of the
@@ -57,6 +57,7 @@ MIN_TRIES = 24
 FINALS = 4
 NECK_MM = 0.75     # a thinner joint between two large parts, on an emblem printed 20 mm wide, gets a WARN
 DETAIL_LOSS = 0.2  # share of the ink that changes when the emblem is drawn at 32 px; above it, a WARN
+RUDE_FIX, RUDE_NOTE = 3, 5  # of ten passers-by, the readers' average: goes back, and is said on the sheet
 LOGO_FLOOR = 3     # the blind reader's 1-5 "looks like a logo"; below it the sketch is redrawn once
 
 
@@ -318,9 +319,17 @@ def cmd_read(a) -> int:
     for n, stem in items.items():
         small = flat(render(part(stem, "sheet"), 160, 160))
         small.resize((small.width * 4, small.height * 4), Image.BICUBIC).save(pics / f"{n:02d}-name.png")
+        ink = flat(render(part(stem, "lockup"), 560, 420))  # one dark ink, as on a stamp or a pen
+        turned = [ink] + [ink.transpose(t) for t in (Image.ROTATE_90, Image.ROTATE_270, Image.ROTATE_180)]
+        row = Image.new("RGB", (sum(t.width + 20 for t in turned) - 20, max(t.height for t in turned)), "white")
+        x = 0
+        for t in turned:
+            row.paste(t, (x, 0))
+            x += t.width + 20
+        row.save(pics / f"{n:02d}-turned.png")
         if part(stem, "emblem").exists():
             flat(render(part(stem, "emblem"), 800, 800)).save(pics / f"{n:02d}-emblem.png")
-    files = sorted(pics.glob("*-emblem.png")) + sorted(pics.glob("*-name.png"))
+    files = [f for kind in ("emblem", "name", "turned") for f in sorted(pics.glob(f"*-{kind}.png"))]
     (pics / "list.txt").write_text("".join(f"{f.name}\n" for f in files))
     print(f"wrote {pics}: sketches {', '.join(map(str, items))}")
     return 0
@@ -363,6 +372,13 @@ def misread(entries: list[dict], names: set[str]) -> list[str]:
     return [str(c.get("reading")) for c in entries if plain(c.get("reading")) not in names]
 
 
+def rude(entries: list[dict]) -> tuple[float, list[str]]:
+    """The readers' average of how many of ten people think of something embarrassing, and what it is."""
+    seen = [[x for x in c.get("awkward") or [] if isinstance(x, dict)] for c in entries]
+    worst = [max((float(x.get("of_ten") or 0) for x in s), default=0.0) for s in seen]
+    return sum(worst) / max(1, len(worst)), [str(x.get("what")) for s in seen for x in s]
+
+
 def cmd_faults(a) -> int:
     out = Path(a.out)
     names = right_names(load_json(Path(a.brand)))
@@ -374,6 +390,9 @@ def cmd_faults(a) -> int:
             return [x for c in entries for x in as_list(c.get(field))]
 
         fix = [f'the name was read as "{r}"' for r in misread(entries, names)] + [f"drawing: {x}" for x in said("broken")]
+        of_ten, what = rude(entries)
+        if of_ten >= RUDE_FIX:
+            fix += [f"about {of_ten:.0f} of 10 people will think of {x}" for x in what]
         fix += [f'a stranger took it for {" or ".join(as_list(c.get("sees"))) or "nothing clear"}, not for a logo ({c["logo"]}/5)'
                 for c in entries if isinstance(c.get("logo"), (int, float)) and c["logo"] < LOGO_FLOOR]
         look = said("letter_risk") + [f"like an existing logo: {x}" for x in said("resembles")]
@@ -476,8 +495,10 @@ def cmd_sheet(a) -> int:
         x, y = gap + k % cols * (cw + gap), top + k // cols * (ROW_H + head + gap)
         d.text((x, y + 4), str(n), fill="black", font=f_num)
         wrong = misread(found.get(n, []), names)
-        if wrong:
-            d.text((x + 64, y + 9), t["sketch_reads"].format(reading=wrong[0]), fill="#B3261E", font=f_text)
+        notes = [t["sketch_reads"].format(reading=wrong[0])] if wrong else []
+        notes += [t["sketch_awkward"]] if rude(found.get(n, []))[0] >= RUDE_NOTE else []
+        if notes:
+            d.text((x + 64, y + 9), " · ".join(notes), fill="#B3261E", font=f_text)
         y += head
         whole = part(stem, "sheet")
         flat(render(whole, 1200, 1200)).save(out / f"{n:02d}-logo.png")

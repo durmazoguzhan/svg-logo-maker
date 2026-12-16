@@ -67,7 +67,7 @@ PY
 [ "$(ls out/sketches/read/*-emblem.png | wc -l)" -eq 6 ] || fail "only logos with an emblem get an emblem picture"
 [ "$(ls out/sketches/read/*-name.png | wc -l)" -eq 8 ] || fail "every logo gets a name picture"
 
-[ "$(wc -l < out/sketches/read/list.txt)" -eq 14 ] || fail "the reader gets a list of every picture"
+[ "$(wc -l < out/sketches/read/list.txt)" -eq 22 ] || fail "the reader gets a list of every picture"
 echo '{"1": {"reading": "Facts of Play"}}' > out/sketches/checks-1.json
 if out=$(python3 "$S/sketches.py" faults --brand logos/brand.json --out out/sketches 2>&1); then fail "an unread sketch must not pass"; fi
 has "$out" "no entry for 2, 3, 4, 5, 6, 7, 8" "the unread numbers are named"
@@ -93,6 +93,17 @@ has "$(python3 "$S/sketches.py" faults --brand logos/brand.json --out out/sketch
 python3 -c 'import json; c = json.load(open("out/sketches/checks-1.json")); json.dump({n: {"reading": "Facts of Play", "broken": ["a cut-off piece"] if n == "4" else []} for n in c}, open("out/sketches/checks-2.json", "w"))'
 out=$(python3 "$S/sketches.py" faults --brand logos/brand.json --out out/sketches)
 has "$out" "3 of 4 sketches" "either reader can send a sketch back"
+for k in 1 2; do python3 - "$k" <<'PY'
+import json, sys
+f = f"out/sketches/checks-{sys.argv[1]}.json"; c = json.load(open(f))
+c["2"]["awkward"] = [{"what": "a bare bottom, upside down", "of_ten": 4}]
+if sys.argv[1] == "1": c["1"]["awkward"] = [{"what": "a cannon", "of_ten": 4}]
+json.dump(c, open(f, "w"))
+PY
+done
+out=$(python3 "$S/sketches.py" faults --brand logos/brand.json --out out/sketches)
+has "$out" "about 4 of 10 people will think of a bare bottom, upside down" "a rude reading that comes easily goes back"
+hasnt "$out" "a cannon" "one reader's far-fetched idea is not passed on"
 rm out/sketches/checks-*.json
 
 out=$(python3 "$S/sketches.py" sheet logos/sketches/r1-* --brand logos/brand.json --out out/sketches --no-product)

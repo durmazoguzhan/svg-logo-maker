@@ -82,7 +82,9 @@ The ground is `<rect id="ground">`, the emblem `<g id="icon">`, the letters
 
 Look at each final at 900, 64 and 32 px (`scripts/render.sh`). The logo will be
 about 20 mm wide on the brand's smallest product. Then look again as a stranger
-with two seconds, and write down what that person sees. If you would have to
+with two seconds, and write down what that person sees. Turn it on its side and
+upside down too: a logo ends up on pens and mugs, and an outline that looks like a
+body part in any position is what people will remember. If you would have to
 excuse something in your notes (it closes up when small, it looks like something
 silly, it reads as a cartoon scene, it needs explaining), redraw it or take
 another try. Do not submit it with the excuse.

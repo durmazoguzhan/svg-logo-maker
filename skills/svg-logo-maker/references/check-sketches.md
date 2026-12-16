@@ -10,7 +10,8 @@ You do not choose, rank or drop anything. The person sees every sketch.
 
 `list.txt` in that folder names every picture, in order. Open them one at a time
 with the image-reading tool and finish the entry of one before you open the next.
-A number with only a name picture gets an entry too.
+The emblems come first, then the names, then the turned logos. A number
+without an emblem gets an entry too.
 
 **Emblems.** You pass each one on a shop sign for two seconds. Be blunt, not
 kind.
@@ -38,11 +39,28 @@ kind.
   that letter. An emblem above the word, a letter with an unusual cut and a plain
   l that could be a capital I are not risks.
 
+**One ink, turned.** `NN-turned.png` shows the whole logo in one dark ink, as on a
+stamp or a pen: upright, on its left side, on its right side and upside down.
+
+- `awkward`: look at the upright pictures and at these as a joker would who wants
+  to embarrass the owner: genitals, breasts, a bare bottom, sex, somebody on the
+  toilet, vomit, a swastika or another hate sign, a weapon. Check two things,
+  whatever the parts are meant to be. The solid shape: a thick form with a round
+  head, two round forms beside a long one, spread legs. And the lines, as in a
+  drawing on a school desk: a round top with an arc or a ring in it above two long
+  sides is enough for a penis, also when it is a letter or a tool. For each, say
+  in plain words `what` it is and in which position, and `of_ten`: how many of ten
+  ordinary people would think of it by themselves, with nobody pointing it out.
+  Be honest with the number. 7 or more: it comes to mind at once and the innocent
+  reading has to fight it. 3 or less: you can see it when you try, but the
+  innocent reading wins. Most logos have none.
+
 Write one JSON file to the path you were given. One entry per number, so that
 emblem and name picture of 17 share the entry "17"; empty lists where you found
 nothing:
 
     {"17": {"sees": ["spiral", "curled tail"], "shop": "yoga studio", "logo": 3, "gaps": [], "broken": [],
-            "resembles": [], "reading": "Kestrel", "letter_risk": []}}
+            "resembles": [], "reading": "Kestrel", "letter_risk": [],
+            "awkward": [{"what": "a gun, lying on its left side", "of_ten": 2}]}}
 
 Reply with the path and nothing else.
