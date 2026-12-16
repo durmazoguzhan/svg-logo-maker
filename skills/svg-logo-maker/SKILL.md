@@ -1,13 +1,12 @@
 ---
 name: svg-logo-maker
 description: |
-  Designs logos as hand-written SVG and delivers the whole brand kit. Sketches
-  a dozen or more logos in several manners that suit the brand's customer and
-  shows them on one numbered sheet, on a real product of the sector, so the
-  person chooses by looking; then refines the chosen one into colour variants,
-  favicons, a .ico and print files, a corporate identity (business card,
-  letterhead, envelope, email signature, social images, brand guidelines) and
-  photoreal mockups matched to the sector. Use when the user asks to create,
+  Designs original logos and complete brand identities. Each logo is drawn from
+  scratch as SVG, around what the brand does and who it is for, and shown on a
+  real product of the sector, so the person chooses by looking. The finished
+  identity includes photoreal mockups, business cards, letterhead, envelope,
+  email signature, a pattern, social images, brand guidelines, colour variants,
+  favicons, a .ico and print files. Use when the user asks to create,
   design or redesign a logo, wordmark, monogram, brand mark, app icon or
   favicon, wants a brand identity, brand kit, stationery or logo mockups, or
   asks for a logo for a repo or product. Needs no API key and no account.

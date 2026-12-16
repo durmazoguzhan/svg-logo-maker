@@ -6,9 +6,9 @@
 </p>
 
 <p align="center">
-  A Claude Code plugin that sketches sixteen logos for your brand,<br>
-  shows them all on one numbered sheet, on a real product,<br>
-  and builds the full kit for the one you pick.
+  A Claude Code plugin that designs original logos and complete brand identities.<br>
+  Each logo is drawn from scratch as SVG, around what your brand does and who it is for.<br>
+  You get realistic mockups, business cards, stationery, social images, print files and brand guidelines.
 </p>
 
 <p align="center">
