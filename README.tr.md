@@ -16,7 +16,7 @@
   <img alt="API anahtarı yok" src="https://img.shields.io/badge/API%20key-none-9F5A39">
 </p>
 
-![İstanbul'daki Kestrel kahve kavurmacısı için tek çalıştırmada çıkan altı logo konsepti](docs/img/hero.png)
+![Ankara'daki mobilya atölyesi Pergel için çizilen on altı logo eskizinden dokuzu, numaralarıyla](docs/img/hero.png)
 
 ## Kurulum
 
@@ -29,23 +29,23 @@ Diğer ajanlar için: `npx skills add durmazoguzhan/svg-logo-maker`
 
 ## Kullanım
 
-> İstanbul'da Kestrel adında küçük bir kahve kavurmacısı açıyorum. Logo tasarlar mısın?
+> Ankara'da Pergel adında, el yapımı ahşap mobilya üreten küçük bir atölye açıyorum. Logo tasarlar mısın?
 
 Brief bu kadar. Eklenti hangi tarzı istediğini sormaz. Önce müşterinin kim olduğunu
 çıkarır ve ona uyan dört çizim tavrı seçer. Her tavrı ayrı bir eskiz ajanı çizer. Her
 ajan en az 24 kaba deneme yapar, bunlardan dördünü teslim eder. On altı eskizin hepsini
 görür, numarasıyla seçersin. Eklenti hangisini beğendiğini sana söylemez.
 
-![Aynı çalıştırma dört adımda: istek, altı konsept, seçilen logonun üç varyasyonu, mockup'larda kit](docs/img/journey.tr.png)
+![Çalıştırmanın dört adımı: istek, on altı numaralı eskiz, seçilen logo (12), gerçek sahnelerde kit](docs/img/journey.tr.png)
 
 ## Ne alırsın
 
-| Karşılaştırdığın konseptler | Gerçek sahnelerde | Bütün kit |
+| Seçim yaptığın sayfa | Gerçek sahnelerde | Bütün kit |
 |:--:|:--:|:--:|
-| ![Bir konseptin galeri sayfası](docs/img/gallery.png) | ![Seçilen logo dokuz sektör mockup'ında](docs/img/mockups.jpg) | ![Kartvizit, antetli kağıt, zarf, sosyal medya gönderisi ve e-posta imzası](docs/img/identity.png) |
-| her logo büyük, koyu zeminde, tek renkte, gerçek 16 px boyutunda | sektörüne uygun fotoğraf mockup'ları | kartvizit, antetli kağıt, zarf, sosyal medya görselleri, kılavuz |
+| ![On altı numaralı eskizin ilk sekizi: amblem, isimle birlikte, ahşap duvarda ve küçük boyda](docs/img/sheet.png) | ![Seçilen logo, bir mobilya atölyesine uygun dokuz sahnede](docs/img/mockups.jpg) | ![Kartvizitin iki yüzü, antetli kağıt, zarf, sosyal medya görseli ve e-posta imzası](docs/img/identity.png) |
+| her logo büyük, isimle birlikte, gerçek bir ürünün üzerinde ve küçük boyda | sektörüne uygun fotoğraf mockup'ları | kartvizit, antetli kağıt, zarf, sosyal medya görselleri, kılavuz |
 
-Ayrıca ana SVG dosyasını ve renk varyantlarını, favicon'ları, gerçek bir `.ico`
+Kitteki metinler senin dilinde yazılır (İngilizce ve Türkçe hazır gelir). Ayrıca ana SVG dosyasını ve renk varyantlarını, favicon'ları, gerçek bir `.ico`
 dosyasını ve yazıları path'e çevrilmiş baskı dosyalarını (PDF, EPS) alırsın.
 
 ## Nasıl çalışır
@@ -55,8 +55,8 @@ marka ve müşteri → 4 tavır → 4 eskiz ajanı, en az 24'er deneme → hata 
 ```
 
 Opus ya da Sonnet ile çalıştır; eskiz ajanları her zaman Opus kullanır. Sayfa sana
-gelmeden önce markanın adını bilmeyen ayrı bir ajan bütün eskizleri okur. İsmi yanlış
-okunan ya da küçülünce dağılan logo bir kez düzeltmeye gider. Hiçbir eskiz zevke göre
+gelmeden önce markanın adını bilmeyen iki ayrı ajan bütün eskizleri okur. İsmi yanlış
+okunan, küçülünce dağılan ya da uygunsuz bir şeye benzeyen logo bir kez düzeltmeye gider. Hiçbir eskiz zevke göre
 elenmez. Seçtiğin logo temizlenir ve ölçülür: kontrast, baskı gamı, tek renkte yapı ve
 16 px'te okunabilirlik. Her dosya elle yazılmış SVG'dir ve düzenlenebilir kalır.
 

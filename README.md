@@ -16,7 +16,7 @@
   <img alt="No API key" src="https://img.shields.io/badge/API%20key-none-9F5A39">
 </p>
 
-![Six logo concepts for Kestrel, a coffee roastery in Istanbul, from one run](docs/img/hero.png)
+![Nine of the sixteen logo sketches for Pergel, a furniture workshop in Ankara, with their numbers](docs/img/hero.png)
 
 ## Install
 
@@ -29,23 +29,23 @@ Other agents: `npx skills add durmazoguzhan/svg-logo-maker`
 
 ## Ask
 
-> I'm opening a small-batch coffee roastery in Istanbul called Kestrel. Can you design a logo for it?
+> I'm opening a small workshop in Ankara called Pergel that makes wooden furniture by hand. Can you design a logo?
 
 That is the whole brief. It does not ask which style you want. It works out who your
 customer is, picks four manners of drawing that suit them, and gives each to a sketching
 agent. Every agent makes at least 24 rough drawings before it submits four. You see all
 sixteen and pick by number. It never tells you which one it likes.
 
-![The same run in four steps: the prompt, six concepts, three variations of the pick, the kit in mockups](docs/img/journey.png)
+![The run in four steps: the prompt, sixteen numbered sketches, the pick (12), the kit in real scenes](docs/img/journey.png)
 
 ## What you get
 
-| Concepts you compare | In real scenes | The whole kit |
+| The sheet you pick from | In real scenes | The whole kit |
 |:--:|:--:|:--:|
-| ![One concept's gallery page](docs/img/gallery.png) | ![The chosen logo in nine sector mockups](docs/img/mockups.jpg) | ![Business card, letterhead, envelope, social post and email signature](docs/img/identity.png) |
-| each mark large, on dark, in one colour, at true 16 px | photographic mockups matched to your sector | business card, letterhead, envelope, social, guidelines |
+| ![The first eight of sixteen numbered sketches, each as an emblem, with the name, on a wooden wall and at small sizes](docs/img/sheet.png) | ![The chosen logo in nine scenes for a furniture workshop](docs/img/mockups.jpg) | ![Business card front and back, letterhead, envelope, social image and email signature](docs/img/identity.png) |
+| each logo large, with the name, on a real product and small | photographic mockups matched to your sector | business card, letterhead, envelope, social, guidelines |
 
-You also get the master SVG and its colour variants, favicons and a real `.ico`,
+The kit is written in your language (English and Turkish are built in). You also get the master SVG and its colour variants, favicons and a real `.ico`,
 and print files (PDF, EPS) with the type converted to paths.
 
 ## How it works
@@ -54,9 +54,9 @@ and print files (PDF, EPS) with the type converted to paths.
 brand and customer → 4 manners → 4 sketchers, 24+ tries each → fault check → numbered sheet → you pick → kit
 ```
 
-Run it with Opus or Sonnet; the sketchers always use Opus. Before you see the sheet, a
-separate agent that does not know your brand's name reads every sketch, so a logo that
-spells the name wrong or falls apart when small goes back once. Nothing is dropped for
+Run it with Opus or Sonnet; the sketchers always use Opus. Before you see the sheet, two
+separate agents that do not know your brand's name read every sketch. A logo that spells
+the name wrong, falls apart when small or looks like something rude goes back once. Nothing is dropped for
 taste. The logo you pick is cleaned up and measured: contrast, print gamut, one-colour
 structure and 16 px survival. Every file is hand-written SVG and stays editable.
 
