@@ -118,7 +118,7 @@ body.guidelines{counter-reset:sec pg}
 .patterns figcaption{margin-top:2.5mm;font-size:7.5pt;color:var(--muted)}
 
 /* do / don't */
-.dd-do{display:grid;grid-template-columns:repeat(3,1fr);gap:6mm;margin-bottom:8mm}
+.dd-do{display:grid;grid-template-columns:repeat(5,1fr);gap:5mm;margin-bottom:8mm}
 .dd-dont{display:grid;grid-template-columns:repeat(6,1fr);gap:4mm}
 .dd .ground{height:34mm;display:flex;align-items:center;justify-content:center;overflow:hidden;
   box-shadow:inset 0 0 0 0.3pt var(--rule)}

@@ -83,7 +83,9 @@ and the plugin listings stay navy and green.
 1. Smooth the steps or straighten the curve: the difference between the two sides
    is the idea.
 2. Fill the eye or close the slit.
-3. Mirror or rotate it. The steps come first, then the curve.
+3. Mirror it, or turn it by another angle than the two allowed: tilted by 15°
+   (a sticker, the pattern) or by 90°, reading upwards (a spine, a narrow sign).
+   The steps come first, then the curve.
 4. Give the emblem two colours, a gradient, a shadow or an outline.
 5. Set the name in another typeface or on one line.
 6. Use the whole logo where a square is wanted: that is `avatar.svg`.

@@ -28,6 +28,8 @@ release rebuilds the run around that.
 - **A pattern and a launch carousel.** The kit repeats the mark in a seamless
   tile (SVG and PNG, three grounds), shows it in the guidelines and prints it on
   the bag and box mockups. Five 4:5 frames tell the logo in one swipe post.
+- **Allowed angles, like allowed colours.** The guidelines name the tilt and the
+  quarter turn the logo may take instead of forbidding every rotation.
 - **Initials may build one form.** When the name itself is initials, a sketcher
   may let the letters make one shape together. It is a suggestion, not a rule.
 - **What the skill learned from drawing its own logo.** The brief has a `Heart`

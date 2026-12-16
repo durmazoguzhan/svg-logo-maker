@@ -91,6 +91,7 @@ SOCIAL = {  # px; sources are cited in references/identity.md
     "og-image": (1200, 630), "instagram-post": (1080, 1080), "slide-title": (1920, 1080),
 }
 SERIES = (1080, 1350)
+TILT, VERTICAL = -15, -90  # the two angles the guidelines allow besides upright, in SVG degrees
 SYSTEM_SANS = ('"Helvetica Neue", Helvetica, "Segoe UI", Roboto, "Noto Sans", '
                '"Liberation Sans", Arial, sans-serif')
 
@@ -673,6 +674,20 @@ def build_marks(b: dict) -> dict:
     return m
 
 
+def turned_size(w: float, h: float, angle: float) -> tuple[float, float]:
+    """The upright box that holds a w x h box turned by angle."""
+    cos, sin = abs(math.cos(math.radians(angle))), abs(math.sin(math.radians(angle)))
+    return w * cos + h * sin, w * sin + h * cos
+
+
+def turned_svg(mark: Mark, angle: float, max_w: float, max_h: float) -> str:
+    """The mark turned by angle and sized to stay inside max_w x max_h millimetres."""
+    w, h = mark.fit(62, 22)
+    tw, th = turned_size(w, h, angle)
+    k = min(1, max_w / tw, max_h / th)
+    return mark.svg(w * k, h * k, style=f"flex:none;max-width:none;transform:rotate({angle}deg)")
+
+
 def tone(mark: Mark, colour: str) -> Mark:
     return mark.variant(_variants.monochrome(mark.root, colour), mark.label)
 
@@ -1037,22 +1052,27 @@ def do_social(r: Renderer, b: dict, m: dict, ctx: dict) -> None:
 # ---------------------------------------------------------------- pattern
 
 PATTERN_MARK, PATTERN_AIR = 100, 75  # the mark's mean size and the gap around it, in tile units
+PATTERN_STRENGTH = 0.18  # opacity: a texture behind the logo, not a second logo
 
 
 def pattern_step(mark: Mark) -> tuple[float, int, int]:
     """(scale, column, row) in tile units. Whole-number steps, so a raster of the tile repeats without a seam."""
     s = PATTERN_MARK / math.sqrt(mark.box[2] * mark.box[3])
-    return s, round(mark.box[2] * s + PATTERN_AIR), round(mark.box[3] * s + PATTERN_AIR)
+    w, h = mark.box[2] * s, mark.box[3] * s
+    tw, th = turned_size(w, h, TILT)
+    # a long wordmark grows tall when it is turned; the tile must still hold it whole
+    return s, round(max(w, tw - PATTERN_AIR / 2) + PATTERN_AIR), round(max(h, th - PATTERN_AIR / 2) + PATTERN_AIR)
 
 
 def pattern_mark(mark: Mark, s: float, mx: float, my: float) -> ET.Element:
-    """The mark as a plain group centred on (mx, my): some editors drop a nested <svg>."""
+    """The mark as a plain group, turned and faint, centred on (mx, my): some editors drop a nested <svg>."""
     drawn = ET.fromstring(mark.svg(1, 1))
     keep = {k: v for k, v in drawn.attrib.items()
             if k not in ("viewBox", "style", "class", "role", "aria-label", "preserveAspectRatio", "version")}
     x, y, w, h = mark.box
     g = ET.Element(f"{{{SVG_NS}}}g", keep | {
-        "transform": f"translate({mx - (x + w / 2) * s:.3f} {my - (y + h / 2) * s:.3f}) scale({s:.6f})"})
+        "opacity": str(PATTERN_STRENGTH),
+        "transform": f"rotate({TILT} {mx:.3f} {my:.3f}) translate({mx - (x + w / 2) * s:.3f} {my - (y + h / 2) * s:.3f}) scale({s:.6f})"})
     g.extend(list(drawn))
     return g
 
@@ -1066,7 +1086,7 @@ def pattern_svg(mark: Mark, ground: str, w: float, h: float, at: list, **attrs) 
 
 
 def pattern_tile(mark: Mark, ground: str) -> tuple[str, int, int]:
-    """(svg, width, height) of one seamless tile: upright marks, every second column half a row lower."""
+    """(svg, width, height) of one seamless tile: every second column half a row lower."""
     _, cx, cy = pattern_step(mark)
     at = [(cx / 2, cy / 2), (1.5 * cx, 0), (1.5 * cx, cy)]
     return pattern_svg(mark, ground, 2 * cx, cy, at, width=str(2 * cx), height=str(cy)), 2 * cx, cy
@@ -1306,9 +1326,6 @@ def do_guidelines(r: Renderer, b: dict, m: dict, ctx: dict, fam: dict, out: Path
     # do / don't, generated from the actual logo
     tw_, th_ = lock.fit(62, 22)
     wrong = rotate_hue(pal["accent"], 150)
-    # turned by 160 degrees the logo needs a wider and taller box than it does upright
-    cos, sin = abs(math.cos(math.radians(160))), abs(math.sin(math.radians(160)))
-    turned = min(1, 33 / (tw_ * cos + th_ * sin), 26 / (tw_ * sin + th_ * cos))
     dont = [
         (t["dont_stretch"], f'<div class="ground" style="background:{pal["paper"]}">'
          f'{lock.svg(tw_ * 0.92, th_ * 0.5, stretch=2.0)}</div>'),
@@ -1316,17 +1333,21 @@ def do_guidelines(r: Renderer, b: dict, m: dict, ctx: dict, fam: dict, out: Path
          f'{tone(lock, wrong).svg(tw_, th_)}</div>'),
         (t["dont_busy"], f'<div class="ground busy">{lock.svg(tw_, th_)}</div>'),
         (t["dont_rotate"], f'<div class="ground" style="background:{pal["paper"]}">'
-         f'{lock.svg(tw_ * turned, th_ * turned, style="transform:rotate(160deg)")}</div>'),
+         f'{turned_svg(lock, 160, 33, 26)}</div>'),
         (t["dont_dark"], f'<div class="ground" style="background:{pal["ink"]}">'
          f'{lock.svg(tw_, th_)}</div>'),
         (t["dont_effects"], f'<div class="ground" style="background:{pal["paper"]}">'
          f'{lock.svg(tw_, th_, style="filter:drop-shadow(1.2mm 1.2mm 0.8mm rgba(0,0,0,.45))")}</div>'),
     ]
+    dw_, dh_ = lock.fit(39, 22)
     dos = [
-        (t["do_colour"], f'<div class="ground" style="background:{pal["paper"]}">{lock.svg(tw_, th_)}</div>'),
-        (t["do_reversed"], f'<div class="ground" style="background:{pal["ink"]}">{m["lockup_rev"].svg(tw_, th_)}</div>'),
+        (t["do_colour"], f'<div class="ground" style="background:{pal["paper"]}">{lock.svg(dw_, dh_)}</div>'),
+        (t["do_reversed"], f'<div class="ground" style="background:{pal["ink"]}">{m["lockup_rev"].svg(dw_, dh_)}</div>'),
         (t["do_accent"], f'<div class="ground" style="background:{pal["accent"]}">'
-         f'{m["lockup_on_accent"].svg(tw_, th_)}</div>'),
+         f'{m["lockup_on_accent"].svg(dw_, dh_)}</div>'),
+        (t["do_tilt"], f'<div class="ground" style="background:{pal["paper"]}">{turned_svg(lock, TILT, 39, 28)}</div>'),
+        (t["do_vertical"], f'<div class="ground" style="background:{pal["paper"]}">'
+         f'{turned_svg(lock, VERTICAL, 39, 30)}</div>'),
     ]
     dont_html = "".join(f'<figure class="dd dont">{g}<figcaption><b>&#x2715;</b> {esc(c)}</figcaption></figure>'
                         for c, g in dont)

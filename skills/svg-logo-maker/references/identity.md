@@ -41,9 +41,10 @@ to translate a piece.
 
 ## Pattern and carousel
 
-The pattern repeats the mark upright, every second column half a row lower, because the guidelines forbid turning the
-logo. The tile has whole-number sides, so its PNG repeats without a seam. The guidelines draw the same pattern as
-vectors.
+The pattern repeats the mark, every second column half a row lower, turned by -15 degrees and at 18 % strength: a
+texture behind the logo, not a second logo. The guidelines allow three angles, as they allow a set of colours:
+upright, tilted by 15 degrees, and turned by 90 degrees. The tile has whole-number sides, so its PNG repeats without a
+seam. The guidelines draw the same pattern as vectors.
 
 The carousel's frames: the reversed logo on ink; the logo and the two colours on one wide page cut into frames 2 and 3, so
 the cut logo invites a swipe; the pattern on the accent; a photo. The cut may go through the logo, never through the

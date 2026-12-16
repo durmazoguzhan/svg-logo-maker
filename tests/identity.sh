@@ -104,7 +104,7 @@ import numpy as np
 from PIL import Image
 t = sys.argv[1]
 px = lambda f: np.asarray(Image.open(f"{t}/{f}").convert("RGB")).astype(int)
-far = lambda a, b: (np.abs(a - b).sum(axis=1) > 60).mean()
+far = lambda a, b: (np.abs(a - b).sum(axis=1) > 30).mean()  # a faint mark differs from its ground by about 75
 for ground in ("paper", "ink", "accent"):
     tile = px(f"pattern/pattern-{ground}.png")
     if len(np.unique(tile[0], axis=0)) < 2: sys.exit(f"FAIL the {ground} tile has no mark across its edge")

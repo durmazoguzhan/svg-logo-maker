@@ -1115,13 +1115,13 @@
     {
      "match": "^3 / side$",
      "shows": "pattern",
-     "panel_fill": "ink",
+     "panel_fill": "paper",
      "across": 1.4
     },
     {
      "match": "^3 / ",
      "shows": "pattern",
-     "panel_fill": "ink",
+     "panel_fill": "paper",
      "across": 4.2
     },
     {
