@@ -190,6 +190,10 @@ class Brand:
             b.name = a.name
         if a.sector:
             b.sector = a.sector
+        if a.tagline:
+            b.tagline = a.tagline
+        if a.lang and not a.brand:
+            b.texts = kit_text.load({"lang": a.lang})[0]
         if "lockup" not in b.files:
             die("no logo: give --brand with logo.lockup, or --lockup FILE")
         for k, f in list(b.files.items()):
@@ -1472,6 +1476,8 @@ def main():
     ap.add_argument("--palette", help="ink=#..,paper=#..,accent=#.. (overrides brand.json)")
     ap.add_argument("--name", help="brand name for placeholder pieces")
     ap.add_argument("--sector", help="free-text sector, e.g. 'coffee roaster' (overrides brand.json)")
+    ap.add_argument("--tagline", help="the line a screen or a shop window shows (overrides brand.json)")
+    ap.add_argument("--lang", help="language of the words on a screen when there is no --brand, e.g. tr")
     ap.add_argument("--scenes", help="comma-separated scene ids (overrides --sector and --count)")
     ap.add_argument("--count", type=int, default=10, help="how many scenes to pick for the sector (default 10)")
     ap.add_argument("--quick", action="store_true", help="three gallery mockups per concept, cached scenes first")

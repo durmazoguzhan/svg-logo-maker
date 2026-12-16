@@ -420,7 +420,9 @@ def on_products(items: dict[int, Path], brand: dict, out: Path, a) -> dict[int, 
         for old in done:
             old.unlink()
         cmd = [sys.executable, str(HERE / "mockup.py"), "--lockup", str(lock), "--name", str(brand.get("name") or "Logo"),
-               "--sector", str(brand.get("sector") or ""), "--out", str(d), "--long-edge", "1100"]
+               "--sector", str(brand.get("sector") or ""), "--out", str(d), "--long-edge", "1100",
+               "--lang", str(brand.get("lang") or a.lang)]
+        cmd += ["--tagline", str(brand["tagline"])] if brand.get("tagline") else []
         cmd += ["--scenes", a.scene] if a.scene else ["--count", "1"]
         cmd += ["--allow-download"] if a.allow_download else []
         r = subprocess.run(cmd, capture_output=True, text=True)
