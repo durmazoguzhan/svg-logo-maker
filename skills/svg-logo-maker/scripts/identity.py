@@ -60,6 +60,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import browser  # noqa: E402
 import contrast as _contrast  # noqa: E402
+import kit_text  # noqa: E402
 import variants as _variants  # noqa: E402
 
 ASSETS = HERE.parent / "assets" / "identity"
@@ -179,6 +180,9 @@ def load_brand(path: Path) -> dict:
     b.setdefault("contact", {})
     b.setdefault("tagline", "")
     b.setdefault("sector", "")
+    b["_texts"], said = kit_text.load(b)
+    for msg in said:
+        note(msg)
     return b
 
 
@@ -253,14 +257,17 @@ SAFE_TAGS = {"svg", "g", "path", "rect", "circle", "ellipse", "line", "polyline"
              "symbol", "style", "text", "tspan"}
 
 
-CSS_FUNCTIONS = {"rgb", "rgba", "hsl", "hsla", "var", "calc", "url"}
+CSS_FUNCTIONS = {"rgb", "rgba", "hsl", "hsla", "var", "calc", "url",
+                 # transform="matrix(...)" places a group: dropping it moves the icon onto the name
+                 "matrix", "translate", "translatex", "translatey", "scale", "scalex", "scaley", "rotate", "skewx",
+                 "skewy"}
 # Every page the browser renders from these templates carries this policy.
 CSP_META = ('<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; '
             'style-src \'unsafe-inline\'; img-src file: data:; font-src file: data:">')
 
 
 def _fetches(css: str) -> bool:
-    """True unless CSS is plain presentation: colours, var(), calc() and url(#local-id) only.
+    """True unless CSS is plain presentation: colours, transforms, var(), calc() and url(#local-id) only.
 
     An allowlist, because the fetching forms keep growing (image-set, cross-fade,
     src(), escapes, quoted strings); a logo's CSS never needs them.
@@ -602,7 +609,11 @@ def build_marks(b: dict) -> dict:
         if rev.vb == orig.vb:
             rev.box, rev.aspect = orig.box, orig.aspect
 
-    on_accent = paper if ratio(paper, accent) >= ratio(ink, accent) else ink
+    # White stands for paper in the comparison: on a mid-tone accent a tinted paper loses to ink by a hair, while light
+    # type is what reads there (mockup.py's text_on decides the same way).
+    on_accent = paper if ratio("#FFFFFF", accent) >= ratio(ink, accent) else ink
+    if on_accent == paper and ratio(paper, accent) < 4.5 <= ratio("#FFFFFF", accent):
+        on_accent = "#FFFFFF"
     m = {
         "lockup": lockup, "lockup_rev": lockup_rev, "icon": icon, "icon_rev": icon_rev,
         "mono_dark": (Mark(parse_svg(L["mono_dark"]), b["name"]) if "mono_dark" in L
@@ -629,7 +640,11 @@ def context(b: dict, marks: dict, layout: str) -> dict:
     pal = b["palette"]
     ink, paper, accent = pal["ink"], pal["paper"], pal["accent"]
     accent2 = pal.get("accent2") or mix(accent, ink, 0.35)
-    on_accent = paper if ratio(paper, accent) >= ratio(ink, accent) else ink
+    # White stands for paper in the comparison: on a mid-tone accent a tinted paper loses to ink by a hair, while light
+    # type is what reads there (mockup.py's text_on decides the same way).
+    on_accent = paper if ratio("#FFFFFF", accent) >= ratio(ink, accent) else ink
+    if on_accent == paper and ratio(paper, accent) < 4.5 <= ratio("#FFFFFF", accent):
+        on_accent = "#FFFFFF"
     # Small type in the accent only where it reads as text (WCAG 4.5:1);
     # otherwise the accent is kept for rules and marks.
     accent_text = accent if ratio(accent, paper) >= 4.5 else ink
@@ -658,8 +673,10 @@ def context(b: dict, marks: dict, layout: str) -> dict:
         "email": e(c.get("email", "")), "phone": e(c.get("phone", "")),
         "web": e(c.get("web", "")), "address": e(addr),
         "address_br": "<br>".join(e(p) for p in addr_lines),
-        "layout": layout, "year": str(_dt.date.today().year),
+        "layout": layout, "year": str(_dt.date.today().year), "lang": b["_texts"]["lang"],
     }
+    v.update({f"t_{k}": e(t.format(brand=b["name"]) if k == "guide_title" else t)
+              for k, t in b["_texts"].items() if isinstance(t, str)})
     return v
 
 
@@ -684,7 +701,7 @@ def page(title: str, css_files: list[str], body: str, ctx: dict, extra_css: str 
          body_class: str = "") -> str:
     css = "\n".join((ASSETS / f).read_text() for f in css_files)
     return tpl("shell.html").substitute(
-        title=html.escape(title), fontface=ctx["_fontface"], vars=ctx["_vars"], css=css,
+        title=html.escape(title), lang=ctx["lang"], fontface=ctx["_fontface"], vars=ctx["_vars"], css=css,
         extra=extra_css, body=body, body_class=f"layout-{ctx['layout']} {body_class}".strip())
 
 
@@ -806,17 +823,6 @@ def do_card(r: Renderer, b: dict, m: dict, ctx: dict, marks: bool) -> None:
                 "business-card-back", 1200, ["base.css", "card.css"], marks)
 
 
-SAMPLE_LETTER = """<p>Thank you for meeting with us last week. As promised, this letter sets out what we
-discussed and what happens next, so that everyone has the same picture before we begin.</p>
-<p>We will start with a short discovery phase of two weeks. During that time we gather what already
-exists, speak with the people who use it every day, and agree on what success looks like. At the end
-of it you receive a written summary and a plan you can hold us to.</p>
-<p>The plan is yours to change. If anything in it does not match what you expected, tell us and we will
-revise it before any further work is booked. We would rather spend an extra day agreeing than a month
-correcting.</p>
-<p>Please call or write whenever something is unclear. We look forward to working with you.</p>"""
-
-
 def do_letterhead(r: Renderer, b: dict, m: dict, ctx: dict, marks: bool) -> None:
     std = PAPER[b["paper_standard"]]
     tw, th = std["letter"]
@@ -828,16 +834,15 @@ def do_letterhead(r: Renderer, b: dict, m: dict, ctx: dict, marks: bool) -> None
     fold_html += f'<i class="fold punch" style="top:{th / 2:.2f}mm"></i>'
     lw, lh = m["lockup"].fit(52, 13, area=400)
     big = tone(m["icon"], v["tone_paper"]).svg(h=150, cls="lh-big")
-    d = _dt.date.today()
-    # No %-d: it is not portable (Windows rejects it).
-    today = f"{d.day} {d.strftime('%B')} {d.year}" if iso else f"{d.strftime('%B')} {d.day}, {d.year}"
+    t = b["_texts"]
+    today = html.escape(kit_text.day(t, _dt.date.today(), iso))
 
     def first(mode, sample=False):
         letter = ""
         if sample:
             letter = tpl("letter-sample.html").substitute(
-                v, date=today, body=SAMPLE_LETTER,
-                recipient="Jordan Lee<br>Northfield Partners<br>14 Market Square<br>Riverton")
+                v, date=today, body="\n".join(f"<p>{html.escape(p)}</p>" for p in t["letter_body"]),
+                recipient="<br>".join(html.escape(p) for p in t["letter_recipient"]))
         return tpl("letterhead.html").substitute(
             v, logo=m["lockup"].svg(lw, lh, cls="lh-logo"), big=big if v["layout"] == "b" else "",
             folds=fold_html, letter=letter)
@@ -988,7 +993,7 @@ def do_social(r: Renderer, b: dict, m: dict, ctx: dict) -> None:
 
 # ---------------------------------------------------------------- guidelines
 
-def cmyk_table(hexes: list[str]) -> tuple[list, str]:
+def cmyk_table(hexes: list[str], texts: dict) -> tuple[list, str]:
     """CMYK by gamut.py's ICC round trip when it can; a labelled naive
     conversion otherwise. Never a bare number that looks measured."""
     try:
@@ -1003,10 +1008,7 @@ def cmyk_table(hexes: list[str]) -> tuple[list, str]:
             t, s, a = gamut.roundtrip(hexes, srgb, cmyk, lab)
             if len(t) == len(s) == len(a) == len(hexes):
                 rows = [(sep, gamut.de2000(tt, aa)) for sep, tt, aa in zip(s, t, a)]
-                return rows, (f"CMYK from an ICC round trip through {os.path.basename(cmyk)}, a generic "
-                              "coated profile, not your printer's. dE is how far the colour moves on "
-                              "press; under 2 is invisible side by side. Re-run with the printer's profile "
-                              "when there is a job.")
+                return rows, texts["colour_cmyk_icc"].format(profile=os.path.basename(cmyk))
     rows = []
     for h in hexes:
         r_, g_, b_ = (c / 255 for c in rgb(h))
@@ -1017,14 +1019,15 @@ def cmyk_table(hexes: list[str]) -> tuple[list, str]:
         rows.append(([(1 - x - k) / (1 - k) * 100 for x in (r_, g_, b_)] + [k * 100], None))
     note("CMYK values are approximate: transicc (liblcms2-utils) or an ICC profile is missing, "
          "so they are a naive formula with no press profile")
-    return rows, ("CMYK values are approximate: they come from a naive formula, not a press profile, "
-                  "because transicc (liblcms2-utils) is not installed. Ask the printer for a proof.")
+    return rows, texts["colour_cmyk_naive"]
 
 
 def do_guidelines(r: Renderer, b: dict, m: dict, ctx: dict, fam: dict, out: Path) -> None:
     std = PAPER[b["paper_standard"]]
     gw, gh = std["guide"]
     v = dict(ctx)
+    t = b["_texts"]
+    esc = html.escape
     pal = b["palette"]
     lock = m["lockup"]
     bx, by, bw, bh = lock.box
@@ -1032,10 +1035,10 @@ def do_guidelines(r: Renderer, b: dict, m: dict, ctx: dict, fam: dict, out: Path
     # Clear space and minimum size, from the measured drawing
     if m["icon_in_lock"]:
         unit_src = m["icon_in_lock"][3]
-        x_rule = "half the height of the mark"
+        x_rule = t["space_rule_mark"]
     else:
         unit_src = bh
-        x_rule = "half the height of the logo"
+        x_rule = t["space_rule_logo"]
     xu = unit_src / 2
     icon_h_frac = (m["icon_in_lock"][3] / bh) if m["icon_in_lock"] else 1.0
     word_h_frac = (m["word_in_lock"][3] / bh) if m["word_in_lock"] else None
@@ -1064,39 +1067,44 @@ def do_guidelines(r: Renderer, b: dict, m: dict, ctx: dict, fam: dict, out: Path
     clear = tpl("g-clear.html").substitute(
         v, logo=lock.svg(dw, dh), dw=f"{dw:.2f}", dh=f"{dh:.2f}", x=f"{xmm:.2f}",
         ow=f"{dw + 2 * xmm:.2f}", oh=f"{dh + 2 * xmm:.2f}",
-        x_rule=x_rule, x_units=f"{xu:.0f}", lock_h_units=f"{bh:.0f}",
+        space_clear=esc(t["space_clear"]).format(x="<b>x</b>", rule=esc(x_rule), units=f"{xu:.0f}", total=f"{bh:.0f}"),
         min_logo=lock.svg(min_w_mm, min_w_mm / lock.aspect),
         min_icon=m["icon"].svg(*m["icon"].fit(min_icon_mm, min_icon_mm)),
-        min_w_mm=min_w_mm, min_w_px=min_w_px, min_icon_mm=min_icon_mm, min_icon_px=min_icon_px,
-        icon_pct=f"{icon_h_frac * 100:.0f}",
-        word_rule=("the wordmark at least 8 px / 2 mm tall (about the cap height of 8 pt type)"
-                   if word_h_frac else "the whole logo at least 8 px / 2 mm tall")
-        + (" and the line under the name at least 6 px / 1.5 mm tall" if desc_h_frac else ""))
+        space_min_print=esc(t["space_min_print"]).format(size=f"<b>{min_w_mm} mm</b>"),
+        space_min_screen=esc(t["space_min_screen"]).format(size=f"<b>{min_w_px} px</b>"),
+        min_icon_mm=min_icon_mm, min_icon_px=min_icon_px,
+        space_min=" ".join(esc(x) for x in (
+            t["space_min_mark"].format(pct=f"{icon_h_frac * 100:.0f}"),
+            t["space_min_word" if word_h_frac else "space_min_whole"],
+            t["space_min_line"] if desc_h_frac else "", t["space_min_below"]) if x))
 
     # colours
-    names = [("Ink", pal["ink"]), ("Paper", pal["paper"]), ("Accent", pal["accent"])]
+    names = [(t["colour_ink"], pal["ink"]), (t["colour_paper"], pal["paper"]), (t["colour_accent"], pal["accent"])]
     if pal.get("accent2"):
-        names.append(("Accent 2", pal["accent2"]))
-    rows, cmyk_note = cmyk_table([h for _, h in names])
+        names.append((t["colour_accent2"], pal["accent2"]))
+    rows, cmyk_note = cmyk_table([h for _, h in names], t)
     sw = []
     for (label, hx), (sep, de) in zip(names, rows):
         r_, g_, b_ = rgb(hx)
         fg = pal["paper"] if ratio(pal["paper"], hx) >= ratio(pal["ink"], hx) else pal["ink"]
         de_txt = "" if de is None else (f'<span class="de">dE {de:.1f}'
-                                         + (" · shifts on press" if de >= 2 else "") + "</span>")
+                                         + (f" · {esc(t['colour_shifts'])}" if de >= 2 else "") + "</span>")
         border = "outline:0.4pt solid var(--rule);outline-offset:-0.4pt;" if ratio(hx, pal["paper"]) < 1.3 else ""
         sw.append(f'<div class="swatch"><div class="chip" style="{border}background:{hx};color:{fg}">'
                   f'<span>{html.escape(label)}</span></div><dl>'
                   f'<dt>HEX</dt><dd>{hx.upper()}</dd><dt>RGB</dt><dd>{r_} {g_} {b_}</dd>'
                   f'<dt>CMYK{"*" if de is None else ""}</dt><dd>{" ".join(f"{x:.0f}" for x in sep)}{de_txt}</dd>'
                   f'</dl></div>')
-    pairs = [("Ink on paper", pal["ink"], pal["paper"]), ("Accent on paper", pal["accent"], pal["paper"]),
-             ("Paper on accent", pal["paper"], pal["accent"]), ("Ink on accent", pal["ink"], pal["accent"]),
-             ("Accent on ink", pal["accent"], pal["ink"])]
+    pairs = [("ink", "paper"), ("accent", "paper"), ("paper", "accent"), ("ink", "accent"), ("accent", "ink")]
     prow = []
-    for label, fg, bg in pairs:
+    for kf, kb in pairs:
+        fg, bg = pal[kf], pal[kb]
+        fg_name, bg_name = t[f"colour_{kf}"], t[f"colour_{kb}"]
+        if t["lang"].startswith("en"):
+            bg_name = bg_name.lower()
+        label = esc(t["colour_pairing"].format(fg=fg_name, bg=bg_name))
         cr = ratio(fg, bg)
-        use = "body text" if cr >= 4.5 else ("large type, marks" if cr >= 3 else "do not use for type")
+        use = esc(t["colour_use_text" if cr >= 4.5 else ("colour_use_large" if cr >= 3 else "colour_use_none")])
         prow.append(f'<tr><td><span class="pair" style="background:{bg};color:{fg}">Aa</span></td>'
                     f'<td>{label}</td><td class="num">{cr:.1f}:1</td><td>{use}</td></tr>')
 
@@ -1104,59 +1112,58 @@ def do_guidelines(r: Renderer, b: dict, m: dict, ctx: dict, fam: dict, out: Path
     tw_, th_ = lock.fit(62, 22)
     wrong = rotate_hue(pal["accent"], 150)
     dont = [
-        ("Do not stretch or squash it.", f'<div class="ground" style="background:{pal["paper"]}">'
+        (t["dont_stretch"], f'<div class="ground" style="background:{pal["paper"]}">'
          f'{lock.svg(tw_ * 0.92, th_ * 0.5, stretch=2.0)}</div>'),
-        ("Do not recolour it.", f'<div class="ground" style="background:{pal["paper"]}">'
+        (t["dont_recolour"], f'<div class="ground" style="background:{pal["paper"]}">'
          f'{tone(lock, wrong).svg(tw_, th_)}</div>'),
-        ("Do not place it on a busy image.", f'<div class="ground busy">{lock.svg(tw_, th_)}</div>'),
-        ("Do not rotate it.", f'<div class="ground" style="background:{pal["paper"]}">'
+        (t["dont_busy"], f'<div class="ground busy">{lock.svg(tw_, th_)}</div>'),
+        (t["dont_rotate"], f'<div class="ground" style="background:{pal["paper"]}">'
          f'{lock.svg(tw_, th_, style="transform:rotate(-14deg)")}</div>'),
-        ("Do not put the dark logo on a dark ground.", f'<div class="ground" style="background:{pal["ink"]}">'
+        (t["dont_dark"], f'<div class="ground" style="background:{pal["ink"]}">'
          f'{lock.svg(tw_, th_)}</div>'),
-        ("Do not add shadows or effects.", f'<div class="ground" style="background:{pal["paper"]}">'
+        (t["dont_effects"], f'<div class="ground" style="background:{pal["paper"]}">'
          f'{lock.svg(tw_, th_, style="filter:drop-shadow(1.2mm 1.2mm 0.8mm rgba(0,0,0,.45))")}</div>'),
     ]
     dos = [
-        ("Full colour on paper.", f'<div class="ground" style="background:{pal["paper"]}">{lock.svg(tw_, th_)}</div>'),
-        ("Reversed on ink.", f'<div class="ground" style="background:{pal["ink"]}">{m["lockup_rev"].svg(tw_, th_)}</div>'),
-        ("One colour on the accent.", f'<div class="ground" style="background:{pal["accent"]}">'
+        (t["do_colour"], f'<div class="ground" style="background:{pal["paper"]}">{lock.svg(tw_, th_)}</div>'),
+        (t["do_reversed"], f'<div class="ground" style="background:{pal["ink"]}">{m["lockup_rev"].svg(tw_, th_)}</div>'),
+        (t["do_accent"], f'<div class="ground" style="background:{pal["accent"]}">'
          f'{m["lockup_on_accent"].svg(tw_, th_)}</div>'),
     ]
-    dont_html = "".join(f'<figure class="dd dont">{g}<figcaption><b>&#x2715;</b> {c}</figcaption></figure>'
+    dont_html = "".join(f'<figure class="dd dont">{g}<figcaption><b>&#x2715;</b> {esc(c)}</figcaption></figure>'
                         for c, g in dont)
-    do_html = "".join(f'<figure class="dd do">{g}<figcaption><b>&#x2713;</b> {c}</figcaption></figure>'
+    do_html = "".join(f'<figure class="dd do">{g}<figcaption><b>&#x2713;</b> {esc(c)}</figcaption></figure>'
                       for c, g in dos)
 
     # variants page
     vw, vh = lock.fit(66, 24)
     iw, ih = m["icon"].fit(30, 30)
     variants = [
-        ("Primary lockup", "Full colour, for paper and light grounds.", pal["paper"], lock.svg(vw, vh)),
-        ("Reversed lockup", "For ink and dark photographs.", pal["ink"], m["lockup_rev"].svg(vw, vh)),
-        ("One colour, dark", "Single-plate print, engraving, fax.", "#FFFFFF", m["mono_dark"].svg(vw, vh)),
-        ("One colour on the accent", "For the accent and other mid-tone grounds.", pal["accent"],
+        (*t["variant_primary"], pal["paper"], lock.svg(vw, vh)),
+        (*t["variant_reversed"], pal["ink"], m["lockup_rev"].svg(vw, vh)),
+        (*t["variant_mono"], "#FFFFFF", m["mono_dark"].svg(vw, vh)),
+        (*t["variant_accent"], pal["accent"],
          m["lockup_on_accent"].svg(vw, vh)),
-        ("Mark", "Avatars, favicons, app icons, where the name is already present.", pal["paper"],
+        (*t["variant_mark"], pal["paper"],
          m["icon"].svg(iw, ih)),
-        ("Mark, reversed", "The mark on ink.", pal["ink"], m["icon_rev"].svg(iw, ih)),
+        (*t["variant_mark_reversed"], pal["ink"], m["icon_rev"].svg(iw, ih)),
     ]
     var_html = "".join(f'<figure class="variant"><div class="ground" style="background:{g}">{s}</div>'
-                       f'<figcaption><b>{t}</b><span>{d}</span></figcaption></figure>'
-                       for t, d, g, s in variants)
+                       f'<figcaption><b>{esc(title)}</b><span>{esc(d)}</span></figcaption></figure>'
+                       for title, d, g, s in variants)
 
     # typography
     dfam, tfam = fam["display"][2], fam["text"][2]
     type_note = ""
     if any("fall back to the system sans" in n for n in notes):
-        type_note = ('<p class="small warn">One of the brand faces is not available on the machine '
-                     "that rendered this document, so a system sans stands in for it here.</p>")
+        type_note = f'<p class="small warn">{esc(t["type_missing"])}</p>'
 
     # applications
     apps = []
-    for fn, label in (("business-card-front.png", "Business card, front"),
-                      ("business-card-back.png", "Business card, back"),
-                      ("letterhead.png", "Letterhead"), ("envelope.png", "Envelope"),
-                      ("social/og-image.png", "Link preview"), ("social/avatar.png", "Avatar")):
+    for fn, label in (("business-card-front.png", t["apps_card_front"]),
+                      ("business-card-back.png", t["apps_card_back"]),
+                      ("letterhead.png", t["apps_letterhead"]), ("envelope.png", t["apps_envelope"]),
+                      ("social/og-image.png", t["apps_link"]), ("social/avatar.png", t["apps_avatar"])):
         p = out / fn
         if p.exists():
             apps.append((os.path.relpath(p, out), label, fn))
@@ -1166,7 +1173,7 @@ def do_guidelines(r: Renderer, b: dict, m: dict, ctx: dict, fam: dict, out: Path
     app_html = ""
     if apps:
         app_html = "".join(f'<figure class="app app-{Path(fn).stem}"><img src="{html.escape(src)}" alt="">'
-                           f'<figcaption>{label}</figcaption></figure>' for src, label, fn in apps)
+                           f'<figcaption>{esc(label)}</figcaption></figure>' for src, label, fn in apps)
     mock_html = ""
     if mocks:
         mock_html = "".join(f'<figure class="mock"><img src="{html.escape(os.path.relpath(p, out))}" alt="">'
@@ -1179,15 +1186,15 @@ def do_guidelines(r: Renderer, b: dict, m: dict, ctx: dict, fam: dict, out: Path
         variants=var_html, clear=clear, swatches="".join(sw), pairs="".join(prow), cmyk_note=html.escape(cmyk_note),
         display_family=html.escape(dfam), text_family=html.escape(tfam),
         display_weight=fam["display"][1], text_weight=fam["text"][1], type_note=type_note,
-        dont=dont_html, do=do_html, apps=app_html or '<p class="small">Render the other pieces first; '
-        "they appear here when they exist.</p>", mocks=mock_html,
-        mocks_class="" if mocks else "empty", date=_dt.date.today().strftime("%B %Y"),
-        standard=html.escape(f'{std["card_name"]} card, {std["letter_name"]}, {std["envelope_name"]} envelope'),
+        dont=dont_html, do=do_html, apps=app_html or f'<p class="small">{esc(t["apps_empty"])}</p>', mocks=mock_html,
+        mocks_class="" if mocks else "empty", date=esc(kit_text.month(t, _dt.date.today())),
+        standard=esc(t["guide_standard"].format(card=std["card_name"], letter=std["letter_name"],
+                                                envelope=std["envelope_name"])),
         gw=gw, gh=gh, sector=html.escape(b.get("sector", "")))
     fontface_rel, _ = font_setup(b, out)
     vars_css = ctx["_vars"]
     doc_ctx = dict(ctx, _fontface=fontface_rel, _vars=vars_css)
-    doc = page(f"{b['name']} brand guidelines", ["base.css", "guidelines.css"], body, doc_ctx,
+    doc = page(t["guide_doc_title"].format(brand=b["name"]), ["base.css", "guidelines.css"], body, doc_ctx,
                extra_css=f"@page{{size:{gw}mm {gh}mm;margin:0}}.gpage{{width:{gw}mm;height:{gh}mm}}",
                body_class="guidelines")
     t0 = time.time()

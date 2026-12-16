@@ -92,6 +92,9 @@ jobs:
       - name: The sketch round accepts, refuses and reports what it should
         run: ./tests/sketches.sh
 
+      - name: The identity pieces speak the brand's language and keep its logo whole
+        run: ./tests/identity.sh
+
       - name: A wordmark comes out as paths from a real font
         run: |
           S=skills/svg-logo-maker/scripts

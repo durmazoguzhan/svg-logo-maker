@@ -211,7 +211,9 @@ Tell them what the checks found and the fix you propose; fix only with their yes
 
 When it is approved, save it as `logos/final.svg` (live text is not allowed
 even here: letters are paths from `fontpath.py`) and complete
-`logos/brand.json`: palette, fonts with their files, contact details.
+`logos/brand.json`: palette, fonts with their files, contact details, `lang`
+(the person's language), and under `texts` the words this brand would print:
+its menu, its button, a short letter it would send.
 
 ## 7. Deliver
 

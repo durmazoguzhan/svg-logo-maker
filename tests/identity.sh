@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# The words and the logo on the identity pieces: the brand's language, its own texts, and a logo placed by transforms.
+# Needs a Chromium-family browser and an SVG rasteriser. Writes only into a temporary folder.
+set -euo pipefail
+R="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+S="$R/skills/svg-logo-maker/scripts"
+T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+fail() { echo "FAIL $1" >&2; exit 1; }
+
+python3 - "$R/skills/svg-logo-maker/assets/identity/strings" <<'PY'
+import json, re, sys
+from pathlib import Path
+files = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in Path(sys.argv[1]).glob("*.json")}
+en = files["en"]
+holes = lambda v: sorted(re.findall(r"\{\w+\}", json.dumps(v)))
+for lang, t in files.items():
+    if set(t) != set(en): sys.exit(f"FAIL {lang}.json and en.json differ: {sorted(set(t) ^ set(en))}")
+    for k in en:
+        if type(t[k]) is not type(en[k]): sys.exit(f"FAIL {lang}.json {k} has another type")
+        if not k.startswith("date_") and holes(t[k]) != holes(en[k]): sys.exit(f"FAIL {lang}.json {k} fills other blanks")
+PY
+
+# The icon is drawn at twice its size and placed by a matrix, as Inkscape writes it.
+printf '%s' '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 200">
+  <g id="icon" transform="matrix(0.5,0,0,0.5,0,0)"><rect width="400" height="400" fill="#1B1B1B"/></g>
+  <g id="wordmark"><rect x="240" y="60" width="360" height="80" fill="#C8442A"/></g></svg>' > "$T/logo.svg"
+brand() { # brand <lang> <texts json>
+  python3 - "$T" "$1" "$2" <<'PY'
+import json, sys
+t, lang, texts = sys.argv[1:]
+json.dump({"schema": 1, "name": "Fırın & Co", "lang": lang, "texts": json.loads(texts), "tagline": "Ekmek",
+           "palette": {"ink": "#1B1B1B", "paper": "#FAF7F2", "accent": "#C8442A"}, "logo": {"lockup": "logo.svg"},
+           "contact": {"person": "Ad Soyad", "web": "firin.example"}}, open(f"{t}/brand.json", "w"))
+PY
+}
+
+brand tr '{"letter_subject": "Ekmek <siparişiniz>", "colour_ink": "Kömür"}'
+python3 "$S/identity.py" --brand "$T/brand.json" --out "$T/tr" --only card,letterhead,guidelines > "$T/tr.log"
+G="$T/tr/brand-guidelines.html"; L="$T/tr/source/letterhead-flat.html"
+grep -q 'lang="tr"' "$G" || fail "the page does not say it is Turkish"
+grep -q 'Marka kılavuzu' "$G" || fail "the Turkish guidelines have no Turkish title"
+if sed '/<style>/,/<\/style>/d' "$G" | grep -qE 'Brand guidelines|Clear space|Do not|Typography'; then fail "English is left in the Turkish guidelines"; fi
+grep -q 'Kömür' "$G" || fail "a colour name from texts is not used"
+grep -q 'Ekmek &lt;siparişiniz&gt;' "$L" || fail "a text from brand.json is missing or not escaped"
+if grep -qE 'Kind regards|Jordan' "$L"; then fail "English is left in the Turkish letter"; fi
+
+# a file, not stdin: pyenv.ensure may start the script again in the private environment
+cat > "$T/look.py" <<'PY'
+import sys
+sys.path.insert(0, sys.argv[2])
+from pyenv import ensure
+ensure("PIL", "numpy")
+from PIL import Image
+im = Image.open(sys.argv[1]).convert("RGB")
+w, h = im.size
+top = im.crop((0, 0, w, h // 2))
+px = top.load()
+dark = [x for x in range(top.width) for y in range(0, top.height, 2) if sum(px[x, y]) < 150]
+red = [x for x in range(top.width) for y in range(0, top.height, 2) if px[x, y][0] > 170 and px[x, y][2] < 80]
+if not dark or not red: sys.exit("FAIL the card has no logo")
+if max(dark) >= min(red): sys.exit("FAIL the icon's transform is lost: the icon lies over the name")
+PY
+python3 "$T/look.py" "$T/tr/business-card-front.png" "$S"
+
+brand de '{}'
+python3 "$S/identity.py" --brand "$T/brand.json" --out "$T/de" --only letterhead > "$T/de.log"
+grep -q 'texts stay English' "$T/de.log" || fail "a language without texts is not reported"
+brand tr '{"letter_body": "one string"}'
+if python3 "$S/identity.py" --brand "$T/brand.json" --out "$T/x" --only card > "$T/x.log" 2>&1; then fail "a text of the wrong type is accepted"; fi
+echo "ok   the identity texts and the logo's transforms"

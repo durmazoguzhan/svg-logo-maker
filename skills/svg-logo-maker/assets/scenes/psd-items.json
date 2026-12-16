@@ -750,7 +750,8 @@
     "retail": 6,
     "beauty": 5
    },
-   "surfaces": [],
+   "recolour": {"^apron$": "ink", "^straps$": "accent", "^threads$": "accent2", "^background$": "paper"},
+   "surfaces": [{"match": "des", "shows": "lockup", "material": "ink"}],
    "download_id": 141051,
    "zip": "MD1260_Apron_Mockup.zip",
    "size_mb": 131,
@@ -2316,6 +2317,7 @@
    "sectors": {
     "logistics": 10
    },
+   "recolour": {"change truck front color": "ink"},
    "surfaces": [],
    "download_id": 81184,
    "size_mb": 61,

@@ -41,9 +41,11 @@ import sys
 import tempfile
 import time
 import urllib.request
+from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import kit_text  # noqa: E402
 from pyenv import ensure  # noqa: E402
 
 ensure("numpy", "PIL")
@@ -146,6 +148,7 @@ class Brand:
         self.contact = {}
         self.base = Path.cwd()
         self.notes = []
+        self.texts = kit_text.load({})[0]
 
     @classmethod
     def from_args(cls, a):
@@ -170,6 +173,8 @@ class Brand:
                     if spec.get("file"):
                         spec["file"] = str((b.base / spec["file"]).resolve())
             b.contact = data.get("contact") or {}
+            b.texts, said = kit_text.load(data)
+            b.notes += said
         if a.lockup:
             b.files["lockup"] = Path(a.lockup).resolve()
         if a.icon:
@@ -414,7 +419,7 @@ class Identity:
         p = self.b.palette
         bg = p["accent"] if max(contrast(p["accent"], p["paper"]), contrast(p["accent"], p["ink"])) >= 4.5 \
             else p["ink"]
-        fg = p["paper"] if contrast(bg, p["paper"]) >= contrast(bg, p["ink"]) else p["ink"]
+        fg = text_on(bg, p)
         im = Image.new("RGBA", (w, h), bg + (255,))
         d = ImageDraw.Draw(im)
         m = int(w * 0.075)
@@ -446,29 +451,24 @@ class Identity:
         ft = font(self.f_text, max(8, int(h * 0.0125)))
         ink = p["ink"]
         y = int(h * 0.2)
-        d.text((m, y), "14 December 2026", font=ft, fill=ink)
+        t = self.b.texts
+        d.text((m, y), kit_text.day(t, date.today(), self.b.paper_standard != "us"), font=ft, fill=ink)
         y += int(h * 0.045)
-        paragraphs = (
-            "Thank you for meeting with us last week. As promised, this letter sets out the next steps we "
-            "discussed and the timeline we agreed on.",
-            "We will send the first drafts by the end of the month and book a short review call once you have had "
-            "time to read them. If anything here does not match your notes, reply to this letter and we will "
-            "correct it before work begins.")
         maxw = w - 2 * m
         lead = int(h * 0.021)
-        for body in paragraphs:
+        for body in t["letter_body"]:
             line = ""
             for word in body.split():
-                t = (line + " " + word).strip()
-                if d.textlength(t, font=ft) > maxw:
+                longer = (line + " " + word).strip()
+                if d.textlength(longer, font=ft) > maxw:
                     d.text((m, y), line, font=ft, fill=mix(ink, p["paper"], 0.88))
                     y += lead
                     line = word
                 else:
-                    line = t
+                    line = longer
             d.text((m, y), line, font=ft, fill=mix(ink, p["paper"], 0.88))
             y += 2 * lead
-        d.text((m, y + lead), "Kind regards,", font=ft, fill=ink)
+        d.text((m, y + lead), t["letter_closing"], font=ft, fill=ink)
         c = self.b.contact
         foot = "   ".join(x for x in (c.get("address"), c.get("phone"), c.get("email"), c.get("web")) if x) or \
             self.b.name
@@ -546,6 +546,16 @@ def blur(a, r):
     return a
 
 
+def text_on(bg, p):
+    """Paper or ink for type on `bg`. White stands for paper in the comparison because LogoSet.get may pick white for
+    the logo: on a mid-tone accent the slightly darker paper loses to ink by a hair, and dark type beside a white logo
+    looks like a mistake."""
+    light = (255, 255, 255)
+    if contrast(bg, light) < contrast(bg, p["ink"]):
+        return p["ink"]
+    return p["paper"] if contrast(bg, p["paper"]) >= 4.5 or contrast(bg, light) < 4.5 else light
+
+
 # ---------------------------------------------------------------------------------------------------------------
 # content: what a surface shows, as a flat RGBA image in the surface's own proportions
 
@@ -575,7 +585,7 @@ def build_content(surf, brand: Brand, logos: LogoSet, ident: Identity, px_w: int
     if shows == "panel" and surf.get("panel_text"):
         # a wayfinding or door plate: brand colour, icon, one line of text
         bg = p[surf.get("panel_fill", "accent")]
-        fg = p["paper"] if contrast(bg, p["paper"]) >= contrast(bg, p["ink"]) else p["ink"]
+        fg = text_on(bg, p)
         im = Image.new("RGBA", (w, h), bg + (255,))
         ic = logos.get("icon", bg, int(h * 0.55))
         if ic.height > h * 0.55:
@@ -586,10 +596,11 @@ def build_content(surf, brand: Brand, logos: LogoSet, ident: Identity, px_w: int
         tx = x + ic.width + int(h * 0.22)
         size = int(h * 0.3)
         f = font(ident.f_disp, size)
-        while size > 8 and d.textlength(surf["panel_text"], font=f) > w - tx - h * 0.3:
+        line = brand.texts["panels"].get(surf["panel_text"], surf["panel_text"])
+        while size > 8 and d.textlength(line, font=f) > w - tx - h * 0.3:
             size -= 2
             f = font(ident.f_disp, size)
-        d.text((tx, h // 2), surf["panel_text"], font=f, fill=fg, anchor="lm")
+        d.text((tx, h // 2), line, font=f, fill=fg, anchor="lm")
         return im
     if shows == "panel":
         bg = p[surf.get("panel_fill", "accent")]
@@ -625,7 +636,7 @@ def draw_app_screen(brand, logos, w, h):
     if icon.height > h * 0.22:
         icon = icon.resize((int(icon.width * h * 0.22 / icon.height), int(h * 0.22)), Image.LANCZOS)
     im.alpha_composite(icon, ((w - icon.width) // 2, int(h * 0.44 - icon.height / 2)))
-    fg = p["paper"] if contrast(bg, p["paper"]) >= contrast(bg, p["ink"]) else p["ink"]
+    fg = text_on(bg, p)
     d = ImageDraw.Draw(im)
     f = font(find_font(brand, "display", True), int(w * 0.075))
     d.text((w / 2, h * 0.44 + icon.height / 2 + h * 0.05), brand.name, font=f, fill=fg, anchor="mt")
@@ -645,7 +656,7 @@ def draw_web_hero(brand, logos, ident, w, h):
     im.alpha_composite(lg, (m, (nav_h - lg.height) // 2))
     fn = font(ident.f_text, int(h * 0.032))
     x = w - m
-    for item in ("Contact", "About", "Work"):
+    for item in reversed(brand.texts["web_nav"]):
         x -= int(d.textlength(item, font=fn))
         d.text((x, nav_h // 2), item, font=fn, fill=p["ink"], anchor="lm")
         x -= int(w * 0.04)
@@ -671,11 +682,12 @@ def draw_web_hero(brand, logos, ident, w, h):
         d.text((m, y), ln, font=fh, fill=p["ink"])
         y += int(size * 1.24)
     fb = font(ident.f_text, int(h * 0.034))
-    bw, bh = int(w * 0.15), int(h * 0.085)
+    bh = int(h * 0.085)
+    bw = max(int(w * 0.15), int(d.textlength(brand.texts["web_button"], font=fb) + bh * 1.3))
     y += int(h * 0.04)
     d.rounded_rectangle([m, y, m + bw, y + bh], radius=bh // 2, fill=p["accent"])
-    tcol = p["paper"] if contrast(p["accent"], p["paper"]) >= contrast(p["accent"], p["ink"]) else p["ink"]
-    d.text((m + bw / 2, y + bh / 2), "Get started", font=fb, fill=tcol, anchor="mm")
+    tcol = text_on(p["accent"], p)
+    d.text((m + bw / 2, y + bh / 2), brand.texts["web_button"], font=fb, fill=tcol, anchor="mm")
     px0 = int(w * 0.56)
     d.rounded_rectangle([px0, int(h * 0.2), w - m, h - int(h * 0.1)], radius=int(h * 0.03), fill=p["accent"])
     icon = logos.get("icon", p["accent"], int((w - m - px0) * 0.4))

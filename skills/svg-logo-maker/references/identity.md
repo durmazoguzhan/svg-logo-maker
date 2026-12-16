@@ -30,6 +30,12 @@ carries a sample letter because a blank sheet looks unreal in a photo; the PDFs 
 
 `source/` keeps the HTML each piece was printed from. Edit brand.json and re-run rather than editing those files.
 
+## Words
+
+Every word on the pieces comes from `assets/identity/strings/<lang>.json`; `lang` in brand.json picks the file and
+`texts` replaces single entries (`brand-json.md`). The mockup screens use the same file. Never copy or patch the scripts
+to translate a piece.
+
 ## Platform sizes, from the platforms' own help pages
 
 - X header 1500x500 and profile photo 400x400: "Recommended dimensions for profile images are 400x400 pixels.
@@ -61,7 +67,8 @@ family, then a system sans, and writes the substitution to `NOTES.txt`. Nothing 
 
 **Colour.** Paper and ink carry the surfaces. The accent is used for small type only when it clears 4.5:1 against the
 paper; otherwise it is kept for rules and marks, and that type is set in ink. Muted greys are mixed from ink toward
-paper and stop at 5:1. On the accent, type and the one-colour logo use whichever of paper or ink contrasts more.
+paper and stop at 5:1. On the accent, type and the one-colour logo are ink when ink contrasts more than white does;
+otherwise they are paper, or white where only white reaches 4.5:1.
 
 **Which logo where.** The lockup goes on light grounds. The reversed lockup goes on ink: the ink turns to paper and the
 accent stays. On the accent ground, a one-colour logo is used. A dark mark never sits on a dark ground. A missing

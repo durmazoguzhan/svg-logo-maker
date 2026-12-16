@@ -16,7 +16,7 @@
 .lh .lh-bar{display:none}
 .lh .lh-big{position:absolute;right:-48mm;bottom:-40mm}
 .lh.cont .lh-contname{position:absolute;right:20mm;top:20mm;color:var(--muted);letter-spacing:0.08em;
-  text-transform:uppercase;font-size:7pt}
+  font-size:7pt}
 .lh .lh-foot.slim{grid-template-columns:1fr;border-top:0}
 
 /* b: an accent bar at the head, details in the header, a large pale mark */

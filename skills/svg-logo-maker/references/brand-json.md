@@ -18,6 +18,8 @@ approved. `identity.py` and `mockup.py` read it.
   "tagline": "Small-batch coffee roasters",
   "sector": "coffee",
   "paper_standard": "iso",
+  "lang": "en",
+  "texts": {"web_nav": ["Coffee", "Visit", "Contact"], "web_button": "See the beans"},
   "palette": {"ink": "#1B1B1B", "paper": "#FAF7F2", "accent": "#C8442A", "accent2": "#E9B44C"},
   "type": {
     "display": {"family": "Fraunces", "weight": 700, "file": "/abs/path/from/fontpath.ttf"},
@@ -39,6 +41,13 @@ approved. `identity.py` and `mockup.py` read it.
 - `paper_standard`: `iso` (85 x 55 mm card, A4, DL envelope) or `us` (3.5 x 2 in
   card, Letter, #10 envelope). Infer it from the person's country; ask only if
   the identity is about to be printed and it is unclear.
+- `lang` is the language of the words printed on the kit: the sample letter, the
+  guidelines, the mockup screens. Set it to the person's language. `en` (the
+  default) and `tr` are written; `assets/identity/strings/en.json` lists every text.
+- `texts` replaces single entries of that list: the brand's own menu and button,
+  a sample letter it would really send, its names for its colours
+  (`colour_ink`, `colour_accent`). For a language without a file, write all of
+  them here; `identity.py` says how many are still English.
 - `sector` is free text; the mockup scripts map it to their scene tags and fall
   back to a general set.
 - `type.*.file` is the path `fontpath.py` prints on its last line. Without it

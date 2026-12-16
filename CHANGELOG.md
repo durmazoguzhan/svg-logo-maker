@@ -37,6 +37,13 @@ release rebuilds the run around that.
 - **Corporate identity** (`scripts/identity.py`): business card front and back
   with bleed and crop marks, letterhead, envelope, email signature, social
   images and a multi-page brand guidelines PDF, all from `brand.json`.
+- **The kit speaks the person's language.** `lang` in `brand.json` sets the
+  sample letter, the guidelines and the mockup screens to English or Turkish,
+  and `texts` replaces any single line. Before, a Turkish run copied the
+  scripts and translated them by hand.
+- **A logo placed by a `transform` stays in place on the identity pieces.** The
+  step that strips scripts from a logo also dropped `matrix(...)`, so an icon
+  drawn by Inkscape landed on top of the name. `tests/identity.sh` covers it.
 - **Photoreal mockups matched to the sector** (`scripts/mockup.py`): free PSD
   mockups from mockups-design.com, mrmockup.com and psdsuckers.com, downloaded
   at run time into a local cache and never committed. A catalogue of 100 items
