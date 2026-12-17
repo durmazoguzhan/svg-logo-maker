@@ -33,6 +33,28 @@ A=logos/sketches/r1-calm
 out=$(python3 "$S/sketches.py" check "$A");  has "$out" "ok (24 tries, 3 emblems, 0 to look at)" "a finished folder passes"
 python3 "$S/sketches.py" tries "$A" >/dev/null; [ -s "$A/tries/sheet-1.png" ] || fail "tries writes a contact sheet"
 
+# A logo that lives first as an app icon needs an emblem on every final; check finds logos/brand.json itself.
+cp logos/brand.json brand-keep.json
+python3 -c 'import json; b = json.load(open("logos/brand.json")); b["app_icon_first"] = True; json.dump(b, open("logos/brand.json", "w"))'
+if out=$(python3 "$S/sketches.py" check "$A"); then fail "an app icon's final without an emblem must fail the check"; fi
+has "$out" "final-4-emblem.svg is missing: brand.json says the logo is used first as an app icon" "the missing emblem is named"
+cp brand-keep.json logos/brand.json
+
+# A shape that nearly sits on the centre of the shape around it is pointed out; one placed far off, or a frame's
+# own fill, is not: both are drawn that way on purpose.
+cp "$A/final-2-emblem.svg" keep2.svg
+inner() {  # $1: the inner square's x offset from the box's centre, in px of 800; $2: the box's colour
+  printf '%s' "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 800 800\"><rect id=\"ground\" width=\"800\" height=\"800\" fill=\"#EEE\"/>
+<g id=\"icon\"><rect x=\"150\" y=\"150\" width=\"500\" height=\"500\" fill=\"$2\"/><rect x=\"$((300 + $1))\" y=\"300\" width=\"200\" height=\"200\" fill=\"#222\"/></g></svg>" > "$A/final-2-emblem.svg"
+}
+inner 0 "#E9B44C";   out=$(python3 "$S/sketches.py" check "$A"); hasnt "$out" "inside another" "a centred shape is left alone"
+inner 30 "#E9B44C";  out=$(python3 "$S/sketches.py" check "$A"); has "$out" "a shape inside another sits 6% right of its centre; keep it if that is meant" "a near miss is pointed out, as a choice"
+inner 100 "#E9B44C"; out=$(python3 "$S/sketches.py" check "$A"); hasnt "$out" "inside another" "a shape placed far off is taken as meant"
+printf '%s' '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800"><rect id="ground" width="800" height="800" fill="#EEE"/>
+<g id="icon"><rect x="150" y="150" width="500" height="500" fill="#222"/><rect x="190" y="230" width="420" height="380" fill="#E9B44C"/></g></svg>' > "$A/final-2-emblem.svg"
+out=$(python3 "$S/sketches.py" check "$A"); hasnt "$out" "inside another" "a frame's fill is not a shape set off its centre"
+cp keep2.svg "$A/final-2-emblem.svg"
+
 # Each fault on its own has to be caught.
 cp "$A/final-2-lockup.svg" keep.svg; rm "$A/final-2-lockup.svg"
 if out=$(python3 "$S/sketches.py" check "$A"); then fail "a missing final must fail the check"; fi
@@ -75,7 +97,7 @@ python3 "$S/sketches.py" read "$A" --out out/sketches >/dev/null   # only the fi
 cat > out/sketches/checks-1.json <<'JSON'
 {"1": {"sees": ["disc"], "logo": 4, "reading": "Facts of Polay", "letter_risk": []},
  "2": {"sees": ["disc"], "logo": 4, "reading": "FACTS\nOF PIAY", "letter_risk": [], "gaps": ["a heart"]},
- "3": {"sees": ["walking sack"], "logo": 2, "reading": "Facts of Play", "letter_risk": []},
+ "3": {"sees": ["walking sack"], "logo": 2, "reading": "FACTS OF", "letter_risk": [], "shop": "car dashboard app"},
  "4": {"reading": "Facts of Play", "letter_risk": ["a bird stands where the t is"]}}
 JSON
 out=$(python3 "$S/sketches.py" faults --brand logos/brand.json --out out/sketches)
@@ -84,6 +106,16 @@ has "$out" "walking sack" "a drawing that reads as a cartoon goes back with the 
 has "$out" "LOOK  a bird stands where the t is" "a picture in a letter's place is passed on"
 has "$out" "LOOK  the empty space shows a heart" "a shape in the gaps is passed on"
 has "$out" "2 of 4 sketches" "case, line breaks and a plain stroke for l are not spelling faults"
+hasnt "$out" 'read as "FACTS OF"' "the largest line of a name on two lines is read right"
+has "$out" "LOOK  a stranger placed it in: car dashboard app (this brand: tech)" "the reader's guess of the trade is set beside the brand's"
+python3 - "$S" <<'PY' || fail "a line of the name passes, a shape read as a letter or a broken word does not"
+import sys; sys.path.insert(0, sys.argv[1])
+from sketches import misread, right_names
+names = right_names({"name": "Facts of Play"})
+ok = ["Facts of", "of Play", "PLAY", "factsofplay"]
+bad = ["[%]Facts of Play", "Fact", "Facts Play", "FACT5 OF"]
+raise SystemExit(bool(misread([{"reading": r} for r in ok], names)) or len(misread([{"reading": r} for r in bad], names)) != len(bad))
+PY
 
 # A reader that writes two entries for one number says the same thing.
 python3 -c 'import json; c = json.load(open("out/sketches/checks-1.json")); one = c.pop("3"); c["03-emblem"] = {k: one[k] for k in ("sees", "logo")}; c["03-name"] = {"reading": one["reading"]}; json.dump(c, open("out/sketches/checks-1.json", "w"))'

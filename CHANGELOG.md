@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.0.9 — what an app icon run taught
+
+Lessons from a run that drew a phone app's launcher icon: the owner rejected 13
+of 16 sketches, and the reasons pointed at the plugin.
+
+- **An emblem on every final for an app icon.** `"app_icon_first": true` in
+  `brand.json` asks each manner for four emblems; `sketches.py check` fails a
+  folder whose final has none. Before, one sketch in four was the name alone,
+  which an app icon cannot be.
+- **The readers' guess of the trade reaches the sketcher.** The blind readers
+  always wrote which kind of business a mark looks like ("car dashboard app"
+  for a game helper), and nothing read it. `faults` now sets it beside the
+  brand's `sector`, so a mark that tells another trade's story is redrawn before
+  the sheet.
+- **A near miss of the centre is pointed out.** `check` notes a shape inside
+  another one that sits a little off that one's centre, and says to keep it if
+  that is meant. A shape placed far off counts as meant and gets no note.
+- **No colour the guide does not have.** On white and pale grey, the finalists
+  sheet darkened any colour under 3:1 within its own hue, and a brand's yellow
+  came out as a mustard olive that no guide has. Colours now stay as drawn on
+  those grounds; on another ground a colour under 3:1 takes the name's ink.
+- **A swear word is read too.** The blind readers now also look for a swear
+  word the letters and the shapes beside them spell, a bleeped one too (a star
+  in an F-word's place), in English and the customers' languages.
+- **A name on two lines is no longer marked as misread.** The readers write
+  only the largest line, and every line was compared with the whole name, so
+  every two-line logo carried a red label on the sheet. A run of the name's
+  whole words now counts as read right; a shape read as a letter still does not.
+
 ## 0.0.8 — the plugin's own guidelines as a PDF
 
 `brand/brand-guidelines.pdf` is the plugin's own identity, made by the plugin

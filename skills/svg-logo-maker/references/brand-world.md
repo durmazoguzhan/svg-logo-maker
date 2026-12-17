@@ -36,7 +36,9 @@ about chess; a coffee roaster is not a breakfast place.
 
 Put `name`, `what`, `customer` and `sector` into `logos/brand.json` too
 (`brand-json.md`): the sheet prints them, because a logo can only be judged for
-a given brand and a given customer.
+a given brand and a given customer. When the first place in `Lives on` is an app
+icon, add `"app_icon_first": true`: the person then chooses an emblem, and a
+logo that is the name alone takes a slot on the sheet they cannot use.
 
 ## 3. The brand's world
 

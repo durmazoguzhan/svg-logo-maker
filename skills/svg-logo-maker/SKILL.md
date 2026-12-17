@@ -109,6 +109,7 @@ absolute paths and **without the brand's name or sector**:
     Instructions: ${CLAUDE_SKILL_DIR}/references/check-sketches.md
     Pictures: out/sketches/read/
     Output: out/sketches/checks-1.json   (checks-2.json for the second)
+    Languages: <the languages the brand's customers read, besides English, e.g. Turkish>
 
 Without subagents, do it yourself and say so to the person: you know the name,
 so you will miss a letter that reads wrong. Then:

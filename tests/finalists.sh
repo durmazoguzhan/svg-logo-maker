@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Finalists: joining one sketch's emblem with another's lettering, the 3:1 colour rule, and what is refused.
+# Finalists: joining one sketch's emblem with another's lettering, the colour rule per ground, and what is refused.
 # Needs resvg (or rsvg-convert), Pillow and a Chromium-family browser. Writes only into a temporary folder.
 set -euo pipefail
 S="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/skills/svg-logo-maker/scripts"
@@ -21,7 +21,10 @@ def sketch(n, icon, word):
 sketch(1, '<g transform="translate(100 50) scale(.5)"><g id="icon"><rect width="600" height="600" fill="#D93A1E"/></g></g>',
        '<g id="wordmark"><rect x="500" y="600" width="600" height="80" fill="#1D1A16"/></g>')
 sketch(2, "", '<g id="wordmark"><rect x="200" y="100" width="500" height="250" fill="#0A1030"/><rect x="200" y="350" width="500" height="50" fill="#00A056"/></g>')
-Path("out/sketches/key.json").write_text(json.dumps({"1": "../../s/final-1", "2": "../../s/final-2"}))
+# 3: a yellow emblem with a dark name: under 3:1 on white, as a brand's yellow often is.
+sketch(3, '<g id="icon"><rect x="100" y="100" width="400" height="400" fill="#F5B324"/></g>',
+       '<g id="wordmark"><rect x="500" y="600" width="600" height="80" fill="#17171C"/></g>')
+Path("out/sketches/key.json").write_text(json.dumps({"1": "../../s/final-1", "2": "../../s/final-2", "3": "../../s/final-3"}))
 Path("brand.json").write_text('{"schema": 1, "name": "Two <b>"}')
 PY
 
@@ -41,11 +44,18 @@ assert ix + iw < wx, f"FAIL the emblem stands left of the name: {box}"
 assert abs(iy - wy) < 4 and abs(ih - wh) < 4, f"FAIL a name on several lines is as tall as the emblem: {box}"
 assert abs(iw - ih) < 4, f"FAIL the emblem keeps its proportions: {box}"
 one = f.Finalist("1", {1: "../../s/final-1"}, f.Path("out/sketches"))
-for g in f.GROUNDS:
-    pal = one.palette(g)
-    assert all(f.ratio(c, g) >= f.FLOOR for c in pal.values()), f"FAIL a colour under 3:1 on {g}: {pal}"
+yellow = f.Finalist("3", {3: "../../s/final-3"}, f.Path("out/sketches"))
+for fin in (one, yellow):
+    own = set(fin.light.values()) | set(fin.dark.values())
+    for g in f.GROUNDS:
+        pal = fin.palette(g)
+        # the sheet shows the brand's colours or its inks, never a shade the guide does not have
+        assert set(pal.values()) <= own, f"FAIL a colour from outside the drawing on {g}: {pal} (own: {own})"
+        if not f.neutral(g):
+            assert all(f.ratio(c, g) >= f.FLOOR for c in pal.values()), f"FAIL a colour under 3:1 on {g}: {pal}"
 assert one.palette("#FFFFFF")["mark"] == "#D93A1E", "FAIL red stays red on white"
 assert one.palette("#D93A1E")["mark"] != "#D93A1E", "FAIL red gives way on red"
+assert yellow.palette("#FFFFFF")["mark"] == "#F5B324", "FAIL a yellow stays the brand's yellow on white, not a darker shade"
 PY
 
 refuses 9 "no sketch 9" "a number that is not on the sheet"
