@@ -9,13 +9,16 @@ final-N-emblem.svg (the emblem alone on its ground).
   tries FOLDER        contact sheets of tries/*.svg, so the sketcher looks at them together.
   check FOLDER        what a script can decide about the finals: files present, no live
                       text, nothing external, group ids, an emblem that keeps its thin
-                      places at 20 mm and its detail at 32 px. Exit 1 on a FAIL; a WARN is
-                      for the sketcher to look at.
+                      places at 20 mm and its detail at 32 px, an emblem on every final
+                      when brand.json says app_icon_first. Exit 1 on a FAIL; a WARN is
+                      for the sketcher to look at, such as a shape set off the centre of
+                      the shape around it, which may well be meant.
   read FOLDERS...     numbers the finals in a shuffled order that stays the same in later
                       calls, and writes what the blind readers look at: NN-emblem.png,
                       NN-name.png (the logo as it looks 160 px wide) and NN-turned.png.
   faults              compares what the readers wrote (every checks*.json) with the brand's
-                      name and prints which sketches go back to their sketcher once, and why.
+                      name and sector and prints which sketches go back to their sketcher
+                      once, and why.
   sheet FOLDERS...    sheet.png: every sketch alone, with its name, on a product of the
                       sector and small, under its number. Nothing is ranked or left out.
 
@@ -59,6 +62,9 @@ NECK_MM = 0.75     # a thinner joint between two large parts, on an emblem print
 DETAIL_LOSS = 0.2  # share of the ink that changes when the emblem is drawn at 32 px; above it, a WARN
 RUDE_FIX, RUDE_NOTE = 3, 5  # of ten passers-by, the readers' average: goes back, and is said on the sheet
 LOGO_FLOOR = 3     # the blind reader's 1-5 "looks like a logo"; below it the sketch is redrawn once
+# A shape inside another, off that one's centre by a share of its size within this band, gets a WARN:
+# less reads as centred, more as placed on purpose (two cards side by side, a band along the top).
+OFF_CENTRE = (0.03, 0.12)
 
 
 def die(msg: str):
@@ -221,9 +227,78 @@ def local(tag) -> str:
     return tag.rsplit("}", 1)[-1] if isinstance(tag, str) else ""
 
 
+def labels(keys: np.ndarray) -> tuple[np.ndarray, int]:
+    """4-connected regions of equal key; returns the label image and the number of labels."""
+    h, w = keys.shape
+    lab = np.full((h, w), -1, dtype=np.int32)
+    n = 0
+    for y0 in range(h):
+        for x0 in range(w):
+            if lab[y0, x0] >= 0:
+                continue
+            k, stack = keys[y0, x0], [(y0, x0)]
+            lab[y0, x0] = n
+            while stack:
+                y, x = stack.pop()
+                for yy, xx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)):
+                    if 0 <= yy < h and 0 <= xx < w and lab[yy, xx] < 0 and keys[yy, xx] == k:
+                        lab[yy, xx] = n
+                        stack.append((yy, xx))
+            n += 1
+    return lab, n
+
+
+def filled(mask: np.ndarray) -> np.ndarray:
+    """The mask with everything it encloses."""
+    lab, _ = labels(np.pad(~mask, 1, constant_values=True).astype(np.int8))
+    return (lab != lab[0, 0])[1:-1, 1:-1]
+
+
+def off_centre(svg: Path, px: int = 160) -> list[tuple[float, str]]:
+    """A shape inside another one that nearly, but not quite, sits on that one's centre: how far, and which way."""
+    im = np.asarray(flat(render(svg, px, px))).astype(int)
+    keys = (im[..., 0] // 24) * 10000 + (im[..., 1] // 24) * 100 + im[..., 2] // 24
+    lab, n = labels(keys)
+    area = np.bincount(lab.ravel(), minlength=n)
+    border = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]])))
+    least, found = 0.004 * px * px, []
+    for i in range(n):
+        if area[i] < least or i in border:
+            continue
+        shape = filled(lab == i)  # an outlined shape counts with what its outline holds
+        ring = np.pad(shape, 2)
+        ring = np.logical_or.reduce([ring[2 + dy:2 + dy + px, 2 + dx:2 + dx + px]
+                                     for dy in range(-2, 3) for dx in range(-2, 3)]) & ~shape
+        near = lab[ring]
+        near = near[area[near] >= least]  # anti-aliased edge pixels form slivers of their own
+        if not len(near):
+            continue
+        around = np.bincount(near, minlength=n)
+        j = int(around.argmax())
+        if j in border or around[j] < 0.9 * around.sum():
+            continue
+        box = filled(lab == j)
+        if area[j] < 0.5 * box.sum():
+            continue  # the outer is a frame: this is its fill, not a shape placed on a field
+        (sy, sx), (by, bx) = (np.argwhere(shape).mean(0), np.argwhere(box).mean(0))
+        size = extent(box)
+        dy, dx = (sy - by) / size, (sx - bx) / size
+        if OFF_CENTRE[0] < max(abs(dy), abs(dx)) < OFF_CENTRE[1]:
+            way = ("low" if dy > 0 else "high") if abs(dy) >= abs(dx) else ("right" if dx > 0 else "left")
+            found.append((max(abs(dy), abs(dx)), way))
+    return found
+
+
+def brand_near(folder: Path) -> dict:
+    """logos/brand.json for a folder in logos/sketches/, or nothing."""
+    f = folder.resolve().parent.parent / "brand.json"
+    return load_json(f) if f.exists() else {}
+
+
 def cmd_check(a) -> int:
     folder = Path(a.folder)
     fails, warns = [], []
+    app_icon_first = bool((load_json(Path(a.brand)) if a.brand else brand_near(folder)).get("app_icon_first"))
     tries = {p.read_bytes() for p in (folder / "tries").glob("*.svg")}
     if len(tries) < a.min_tries:
         fails.append(f"tries/: {len(tries)} different drawings, at least {a.min_tries} wanted (one SVG per try)")
@@ -236,6 +311,9 @@ def cmd_check(a) -> int:
             if not f.exists():
                 if kind != "emblem":
                     fails.append(f"{f.name} is missing")
+                elif app_icon_first:
+                    fails.append(f"{f.name} is missing: brand.json says the logo is used first as an app icon, "
+                                 f"so every final has an emblem")
                 continue
             try:
                 root = ET.parse(f).getroot()
@@ -272,6 +350,9 @@ def cmd_check(a) -> int:
                              f"widen the joint or part them clearly")
             if loss > DETAIL_LOSS:
                 warns.append(f"{f.name}: {loss:.0%} of the mark changes at 32 px; look at it small and take detail away")
+            for off, way in off_centre(f):
+                warns.append(f"{f.name}: a shape inside another sits {off:.0%} {way} of its centre; "
+                             f"keep it if that is meant or looks better, centre it if not")
     for w in warns:
         print(f"  WARN {w}")
     for f in fails:
@@ -365,11 +446,23 @@ def readings(out: Path) -> dict[int, list[dict]]:
 
 
 def right_names(brand: dict) -> set[str]:
-    return {plain(brand.get("name"))} | {plain(x) for x in brand.get("also_reads") or []}
+    spelled = [str(brand.get("name") or "")] + [str(x) for x in brand.get("also_reads") or []]
+    return name_parts({plain(x) for x in spelled}, spelled)
+
+
+def name_parts(names: set[str], spelled: list[str]) -> set[str]:
+    """Each name, and every run of its whole words: a reader writes only the largest line of lettering."""
+    runs = set(names)
+    for name in spelled:
+        words = [plain(w) for w in re.split(r"[^\w]+", str(name)) if plain(w)]
+        runs |= {"".join(words[i:j]) for i in range(len(words)) for j in range(i + 1, len(words) + 1)}
+    return runs
 
 
 def misread(entries: list[dict], names: set[str]) -> list[str]:
-    return [str(c.get("reading")) for c in entries if plain(c.get("reading")) not in names]
+    """Readings that are not the name or a line of it; a shape the reader put in brackets is a misreading."""
+    return [str(c.get("reading")) for c in entries
+            if plain(c.get("reading")) not in names or "[" in str(c.get("reading"))]
 
 
 def rude(entries: list[dict]) -> tuple[float, list[str]]:
@@ -381,7 +474,8 @@ def rude(entries: list[dict]) -> tuple[float, list[str]]:
 
 def cmd_faults(a) -> int:
     out = Path(a.out)
-    names = right_names(load_json(Path(a.brand)))
+    brand = load_json(Path(a.brand))
+    names, sector = right_names(brand), str(brand.get("sector") or "").strip()
     found = readings(out) or die(f"no checks*.json in {out}; start the readers first")
     key = {int(k): v for k, v in load_json(out / "key.json").items()}
     again, by_folder = 0, {}
@@ -397,6 +491,10 @@ def cmd_faults(a) -> int:
                 for c in entries if isinstance(c.get("logo"), (int, float)) and c["logo"] < LOGO_FLOOR]
         look = said("letter_risk") + [f"like an existing logo: {x}" for x in said("resembles")]
         look += [f"the empty space shows {x}" for x in said("gaps")]
+        shops = list(dict.fromkeys(said("shop")))
+        if shops and sector:
+            look += [f"a stranger placed it in: {'; '.join(shops)} (this brand: {sector}); "
+                     f"if that is another trade, the form tells the wrong story"]
         again += bool(fix)
         if fix or look:
             folder, name = os.path.split(os.path.normpath(out / key[n]))
@@ -537,6 +635,7 @@ def main() -> int:
     s.add_argument("folder")
     s.add_argument("--min-tries", type=int, default=MIN_TRIES)
     s.add_argument("--finals", type=int, default=FINALS)
+    s.add_argument("--brand", help="brand.json (default: the one in logos/ above the folder, if any)")
     for name, text in (("read", "number the finals and write the blind reader's pictures"),
                        ("sheet", "the numbered sheet the person chooses from")):
         s = sub.add_parser(name, help=text)

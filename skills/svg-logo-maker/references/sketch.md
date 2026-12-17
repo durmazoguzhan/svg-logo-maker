@@ -78,13 +78,15 @@ curve. Outlines can start from an open-licence font (families and moves in
 ## Four finals
 
 Four different marks. Finals 1 to 3 have an emblem that also stands alone; final
-4 is the name alone, with no separate symbol. Choose colour last: two or three
+4 is the name alone, with no separate symbol. When `logos/brand.json` says
+`"app_icon_first": true`, final 4 has an emblem too: the logo lives first as an
+app icon, where a name alone is of no use. Choose colour last: two or three
 flat colours for this brand and this manner. For each N:
 
 - `final-N-sheet.svg`, viewBox `0 0 1200 800`: the whole logo on its ground.
 - `final-N-lockup.svg`: the same logo without the ground, in one dark ink,
   viewBox cropped close. Cut-outs are real holes.
-- `final-N-emblem.svg` (1 to 3), viewBox `0 0 800 800`: the emblem alone on its
+- `final-N-emblem.svg` (1 to 3, or 1 to 4 for an app icon), viewBox `0 0 800 800`: the emblem alone on its
   ground, about 70 % of the width.
 
 The ground is `<rect id="ground">`, the emblem `<g id="icon">`, the letters

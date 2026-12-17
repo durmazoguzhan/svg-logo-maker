@@ -62,8 +62,17 @@ approved. `identity.py` and `mockup.py` read it.
 - `name` is required: `identity.py` stops with a message when it is missing or empty.
   `palette.ink`, `palette.paper`, `palette.accent` and `logo.lockup` are required too.
 - `what` and `customer` are printed above the sketch sheet, in the person's
-  language. `also_reads` is an optional list of other correct readings of the
-  logo's largest line, for a name set on two lines or without its second word.
+  language. The blind readers write only the logo's largest line, so the name
+  and every run of its whole words count as read right ("Facts of" for "Facts of
+  Dungeon Rush"); a reading with a shape in square brackets never does.
+  `also_reads` is an optional list of other correct readings of that line, such
+  as an abbreviation the logo spells.
+- `sector` is also what `sketches.py faults` sets beside each reader's guess of
+  the trade, so a sketcher sees a mark that tells another trade's story.
+- `app_icon_first` is `true` when the first place in the brief's `Lives on` is an
+  app icon (a phone launcher, a desktop app). Every final then has an emblem, and
+  `sketches.py check` fails a folder where one is missing: a name alone cannot be
+  an app icon.
 - `story` is optional and prints as the guidelines' first page after the cover:
   `idea` is one sentence (120 characters), `parts` up to six parts of the
   drawing (40) with what each says (120). Each part gets its own drawing of the
