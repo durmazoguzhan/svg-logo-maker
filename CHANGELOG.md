@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.1.0 — the dark ground keeps the brand's colours
+
+0.0.9 stopped the finalists sheet from inventing shades, and on near-black that
+turned every outlined logo into one ink: an outline as dark as the ground took
+the name's light ink, met a cream part on the same ink, and the "parts would
+melt" rule replaced the whole emblem. The owner chose the fix by looking at
+renders.
+
+- **The name keeps its drawn colours on near-black**, except its main ink,
+  which turns light. A dark outline merges into the ground and the yellow
+  letters read on their own; an outline turned light rang them in white.
+- **The emblem's lost parts take the light ink** on near-black, so a beam or a
+  frame drawn in the outline colour stays visible.
+- **One ink only when nothing keeps its colour.** The emblem switches to a single
+  ink only when none of its parts keeps its own colour.
+
 ## 0.0.9 — what an app icon run taught
 
 Lessons from a run that drew a phone app's launcher icon: the owner rejected 13

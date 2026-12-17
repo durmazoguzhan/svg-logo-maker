@@ -12,9 +12,10 @@ Colours come from the sketch. To compare palettes, name them (text, mark, accent
     python3 finalists.py "30+25:name=navy,text=#0A1030,mark=#0A1030,accent=#00A056,dark-mark=#1FE08A" "30+25" ...
 
 Writes places.png, grounds.png and, for each finalist, <name>.svg and <name>-ink.svg with the groups `icon` and
-`wordmark`: the files to clean once it is chosen. On white and pale grey every colour stays as drawn. On another
-ground a colour stays while it keeps 3:1 there; otherwise that part takes the colour of the name. No shade is made
-up: the sheet shows only the brand's own colours. Needs resvg (or rsvg-convert), a Chromium-family browser and Pillow.
+`wordmark`: the files to clean once it is chosen. On white and pale grey every colour stays as drawn. On near-black
+the name keeps its drawn colours except its main ink, which turns light. Elsewhere, and in the emblem on near-black, a
+colour stays while it keeps 3:1; otherwise that part takes the colour of the name. The emblem turns into one ink only
+when none of its parts keeps its own colour. No shade is made up: the sheet shows only the brand's own colours. Needs resvg (or rsvg-convert), a Chromium-family browser and Pillow.
 """
 from __future__ import annotations
 
@@ -206,15 +207,21 @@ class Finalist:
 
     def on(self, ground: str) -> identity.Mark:
         pal = self.palette(ground)
-        marks = [pal[r] for (g, _), r in self.roles.items() if g == "icon"]
-        if len(set(marks)) < len(marks):  # parts told apart by colour would melt together
+        icon = [(c, pal[r]) for (g, c), r in self.roles.items() if g == "icon"]
+        melts = len({new for _, new in icon}) < len(icon)  # parts told apart by colour would melt together
+        if melts and all(c != new for c, new in icon):  # one ink only when no part keeps its own colour
             return self.in_ink(pal["text"])
+        dark_neutral = neutral(ground) and pal["text"] == self.dark["text"]
         root = copy.deepcopy(self.root)
         for ident in ("icon", "wordmark"):
             group = identity.find_id(root, ident)
             if group is None:
                 continue
             swap = {c: pal[r] for (g, c), r in self.roles.items() if g == ident}
+            if ident == "wordmark" and dark_neutral:
+                # near-black: the name keeps its drawn colours; an outline as dark as the ground merges into it,
+                # while one turned light would ring a yellow letter in white and make it hard to read
+                swap = {c: (new if self.roles[("wordmark", c)] == "text" else c) for c, new in swap.items()}
             new = identity.recolour(group, swap)
             group.attrib.update(new.attrib)
             group[:] = list(new)
