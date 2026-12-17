@@ -75,6 +75,31 @@ grep -q 'nothing is drawn at' "$T/x.log" || fail "a part shown where nothing is 
 story nogroup 60 '["leaf"]'
 if python3 "$S/identity.py" --brand "$T/nogroup.json" --out "$T/x" --only guidelines > "$T/x.log" 2>&1; then fail "a group the logo does not have is accepted"; fi
 
+# A logo whose parts only colour sets apart (a square on a card inside a dark outline) has no one-colour version
+# without its own one-ink drawing: painting it one colour would melt the parts into a block.
+printf '%s' '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400">
+  <g id="icon"><rect width="400" height="400" fill="#1B1B1B"/><rect x="40" y="40" width="320" height="320" fill="#C8442A"/>
+  <rect x="150" y="150" width="100" height="100" fill="#FAF7F2"/></g>
+  <g id="wordmark"><rect x="460" y="150" width="440" height="100" fill="#1B1B1B"/></g></svg>' > "$T/card.svg"
+printf '%s' '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400">
+  <g id="icon"><path id="one-ink-shape" fill-rule="evenodd" d="M0 0H400V400H0Z M40 40V360H360V40Z"/>
+  <rect x="150" y="150" width="100" height="100"/></g>
+  <g id="wordmark"><rect x="460" y="150" width="440" height="100"/></g></svg>' > "$T/card-mono.svg"
+python3 - "$T" <<'PY'
+import json, sys
+t = sys.argv[1]; b = json.load(open(f"{t}/brand.json"))
+b["logo"] = {"lockup": "card.svg"}
+json.dump(b, open(f"{t}/card.json", "w"))
+b["logo"] = {"lockup": "card.svg", "mono_dark": "card-mono.svg", "icon_mono": "card-mono.svg"}
+json.dump(b, open(f"{t}/card-mono.json", "w"))
+PY
+if python3 "$S/identity.py" --brand "$T/card.json" --out "$T/x" --only guidelines > "$T/x.log" 2>&1; then
+  fail "a logo that one colour would melt is accepted without its one-ink drawing"; fi
+grep -q 'logo.mono_dark is missing, and the lockup has parts told apart by colour alone' "$T/x.log" \
+  || fail "the missing one-ink drawing is named (got: $(tail -2 "$T/x.log"))"
+python3 "$S/identity.py" --brand "$T/card-mono.json" --out "$T/mono" --only guidelines > "$T/mono.log"
+grep -q 'one-ink-shape' "$T/mono/brand-guidelines.html" || fail "the one-colour logos are painted from the one-ink drawing"
+
 # A brand's own minimum replaces the derived one, with its reason.
 python3 - "$T" <<'PY'
 import json, sys

@@ -98,6 +98,9 @@ jobs:
       - name: The finalists stand side by side, joined and recoloured by the rule
         run: ./tests/finalists.sh
 
+      - name: The board's one-colour logos come from the one-ink drawing
+        run: ./tests/gallery.sh
+
       - name: A wordmark comes out as paths from a real font
         run: |
           S=skills/svg-logo-maker/scripts

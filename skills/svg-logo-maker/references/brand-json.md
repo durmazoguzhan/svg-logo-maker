@@ -30,7 +30,8 @@ approved. `identity.py` and `mockup.py` read it.
     "lockup_reversed": "../out/digital/final-outlined-mono-light.svg",
     "icon": "../out/digital/icon.svg",
     "icon_reversed": "...",
-    "mono_dark": "...",
+    "mono_dark": "concepts/17-mono.svg",
+    "icon_mono": "concepts/17-icon-mono.svg",
     "mono_light": "..."
   },
   "story": {
@@ -90,6 +91,13 @@ approved. `identity.py` and `mockup.py` read it.
   `legibility.sh`, then set the sizes and name that part in `why`.
 - Optional keys may be missing (`accent2`, `icon_reversed`, `mono_*`); scripts
   derive what they need and say what they derived.
+- `mono_dark` and `icon_mono` are the lockup and the icon in one ink, with real
+  holes where the colours told parts apart (a star on a card, a fill inside its
+  outline, letters inside a thick contour). Every one-colour version is painted
+  from them: on the accent, the one-ink tiles, a product that prints one colour.
+  Without them the coloured drawing is painted one colour, and `identity.py`
+  stops when that would melt a part into the part around it. In `concepts.json`
+  the same files are `files.mono` and `files.icon_mono`.
 - Contact details are placeholders until the person gives real ones. Never
   invent a real-looking phone number or address for a real company.
 
@@ -105,7 +113,8 @@ is the sketch's number. `gallery.py` and `mockup.py --concepts` read it.
   "concepts": [
     {"id": "17", "name": "17 · Arch K", "mark_type": "letterform",
      "idea": "A K whose leg is the kiln's arched firing mouth.",
-     "files": {"lockup": "concepts/17-lockup.svg", "icon": "concepts/17-icon.svg"},
+     "files": {"lockup": "concepts/17-lockup.svg", "icon": "concepts/17-icon.svg",
+               "mono": "concepts/17-mono.svg", "icon_mono": "concepts/17-icon-mono.svg"},
      "palette": {"ink": "#1B1B1B", "paper": "#FAF7F2", "accent": "#C8442A"},
      "mockups": ["../out/mockups/17/card-desk.jpg"],
      "risk": "Reads as an R at 16 px if the arch closes."}

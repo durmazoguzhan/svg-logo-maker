@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.1.1 — one-colour logos from the one-ink drawing
+
+The concept board, the mockups and the identity painted the coloured logo one
+colour wherever one colour was needed: on the accent, in the one-ink tiles, on a
+phone screen in the accent. A part that only its colour set apart (a star on a
+card, a fill inside its outline, letters inside a thick contour) melted into a
+block, and the owner saw a silhouette with no star and a name that could not be
+read.
+
+- **The one-ink drawing travels.** Step 6 cleans the one-ink version beside each
+  pick, from the sketch's `final-N-lockup.svg` or the finalist's
+  `<name>-ink.svg`, where what colour told apart is a real hole. It is
+  `files.mono` and `files.icon_mono` in `concepts.json` and `logo.mono_dark` and
+  `logo.icon_mono` in `brand.json`.
+- **Every one-colour logo is painted from it**: the board's one-ink tiles and its
+  icon on the accent, a mockup surface that takes one colour, and the identity's
+  one-colour, on-accent and reversed fallbacks.
+- **No blob without it.** `gallery.py` and `identity.py` stop, and name the file
+  to give, when a logo has parts that only colour sets apart and no one-ink
+  drawing. A logo whose colours set no part apart is painted as before.
+
 ## 0.1.0 — the dark ground keeps the brand's colours
 
 0.0.9 stopped the finalists sheet from inventing shades, and on near-black that

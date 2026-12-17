@@ -86,7 +86,9 @@ otherwise they are paper, or white where only white reaches 4.5:1.
 
 **Which logo where.** The lockup goes on light grounds. The reversed lockup goes on ink: the ink turns to paper and the
 accent stays. On the accent ground, a one-colour logo is used. A dark mark never sits on a dark ground. A missing
-`lockup_reversed`, `icon_reversed` or `mono_*` is derived by recolouring, and `NOTES.txt` says so. Large cropped marks
+`lockup_reversed`, `icon_reversed` or `mono_*` is derived by recolouring, and `NOTES.txt` says so. Every one-colour
+logo is painted from `mono_dark` and `icon_mono`, which keep the holes the colours stood for; without them the coloured
+drawing is used only when no part of it is set apart by colour alone, and `identity.py` stops otherwise. Large cropped marks
 are tonal: the mark recoloured a few percent off its ground, so it reads as texture and not as a second logo.
 
 **Print.** The PDFs carry 3 mm bleed (iso) or 0.125 in (us). Crop marks are 0.3 pt, which is above the 0.25 pt hairline
