@@ -49,6 +49,7 @@
   "space_min_word": "İsim en az 8 px / 2 mm yüksek olur; bu, 8 pt yazının büyük harf yüksekliğine yakındır.",
   "space_min_whole": "Logonun tamamı en az 8 px / 2 mm yüksek olur.",
   "space_min_line": "İsmin altındaki satır en az 6 px / 1,5 mm yüksek olur.",
+  "space_min_set": "Bu ölçüler bu logo için belirlendi.",
   "space_min_below": "Daha küçük yerde yalnız amblemi kullanın.",
 
   "colour_h": "Renk",

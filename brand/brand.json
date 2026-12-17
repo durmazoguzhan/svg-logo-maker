@@ -1,0 +1,158 @@
+{
+  "schema": 1,
+  "name": "svg-logo-maker",
+  "what": "a Claude Code plugin that designs original logos and complete brand identities",
+  "tagline": "Original logos and complete brand identities",
+  "sector": "software",
+  "paper_standard": "iso",
+  "lang": "en",
+  "texts": {
+    "colour_ink": "Navy",
+    "colour_paper": "Off-white",
+    "colour_accent": "Green",
+    "colour_accent2": "Green on dark",
+    "letter_recipient": [
+      "Recipient name",
+      "Organisation",
+      "Street and number",
+      "Postcode and city"
+    ],
+    "letter_subject": "Your new logo",
+    "letter_greeting": "Hello,",
+    "letter_body": [
+      "This letter shows the letterhead in use. The logo sits at the top left, the text column starts 25 mm from the edge, and the address in the window falls where a DL envelope shows it.",
+      "Replace this text with your own. Keep the body in the text face at 10 pt and the margins as they are."
+    ],
+    "letter_closing": "Best regards,"
+  },
+  "palette": {
+    "ink": "#0A1030",
+    "paper": "#F4F2EE",
+    "accent": "#00A056",
+    "accent2": "#1FE08A"
+  },
+  "type": {
+    "display": {
+      "family": "Lato",
+      "weight": 700
+    },
+    "text": {
+      "family": "Lato",
+      "weight": 400
+    }
+  },
+  "logo": {
+    "lockup": "logo.svg",
+    "lockup_reversed": "logo-reversed.svg",
+    "icon": "icon.svg",
+    "mono_dark": "logo-mono-dark.svg",
+    "mono_light": "logo-mono-light.svg"
+  },
+  "story": {
+    "idea": "A pen that turns pixels into a drawn line.",
+    "parts": [
+      {
+        "part": "The whole emblem",
+        "says": "A fountain pen seen head-on: something gets drawn here, by hand and on purpose.",
+        "show": [
+          "icon"
+        ]
+      },
+      {
+        "part": "Left side, three steps",
+        "says": "Pixels, where an image usually starts.",
+        "show": [
+          [
+            0,
+            0,
+            240,
+            512
+          ]
+        ]
+      },
+      {
+        "part": "Right side, one curve",
+        "says": "A vector path, where it ends: one clean line that stays sharp at any size.",
+        "show": [
+          [
+            272,
+            0,
+            240,
+            512
+          ]
+        ]
+      },
+      {
+        "part": "Eye and slit",
+        "says": "The pen's breather hole and ink channel. The line between the two sides is where one becomes the other.",
+        "empty": true,
+        "show": [
+          [
+            198,
+            84,
+            116,
+            114
+          ],
+          [
+            238,
+            190,
+            36,
+            322
+          ]
+        ]
+      },
+      {
+        "part": "Green hyphens",
+        "says": "The two hyphens of the name, as square as the steps.",
+        "show": [
+          [
+            987,
+            45,
+            54,
+            39
+          ],
+          [
+            1053,
+            236,
+            55,
+            39
+          ]
+        ]
+      },
+      {
+        "part": "Cut tops of l, m and k",
+        "says": "The emblem's curve again: the name comes from the same tool.",
+        "show": [
+          [
+            595,
+            144,
+            49,
+            176
+          ],
+          [
+            595,
+            384,
+            191,
+            128
+          ],
+          [
+            931,
+            335,
+            131,
+            177
+          ]
+        ]
+      }
+    ]
+  },
+  "contact": {
+    "web": "github.com/durmazoguzhan/svg-logo-maker"
+  },
+  "minimum": {
+    "logo_px": 96,
+    "logo_mm": 20,
+    "mark_px": 24,
+    "mark_mm": 8,
+    "why": "The slit is a sixteenth of the emblem; below 24 px it falls between two pixels and closes, so favicon-16.svg is drawn for that size."
+  }
+}

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.0.8 — the plugin's own guidelines as a PDF
+
+`brand/brand-guidelines.pdf` is the plugin's own identity, made by the plugin
+from `brand/brand.json`: the same document it delivers to any brand.
+
+- **A logo's own minimum size.** The guidelines derive the smallest sizes from
+  the drawing's proportions. `minimum` in `brand.json` sets them instead, with
+  the reason, for a thin part the rule cannot see.
+
 ## 0.0.7 — say what it makes
 
 The README, the plugin's listings and the social preview opened with how many
