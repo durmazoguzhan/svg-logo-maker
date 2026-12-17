@@ -651,7 +651,35 @@ def build_marks(b: dict) -> dict:
         icon = lockup
         note("logo.icon missing and no icon group: square pieces use the lockup")
 
-    def reversed_of(mark: Mark, key: str, what: str) -> Mark:
+    def given(key: str, like: Mark) -> Mark:
+        """A supplied file keeps its own measurement unless it shares the original's viewBox."""
+        mark = Mark(parse_svg(L[key]), b["name"])
+        if mark.vb == like.vb:
+            mark.box, mark.aspect = like.box, like.aspect
+        return mark
+
+    def one_ink(mark: Mark, key: str, what: str) -> Mark:
+        """The mark's shape for every one-colour version: its own one-ink drawing, or the coloured one when no part
+        of it is set apart by colour alone."""
+        if key in L:
+            return given(key, mark)
+        try:
+            from regions import ONE_INK_HELP, one_ink_losses
+        except ImportError:
+            note(f"logo.{key} missing and numpy is not installed: the one-colour {what} was not checked for parts "
+                 f"that only colour sets apart")
+            return mark
+        if one_ink_losses(tostring(mark.root)):
+            raise SystemExit(f"brand.json logo.{key} is missing, and the {what} has parts told apart by colour alone, "
+                             f"which one ink would melt together; {ONE_INK_HELP}")
+        return mark
+
+    def painted(shape: Mark, colour: str) -> Mark:
+        return shape.variant(_variants.monochrome(shape.root, colour), b["name"])
+
+    lock_one, icon_one = one_ink(lockup, "mono_dark", "lockup"), one_ink(icon, "icon_mono", "icon")
+
+    def reversed_of(mark: Mark, shape: Mark, key: str, what: str) -> Mark:
         if key in L:
             return Mark(parse_svg(L[key]), b["name"])
         cols = svg_colours(mark.root)
@@ -659,10 +687,10 @@ def build_marks(b: dict) -> dict:
             note(f"logo.{key} missing: derived by turning the ink ({ink}) into paper ({paper}) in the {what}")
             return mark.variant(recolour(mark.root, {ink: paper, hexof(rgb(ink)): paper}), b["name"])
         note(f"logo.{key} missing and the {what} does not use the palette ink: derived as one-colour paper")
-        return mark.variant(_variants.monochrome(mark.root, paper), b["name"])
+        return painted(shape, paper)
 
-    lockup_rev = reversed_of(lockup, "lockup_reversed", "lockup")
-    icon_rev = reversed_of(icon, "icon_reversed", "icon")
+    lockup_rev = reversed_of(lockup, lock_one, "lockup_reversed", "lockup")
+    icon_rev = reversed_of(icon, icon_one, "icon_reversed", "icon")
     # A reversed file may carry its own padding. Keep the original's measured crop only when both
     # files share one viewBox; a supplied file with another viewBox keeps its own measurement.
     for rev, orig in ((lockup_rev, lockup), (icon_rev, icon)):
@@ -676,17 +704,13 @@ def build_marks(b: dict) -> dict:
         on_accent = "#FFFFFF"
     m = {
         "lockup": lockup, "lockup_rev": lockup_rev, "icon": icon, "icon_rev": icon_rev,
-        "mono_dark": (Mark(parse_svg(L["mono_dark"]), b["name"]) if "mono_dark" in L
-                      else lockup.variant(_variants.monochrome(lock_root, ink), b["name"])),
-        "mono_light": (Mark(parse_svg(L["mono_light"]), b["name"]) if "mono_light" in L
-                       else lockup.variant(_variants.monochrome(lock_root, paper), b["name"])),
-        "lockup_on_accent": lockup.variant(_variants.monochrome(lock_root, on_accent), b["name"]),
-        "icon_on_accent": icon.variant(_variants.monochrome(icon.root, on_accent), b["name"]),
-        "icon_mono_dark": icon.variant(_variants.monochrome(icon.root, ink), b["name"]),
+        "mono_dark": lock_one if "mono_dark" in L else painted(lock_one, ink),
+        "mono_light": given("mono_light", lockup) if "mono_light" in L else painted(lock_one, paper),
+        "lockup_on_accent": painted(lock_one, on_accent),
+        "icon_on_accent": painted(icon_one, on_accent),
+        "icon_mono_dark": painted(icon_one, ink),
         "icon_in_lock": icon_in_lock, "word_in_lock": word_in_lock, "desc_in_lock": desc_in_lock,
     }
-    for k in ("mono_dark", "mono_light"):
-        m[k].box, m[k].aspect = lockup.box, lockup.aspect
     return m
 
 

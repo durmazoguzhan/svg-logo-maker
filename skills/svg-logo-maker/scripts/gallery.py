@@ -136,8 +136,13 @@ class Concept:
         self.icon = self.icon or self.lockup
         self.icon_reversed = resolve("icon_reversed")
         self.lockup_mono = resolve("mono") or resolve("mono_dark")
+        self.icon_mono = resolve("icon_mono")
         if self.lockup is None:
             errors.append(f"concept {self.id}: neither files.lockup nor files.icon resolves to a file")
+        for key, path, given in (("mono", self.lockup, self.lockup_mono), ("icon_mono", self.icon, self.icon_mono)):
+            if path is not None and given is None and melts_in_one_ink(path):
+                errors.append(f"concept {self.id}: {path.name} has parts told apart by colour alone, which {ONE_INK} "
+                              f"would melt together; {one_ink_help()}, as files.{key}")
         for path in dict.fromkeys(p for p in (self.lockup, self.icon) if p is not None):
             if css_paint(path):
                 errors.append(f"concept {self.id}: {path.name} sets colours in a <style> element, so its one-colour "
@@ -326,17 +331,35 @@ class Derived:
                 # One ink failing on the accent usually means the accent is in the
                 # mark; the standard answer is the whole mark reversed in one colour.
                 one = best_light([paper, c.palette["ink"], "#FFFFFF", "#000000"], c.accent)
-                self.files["icon_accent"] = write_svg(monochrome(icon_root, one),
+                shape = load_root(c.icon_mono) if c.icon_mono else icon_root
+                self.files["icon_accent"] = write_svg(monochrome(shape, one),
                                                       svg_dir / f"{c.id}-icon-accent.svg")
                 self.notes["icon_accent"] = "swapped_accent"
             else:
                 self.files["icon_accent"] = self.files["icon"]
 
-        for role, src in (("lockup_mono", c.lockup_mono or c.lockup), ("icon_mono", c.icon)):
-            if role == "lockup_mono" and c.lockup_mono:
-                self.files[role] = copy_normalised(src, svg_dir / f"{c.id}-lockup-mono.svg")
+        for role, given, src in (("lockup_mono", c.lockup_mono, c.lockup), ("icon_mono", c.icon_mono, c.icon)):
+            if given:
+                self.files[role] = copy_normalised(given, svg_dir / f"{c.id}-{role.replace('_', '-')}.svg")
                 continue
             self.files[role] = write_svg(mono_black(src, c.palette["ink"]), svg_dir / f"{c.id}-{role.replace('_', '-')}.svg")
+
+
+ONE_INK = "one ink"
+
+
+def melts_in_one_ink(path: Path) -> bool:
+    """True when painting the drawing one colour would lose a part only its colour set apart."""
+    try:
+        from regions import one_ink_losses
+    except ImportError:  # numpy missing: the check is skipped, as the other measurements are
+        return False
+    return bool(one_ink_losses(path.read_text(encoding="utf-8")))
+
+
+def one_ink_help() -> str:
+    from regions import ONE_INK_HELP
+    return ONE_INK_HELP
 
 
 def mono_black(src: Path, ink: str = "#000000") -> ET.Element:
@@ -868,6 +891,9 @@ def main() -> int:
     if len(set(ids)) != len(ids):
         sys.exit(f"gallery: concept ids repeat ({', '.join(ids)}); give each concept its own id.")
 
+    melting = [e for e in errors if f"which {ONE_INK} would melt" in e]
+    if melting:  # a blob in the one-ink tiles and on the accent is worse than no board
+        sys.exit("gallery: " + "\n  ".join(melting))
     svg_dir = fresh_svg_dir(out)
     derived = {c.id: Derived(c, svg_dir) for c in concepts}
     board = Board(concepts, derived, brand, t, out)

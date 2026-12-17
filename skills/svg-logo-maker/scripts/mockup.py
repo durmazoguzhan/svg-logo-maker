@@ -181,6 +181,10 @@ class Brand:
             b.files["icon"] = Path(a.icon).resolve()
         if a.lockup_reversed:
             b.files["lockup_reversed"] = Path(a.lockup_reversed).resolve()
+        if a.mono:
+            b.files["mono_dark"] = Path(a.mono).resolve()
+        if a.icon_mono:
+            b.files["icon_mono"] = Path(a.icon_mono).resolve()
         if a.palette:
             for part in a.palette.split(","):
                 if "=" in part:
@@ -303,7 +307,7 @@ class LogoSet:
         b = self.b
         src = b.files.get(kind) or b.files["lockup"]
         if prefer.startswith("mono-"):
-            return one_colour(self.r.render(src, width), on_rgb, b.palette[prefer[5:]])
+            return self.one_ink(kind, src, on_rgb, b.palette[prefer[5:]], width)
         if rel_lum(on_rgb) < 0.18:
             rev = b.files.get(f"{kind}_reversed") or (b.files.get("lockup_reversed") if kind == "lockup" else None)
             if rev is not None:
@@ -313,7 +317,14 @@ class LogoSet:
         if rel_lum(on_rgb) > 0.6 or self._readable(im, on_rgb):
             return im
         best = max((b.palette["ink"], b.palette["paper"], (255, 255, 255)), key=lambda c: contrast(on_rgb, c))
-        return one_colour(im, on_rgb, best)
+        return self.one_ink(kind, src, on_rgb, best, width)
+
+    def one_ink(self, kind: str, src: Path, on_rgb, rgb, width: int) -> Image.Image:
+        """The logo in one colour: its own one-ink drawing when given, which keeps the holes the colours stood for."""
+        shape = self.b.files.get("icon_mono" if kind == "icon" else "mono_dark")
+        if shape is not None:
+            return recolour(self.r.render(shape, width), rgb)
+        return one_colour(self.r.render(src, width), on_rgb, rgb)
 
     def _readable(self, im, on_rgb) -> bool:
         a = np.asarray(im).reshape(-1, 4)
@@ -1491,6 +1502,8 @@ def main():
     ap.add_argument("--lockup", help="lockup SVG or PNG (overrides brand.json)")
     ap.add_argument("--icon", help="icon SVG or PNG (default: the lockup)")
     ap.add_argument("--lockup-reversed", help="lockup for dark surfaces (default: the lockup in the paper colour)")
+    ap.add_argument("--mono", help="the lockup in one ink with real holes, for surfaces that take one colour")
+    ap.add_argument("--icon-mono", help="the icon in one ink with real holes, for surfaces that take one colour")
     ap.add_argument("--palette", help="ink=#..,paper=#..,accent=#.. (overrides brand.json)")
     ap.add_argument("--name", help="brand name for placeholder pieces")
     ap.add_argument("--sector", help="free-text sector, e.g. 'coffee roaster' (overrides brand.json)")
@@ -1552,6 +1565,9 @@ def run_concepts(a, cat):
         ca.icon = str((cpath.parent / files["icon"]).resolve()) if files.get("icon") else None
         ca.lockup_reversed = (str((cpath.parent / files["lockup_reversed"]).resolve())
                               if files.get("lockup_reversed") else None)
+        mono = files.get("mono") or files.get("mono_dark")
+        ca.mono = str((cpath.parent / mono).resolve()) if mono else None
+        ca.icon_mono = str((cpath.parent / files["icon_mono"]).resolve()) if files.get("icon_mono") else None
         ca.palette = ",".join(f"{k}={v}" for k, v in pal.items() if v) or a.palette
         if not ca.lockup and not ca.brand:
             print(f"  concept {c.get('id')}: no lockup file, skipped")

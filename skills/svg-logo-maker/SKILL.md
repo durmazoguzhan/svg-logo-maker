@@ -174,7 +174,11 @@ files) follow `references/craft.md` and write `logos/concepts/<number>-icon.svg`
 beside the sketch. A logo that is the name alone has no icon yet: say so,
 and draw one from a detail of its own lettering (a cut, a terminal, the way two
 letters meet), or let them choose an emblem from the sheet with `finalists.py`.
-A single letter only when the brief's `Heart` line gives it a reason. List the picks in `logos/concepts.json`
+A single letter only when the brief's `Heart` line gives it a reason. Clean the one-ink version too,
+`logos/concepts/<number>-mono.svg` and `<number>-icon-mono.svg`, from the sketch's `final-N-lockup.svg` or the
+finalist's `<name>-ink.svg`: what colour told apart is a real hole there. Every one-colour logo (on the accent, in one
+ink, on a product that prints one colour) is painted from it, and `gallery.py` and `identity.py` stop when a logo with
+parts that only colour sets apart has none. List the picks and these files in `logos/concepts.json`
 (`references/brand-json.md`), then measure:
 
     python3 ${CLAUDE_SKILL_DIR}/scripts/check.py --favicon-size 16 logos/concepts/*.svg
@@ -230,7 +234,7 @@ Tell them what the checks found and the fix you propose; fix only with their yes
 
 When it is approved, save it as `logos/final.svg` (live text is not allowed
 even here: letters are paths from `fontpath.py`) and complete
-`logos/brand.json`: palette, fonts with their files, contact details, `lang`
+`logos/brand.json`: the logo files with its one-ink versions (`mono_dark`, `icon_mono`), palette, fonts with their files, contact details, `lang`
 (the person's language), and under `texts` the words this brand would print: its
 menu, its button, a short letter it would send. Under `story` goes what the logo
 says, in the same language: the `idea` from `logos/concepts.json` in one
