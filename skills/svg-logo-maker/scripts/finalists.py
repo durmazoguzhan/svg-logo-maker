@@ -12,8 +12,9 @@ Colours come from the sketch. To compare palettes, name them (text, mark, accent
     python3 finalists.py "30+25:name=navy,text=#0A1030,mark=#0A1030,accent=#00A056,dark-mark=#1FE08A" "30+25" ...
 
 Writes places.png, grounds.png and, for each finalist, <name>.svg and <name>-ink.svg with the groups `icon` and
-`wordmark`: the files to clean once it is chosen. A colour stays on a ground while it keeps 3:1 there; otherwise that
-part takes the colour of the name. Needs resvg (or rsvg-convert), a Chromium-family browser and Pillow.
+`wordmark`: the files to clean once it is chosen. On white and pale grey every colour stays as drawn. On another
+ground a colour stays while it keeps 3:1 there; otherwise that part takes the colour of the name. No shade is made
+up: the sheet shows only the brand's own colours. Needs resvg (or rsvg-convert), a Chromium-family browser and Pillow.
 """
 from __future__ import annotations
 
@@ -57,19 +58,9 @@ ratio = identity.ratio
 
 
 def neutral(ground: str) -> bool:
-    """White, a pale grey or near-black, where a shade of the brand's colour still looks like that colour."""
+    """White, a pale grey or near-black: a ground every brand meets, whether or not it chose it."""
     _, light, sat = colorsys.rgb_to_hls(*(c / 255 for c in identity.rgb(ground)))
     return light > 0.97 or light < 0.12 or (sat < 0.2 and light > 0.8)
-
-
-def readable(colour: str, ground: str) -> str:
-    """The same hue, lighter or darker until it clears the floor."""
-    hue, light, sat = colorsys.rgb_to_hls(*(c / 255 for c in identity.rgb(colour)))
-    step = 0.02 if ratio("#FFFFFF", ground) > ratio("#000000", ground) else -0.02
-    while ratio(colour, ground) < FLOOR and 0 < light + step < 1:
-        light += step
-        colour = identity.hexof([c * 255 for c in colorsys.hls_to_rgb(hue, light, sat)])
-    return colour
 
 
 # ---------------------------------------------------------------- the drawing
@@ -206,8 +197,10 @@ class Finalist:
             tries = [c] if on_light else [self.dark.get(role), c]
             if c == self.light["text"] and not on_light:
                 tries = [self.dark.get(role)]  # it was the ink on light; on dark it follows the name
-            if neutral(ground) and c != self.light["text"]:
-                tries.append(readable(c, ground))
+            if on_light and neutral(ground):
+                out[role] = c  # white or pale grey: the brand's own colour as drawn, also under 3:1
+                continue
+            # a shade of the colour made here would be a colour the guide does not have: the ink takes its place
             out[role] = next((t for t in tries if t and ratio(t, ground) >= FLOOR), text)
         return out
 

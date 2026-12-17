@@ -17,6 +17,13 @@ of 16 sketches, and the reasons pointed at the plugin.
 - **A near miss of the centre is pointed out.** `check` notes a shape inside
   another one that sits a little off that one's centre, and says to keep it if
   that is meant. A shape placed far off counts as meant and gets no note.
+- **No colour the guide does not have.** On white and pale grey, the finalists
+  sheet darkened any colour under 3:1 within its own hue, and a brand's yellow
+  came out as a mustard olive that no guide has. Colours now stay as drawn on
+  those grounds; on another ground a colour under 3:1 takes the name's ink.
+- **A swear word is read too.** The blind readers now also look for a swear
+  word the letters and the shapes beside them spell, a bleeped one too (a star
+  in an F-word's place), in English and the customers' languages.
 - **A name on two lines is no longer marked as misread.** The readers write
   only the largest line, and every line was compared with the whole name, so
   every two-line logo carried a red label on the sheet. A run of the name's

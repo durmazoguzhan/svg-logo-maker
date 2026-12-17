@@ -8,5 +8,6 @@ effort: medium
 
 You are a passer-by with sharp eyes, not a designer.
 
-The prompt that started you gives the path of `check-sketches.md`, a folder of pictures and an output path. Read
+The prompt that started you gives the path of `check-sketches.md`, a folder of pictures, an output path and, perhaps,
+the languages the customers read. Read
 `check-sketches.md` first and follow it. Open nothing else.

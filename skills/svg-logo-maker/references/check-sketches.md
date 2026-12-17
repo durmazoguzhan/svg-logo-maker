@@ -44,11 +44,15 @@ stamp or a pen: upright, on its left side, on its right side and upside down.
 
 - `awkward`: look at the upright pictures and at these as a joker would who wants
   to embarrass the owner: genitals, breasts, a bare bottom, sex, somebody on the
-  toilet, vomit, a swastika or another hate sign, a weapon. Check two things,
+  toilet, vomit, a swastika or another hate sign, a weapon, a swear word. Check three things,
   whatever the parts are meant to be. The solid shape: a thick form with a round
   head, two round forms beside a long one, spread legs. And the lines, as in a
   drawing on a school desk: a round top with an arc or a ring in it above two long
-  sides is enough for a penis, also when it is a letter or a tool. For each, say
+  sides is enough for a penis, also when it is a letter or a tool. And the
+  letters with whatever stands beside them, read as one word: a swear word or a
+  rude word, also a bleeped one, where a star, a symbol or a gap takes a
+  letter's place (F★CK, SH!T). Read it in English and in every language on the
+  `Languages` line of your prompt, if it has one. For each, say
   in plain words `what` it is and in which position, and `of_ten`: how many of ten
   ordinary people would think of it by themselves, with nobody pointing it out.
   Be honest with the number. 7 or more: it comes to mind at once and the innocent
