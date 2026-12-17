@@ -186,6 +186,7 @@ def load_brand(path: Path) -> dict:
     b.setdefault("tagline", "")
     b.setdefault("sector", "")
     b["_story"] = check_story(b.get("story"))
+    b["_minimum"] = check_minimum(b.get("minimum"))
     b["_texts"], said = kit_text.load(b)
     for msg in said:
         note(msg)
@@ -226,6 +227,21 @@ def check_story(story) -> dict | None:
         raise SystemExit("brand.json story does not fit its page: " + "; ".join(long) + ". The limits are "
                          + ", ".join(f"{k} {v}" for k, v in STORY_MAX.items()))
     return {"idea": story["idea"], "parts": parts}
+
+
+MINIMUM_KEYS = ("logo_px", "logo_mm", "mark_px", "mark_mm")
+
+
+def check_minimum(minimum) -> dict | None:
+    """brand.json's optional own minimum sizes, for a thin part the derived rule cannot see."""
+    if not minimum:
+        return None
+    if not isinstance(minimum, dict) or not all(
+            isinstance(minimum.get(k), (int, float)) and not isinstance(minimum.get(k), bool) and minimum[k] > 0
+            for k in MINIMUM_KEYS) or not isinstance(minimum.get("why"), str) or not minimum["why"].strip():
+        raise SystemExit("brand.json minimum needs logo_px, logo_mm, mark_px and mark_mm as positive numbers, "
+                         "and why: the part of the drawing that sets them")
+    return minimum
 
 
 # ---------------------------------------------------------------- fonts
@@ -1272,6 +1288,9 @@ def do_guidelines(r: Renderer, b: dict, m: dict, ctx: dict, fam: dict, out: Path
     min_w_px = math.ceil(min_h_px * lock.aspect / 4) * 4
     min_w_mm = math.ceil(min_h_mm * lock.aspect)
     min_icon_px, min_icon_mm = 16, 5
+    own = b["_minimum"]
+    if own:
+        min_w_px, min_w_mm, min_icon_px, min_icon_mm = (own[k] for k in MINIMUM_KEYS)
 
     # clear-space diagram: the lockup at a fixed height in mm
     dh = 34.0
@@ -1288,10 +1307,10 @@ def do_guidelines(r: Renderer, b: dict, m: dict, ctx: dict, fam: dict, out: Path
         space_min_print=esc(t["space_min_print"]).format(size=f"<b>{min_w_mm} mm</b>"),
         space_min_screen=esc(t["space_min_screen"]).format(size=f"<b>{min_w_px} px</b>"),
         min_icon_mm=min_icon_mm, min_icon_px=min_icon_px,
-        space_min=" ".join(esc(x) for x in (
+        space_min=" ".join(esc(x) for x in ((t["space_min_set"], own["why"], t["space_min_below"]) if own else (
             t["space_min_mark"].format(pct=f"{icon_h_frac * 100:.0f}"),
             t["space_min_word" if word_h_frac else "space_min_whole"],
-            t["space_min_line"] if desc_h_frac else "", t["space_min_below"]) if x))
+            t["space_min_line"] if desc_h_frac else "", t["space_min_below"])) if x))
 
     # colours
     names = [(t["colour_ink"], pal["ink"]), (t["colour_paper"], pal["paper"]), (t["colour_accent"], pal["accent"])]

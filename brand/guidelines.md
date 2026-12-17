@@ -46,7 +46,7 @@ between two pixels, so `favicon-16.svg` puts it on one and drops a step.
 
 ## Clear space
 
-A quarter of the emblem's width on every side.
+Half the emblem's height on every side.
 
 ## Colour
 
@@ -105,6 +105,14 @@ and the plugin listings stay navy and green.
     for s in 16 24; do resvg --width $s brand/favicon-16.svg /tmp/fav-$s.png; done
     for s in 32 48 64 128 256; do resvg --width $s brand/favicon.svg /tmp/fav-$s.png; done
     convert /tmp/fav-{16,24,32,48,64,128,256}.png brand/favicon.ico
+
+The PDF, from the repository root (the mockups need a few minutes and psd-tools):
+
+    out=$(mktemp -d)
+    python3 $S/identity.py --brand brand/brand.json --out "$out/identity"
+    python3 $S/mockup.py   --brand brand/brand.json --identity-dir "$out/identity" --allow-download --out "$out/mockups" --count 6
+    python3 $S/identity.py --brand brand/brand.json --out "$out/identity" --only guidelines
+    cp "$out/identity/brand-guidelines.pdf" brand/
 
 Then check:
 

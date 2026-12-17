@@ -49,6 +49,7 @@
   "space_min_word": "The wordmark stays at least 8 px / 2 mm tall, about the cap height of 8 pt type.",
   "space_min_whole": "The whole logo stays at least 8 px / 2 mm tall.",
   "space_min_line": "The line under the name stays at least 6 px / 1.5 mm tall.",
+  "space_min_set": "These sizes were set for this logo.",
   "space_min_below": "Below these sizes, use the mark alone.",
 
   "colour_h": "Colour",

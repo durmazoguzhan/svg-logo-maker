@@ -75,6 +75,17 @@ grep -q 'nothing is drawn at' "$T/x.log" || fail "a part shown where nothing is 
 story nogroup 60 '["leaf"]'
 if python3 "$S/identity.py" --brand "$T/nogroup.json" --out "$T/x" --only guidelines > "$T/x.log" 2>&1; then fail "a group the logo does not have is accepted"; fi
 
+# A brand's own minimum replaces the derived one, with its reason.
+python3 - "$T" <<'PY'
+import json, sys
+b = json.load(open(f"{sys.argv[1]}/brand.json"))
+b["minimum"] = {"logo_px": 96, "logo_mm": 20, "mark_px": 24, "mark_mm": 8, "why": "The slit closes below 24 px."}
+json.dump(b, open(f"{sys.argv[1]}/small.json", "w"))
+PY
+python3 "$S/identity.py" --brand "$T/small.json" --out "$T/small" --only guidelines > "$T/small.log"
+grep -q '<b>96 px</b>' "$T/small/brand-guidelines.html" && grep -q 'The slit closes below 24 px' "$T/small/brand-guidelines.html" \
+  || fail "a brand's own minimum size is not used"
+
 # a file, not stdin: pyenv.ensure may start the script again in the private environment
 cat > "$T/look.py" <<'PY'
 import sys

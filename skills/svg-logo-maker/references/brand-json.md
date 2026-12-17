@@ -75,6 +75,10 @@ approved. `identity.py` and `mockup.py` read it.
   accent behind the logo, so keep them inside the shape that surrounds the hole.
   `identity.py` stops when a text is too long or when nothing is drawn at a
   place. Only meanings the drawing has; without `story` there is no such page.
+- `minimum` is optional: `logo_px`, `logo_mm`, `mark_px`, `mark_mm` and `why`.
+  The guidelines derive the smallest sizes from the drawing's proportions; a thin
+  part (a slit, a counter, a fine line) can need more. Measure it with
+  `legibility.sh`, then set the sizes and name that part in `why`.
 - Optional keys may be missing (`accent2`, `icon_reversed`, `mono_*`); scripts
   derive what they need and say what they derived.
 - Contact details are placeholders until the person gives real ones. Never
