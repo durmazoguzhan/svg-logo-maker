@@ -24,7 +24,13 @@ sketch(2, "", '<g id="wordmark"><rect x="200" y="100" width="500" height="250" f
 # 3: a yellow emblem with a dark name: under 3:1 on white, as a brand's yellow often is.
 sketch(3, '<g id="icon"><rect x="100" y="100" width="400" height="400" fill="#F5B324"/></g>',
        '<g id="wordmark"><rect x="500" y="600" width="600" height="80" fill="#17171C"/></g>')
-Path("out/sketches/key.json").write_text(json.dumps({"1": "../../s/final-1", "2": "../../s/final-2", "3": "../../s/final-3"}))
+# 4: a yellow card and a yellow name, both outlined in near-black, with cream details: the near-black outline
+# vanishes on a dark ground, and on the emblem it would fall onto the same light ink as the cream.
+sketch(4, '<g id="icon"><rect x="100" y="100" width="420" height="420" fill="#17171C"/><rect x="130" y="130" width="360" height="360" fill="#F5B324"/>'
+          '<rect x="200" y="200" width="60" height="60" fill="#FFF1D4"/></g>',
+       '<g id="wordmark"><rect x="500" y="620" width="600" height="120" fill="#FFF1D4"/>'
+       '<rect x="500" y="520" width="300" height="90" fill="#17171C"/><rect x="510" y="530" width="280" height="70" fill="#F5B324"/></g>')
+Path("out/sketches/key.json").write_text(json.dumps({str(n): f"../../s/final-{n}" for n in (1, 2, 3, 4)}))
 Path("brand.json").write_text('{"schema": 1, "name": "Two <b>"}')
 PY
 
@@ -56,6 +62,11 @@ for fin in (one, yellow):
 assert one.palette("#FFFFFF")["mark"] == "#D93A1E", "FAIL red stays red on white"
 assert one.palette("#D93A1E")["mark"] != "#D93A1E", "FAIL red gives way on red"
 assert yellow.palette("#FFFFFF")["mark"] == "#F5B324", "FAIL a yellow stays the brand's yellow on white, not a darker shade"
+outlined = f.Finalist("4", {4: "../../s/final-4"}, f.Path("out/sketches")).on(f.NIGHT)
+inks = {g: {c.upper() for c in identity.svg_colours(identity.find_id(outlined.root, g))} for g in ("icon", "wordmark")}
+assert "#F5B324" in inks["icon"], f"FAIL the emblem keeps its yellow on near-black, not one ink: {inks}"
+assert "#17171C" not in inks["icon"], f"FAIL an emblem part lost on near-black takes the light ink: {inks}"
+assert {"#17171C", "#F5B324"} <= inks["wordmark"], f"FAIL the name keeps its drawn colours on near-black, outline included: {inks}"
 PY
 
 refuses 9 "no sketch 9" "a number that is not on the sheet"
