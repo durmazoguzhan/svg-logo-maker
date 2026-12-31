@@ -125,7 +125,9 @@ is the sketch's number. `gallery.py` and `mockup.py --concepts` read it.
 ## out/sketches/checks-1.json, checks-2.json
 
 Written in step 4 by the two blind readers, one entry per sketch number;
-`sketches.py faults` and `sketches.py sheet` read both. `check-sketches.md` says what each field
+`sketches.py faults`, `sheet` and `seen` read both. `sketches.py read` first copies
+those already there into `out/sketches/earlier/`, so `seen` still finds a number
+the latest readers were not shown. `check-sketches.md` says what each field
 holds. `out/sketches/key.json`, written by `sketches.py read`, maps each number
 to its files (`…/final-2` stands for `final-2-sheet.svg` and the others).
 
