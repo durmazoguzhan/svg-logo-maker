@@ -27,8 +27,9 @@ angle as in CSS (90, the default, runs left to right; 180 top to bottom), laid o
 
 `--dark` gives the colours the same parts take on near-black. Without it, on near-black and on any coloured ground a
 colour stays only while it keeps 3:1 against the ground and otherwise takes the name's colour, which turns light on a
-dark ground: no shade is made up. `--of 26` makes a variant of 26 (26a, 26b); `--lockup` sets a variant on another
-drawing (a letter with a cut, for instance). `sheet` writes out/colourways/sheet.png with every colourway still in on
+dark ground. In a gradient only the stops under 3:1 change, each to the nearest colour of the colourway (or the ink)
+that keeps 3:1; with no stop left, the part takes the name's colour. No shade is made up. `--of 26` makes a variant
+of 26 (26a, 26b); `--lockup` sets a variant on another drawing (a letter with a cut, for instance). `sheet` writes out/colourways/sheet.png with every colourway still in on
 white, on near-black and small, and <number>.svg and <number>-dark.svg. `grounds` sets one to four colourways on twelve
 grounds and on their own colours. Needs resvg (or rsvg-convert) and a Chromium-family browser.
 """
@@ -223,10 +224,10 @@ class Colourway:
         self.light, self.dark = light, dark
         self._uid = 0
 
-    def colours(self) -> list[str]:
-        """The colours the colourway names, in order, without the ink."""
+    def colours(self, dark: bool = False) -> list[str]:
+        """The colours the colourway names, in order, without the ink; with `dark`, its near-black colours too."""
         out = []
-        for _, paint in self.light:
+        for _, paint in self.light + (self.dark if dark else []):
             for c in stops(paint, self.ink):
                 if c != self.ink and c not in out:
                     out.append(c)
@@ -274,18 +275,30 @@ class Colourway:
         if not on_light and self.dark:
             root = self.painted(self.dark, root)
         before = {}
-        gradients = {g.get("id"): [s.get("stop-color") for s in g.iter() if local(s) == "stop"]
-                     for g in root.iter() if local(g) == "linearGradient"}
+        stops = {g.get("id"): [s for s in g.iter() if local(s) == "stop"]
+                 for g in root.iter() if local(g) == "linearGradient"}
+        keeps = lambda c: c.startswith("#") and identity.ratio(c, ground) >= finalists.FLOOR
+        # what a failing gradient stop may become: the colourway's own colours and the ink, never a shade made here
+        pool = [c for c in self.colours(dark=not on_light) + [text] if keeps(c)]
         parents = {c: p for p in root.iter() for c in p}
         for el in root.iter():
             if local(el) not in LEAVES or el.get("display") == "none":
                 continue
             fill = own_fill(el, parents)
             ref = re.match(r"url\(#([^)]+)\)", fill)
-            cols = gradients.get(ref.group(1), []) if ref else [fill]
+            cols = [s.get("stop-color").upper() for s in stops.get(ref.group(1), [])] if ref else [fill]
             before[el] = tuple(cols)  # two parts painted by one gradient count as one colour
             is_ink = all(c.upper() == self.ink.upper() for c in cols)  # the name's ink follows the ground, whatever it measures
-            if not is_ink and all(c.startswith("#") and identity.ratio(c, ground) >= finalists.FLOOR for c in cols):
+            if not is_ink and all(keeps(c) for c in cols):
+                continue
+            if ref and not is_ink and any(keeps(c) for c in cols):
+                # only the stops under 3:1 change, so the part keeps the brand's colour where the ground allows it
+                for st, c in zip(stops[ref.group(1)], cols):
+                    if not keeps(c):
+                        st.set("stop-color", min(pool, key=lambda p: distance(p, c)))
+                left = {st.get("stop-color").upper() for st in stops[ref.group(1)]}
+                if len(left) == 1:
+                    el.set("fill", left.pop())
                 continue
             el.set("fill", text)
         look = []
@@ -296,6 +309,10 @@ class Colourway:
                 look.append(f"{self.label}: on {ground} the emblem's parts take one colour; give it --dark colours "
                             "or draw a one-ink version with real gaps")
         return root, look
+
+
+def distance(a: str, b: str) -> int:
+    return sum((x - y) ** 2 for x, y in zip(identity.rgb(a), identity.rgb(b)))
 
 
 def own_fill(el: ET.Element, parents: dict) -> str:
@@ -391,6 +408,11 @@ def cmd_sheet(a) -> int:
         looks += look
         (a.out / f"{label}.svg").write_text(identity.tostring(light) + "\n", encoding="utf-8")
         (a.out / f"{label}-dark.svg").write_text(identity.tostring(dark) + "\n", encoding="utf-8")
+        flat = a.out / f"{label}-flat.svg"
+        if identity.has_gradient(light):  # print cannot carry a gradient: the flat master stands beside it
+            flat.write_text(identity.tostring(identity.flat(light)) + "\n", encoding="utf-8")
+        elif flat.exists():
+            flat.unlink()
         lm, dm = mark(light, label), mark(dark, label)
         icon = mark(identity.only_group(light, "icon"), label)
         small = (f'{finalists.fitted(lm, 150, 26)}<span>{finalists.fitted(icon, 32, 32)}</span>'
@@ -457,8 +479,9 @@ def cmd_pick(a) -> int:
     r = Round(a.round, "numbers", TOOL)
     label = r.pick(a.label)
     r.save()
+    flat = a.out / f"{label}-flat.svg"
     print(f"picked {label}; the others are dropped. The next iteration starts from {a.out / (label + '.svg')} "
-          f"and {label}-dark.svg")
+          f"and {label}-dark.svg" + (f"; {flat.name} is its flat master for print (logo.lockup_flat)" if flat.exists() else ""))
     return 0
 
 
