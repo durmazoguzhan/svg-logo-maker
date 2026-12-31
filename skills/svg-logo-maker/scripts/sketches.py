@@ -21,12 +21,15 @@ final-N-emblem.svg (the emblem alone on its ground).
                       once, and why.
   sheet FOLDERS...    sheet.png: every sketch alone, with its name, on a product of the
                       sector and small, under its number. Nothing is ranked or left out.
+  seen NUMBERS...     what the readers saw in those numbers (sees and gaps), for whoever
+                      writes the story of the chosen logo.
 
     python3 sketches.py tries logos/sketches/r1-quiet
     python3 sketches.py check logos/sketches/r1-quiet
     python3 sketches.py read  logos/sketches/r1-*  --out out/sketches
     python3 sketches.py faults --brand logos/brand.json --out out/sketches
     python3 sketches.py sheet logos/sketches/r1-*  --brand logos/brand.json --out out/sketches --allow-download
+    python3 sketches.py seen  17 --out out/sketches
 
 Needs resvg (or rsvg-convert, Inkscape), Pillow and numpy.
 """
@@ -347,8 +350,24 @@ def part(stem: Path, kind: str) -> Path:
     return stem.with_name(f"{stem.name}-{kind}.svg")
 
 
+def rounds(out: Path) -> list[Path]:
+    """The copies of earlier readers' notes, oldest first."""
+    return sorted((out / "earlier").glob("*"), key=lambda p: int(p.name))
+
+
+def keep_notes(out: Path) -> None:
+    """The next readers write over checks*.json, and may be shown other numbers: keep what these ones wrote."""
+    if notes := list(out.glob("checks*.json")):
+        kept = rounds(out)
+        new = out / "earlier" / str(int(kept[-1].name) + 1 if kept else 1)
+        new.mkdir(parents=True)
+        for f in notes:
+            shutil.copy2(f, new / f.name)
+
+
 def cmd_read(a) -> int:
     out = Path(a.out)
+    keep_notes(out)
     items = numbered(a.folders, out, a.seed)
     pics = out / "read"
     pics.mkdir(parents=True, exist_ok=True)
@@ -386,14 +405,20 @@ def as_list(v) -> list[str]:
     return [str(x) for x in (v if isinstance(v, list) else [v] if v else []) if str(x).strip()]
 
 
+def one_reader(f: Path) -> dict[int, dict]:
+    """number -> what the reader of one checks*.json wrote about it."""
+    checks: dict[int, dict] = {}
+    for n, c in load_json(f).items():  # a reader may write "17-emblem" and "17-name" as two entries
+        checks.setdefault(int(str(n).split("-")[0]), {}).update({q: v for q, v in c.items() if v not in (None, "", [])})
+    return checks
+
+
 def readings(out: Path) -> dict[int, list[dict]]:
     """number -> what each reader wrote about it, from every checks*.json."""
     asked = [int(x.split("-")[0]) for x in (out / "read" / "list.txt").read_text().split()]
     found: dict[int, list[dict]] = {}
     for f in sorted(out.glob("checks*.json")):
-        checks: dict[int, dict] = {}
-        for n, c in load_json(f).items():  # a reader may write "17-emblem" and "17-name" as two entries
-            checks.setdefault(int(str(n).split("-")[0]), {}).update({q: v for q, v in c.items() if v not in (None, "", [])})
+        checks = one_reader(f)
         unread = sorted(set(asked) - set(checks))
         if unread:
             die(f"{f.name} has no entry for {', '.join(map(str, unread))}; have the reader finish them")
@@ -429,6 +454,11 @@ def rude(entries: list[dict]) -> tuple[float, list[str]]:
     return sum(worst) / max(1, len(worst)), [str(x.get("what")) for s in seen for x in s]
 
 
+def all_named_rude(entries: list[dict]) -> bool:
+    """Every reader saw something embarrassing by themselves, however few others they think would."""
+    return bool(entries) and all(any(isinstance(x, dict) for x in c.get("awkward") or []) for c in entries)
+
+
 def cmd_faults(a) -> int:
     out = Path(a.out)
     brand = load_json(Path(a.brand))
@@ -460,6 +490,24 @@ def cmd_faults(a) -> int:
     for folder, rows in sorted(by_folder.items()):
         print("\n".join([folder] + rows))
     print(f"{again} of {len(found)} sketches go back to their sketcher once")
+    return 0
+
+
+# ---------------------------------------------------------------- what was seen, for the story
+
+def cmd_seen(a) -> int:
+    out = Path(a.out)
+    newest_first = [[(f.name, one_reader(f)) for f in sorted(d.glob("checks*.json"))]
+                    for d in [out] + rounds(out)[::-1]]
+    for n in a.numbers:
+        notes = next((r for r in newest_first if any(n in checks for _, checks in r)), None)
+        if notes is None:
+            die(f"no reader's notes for {n} in {out}")
+        print(n)
+        for name, checks in notes:
+            for field in ("sees", "gaps"):
+                if said := as_list(checks.get(n, {}).get(field)):
+                    print(f"  {name} {field}: {', '.join(said)}")
     return 0
 
 
@@ -553,7 +601,10 @@ def cmd_sheet(a) -> int:
         d.text((x, y + 4), str(n), fill="black", font=f_num)
         wrong = misread(found.get(n, []), names)
         notes = [t["sketch_reads"].format(reading=wrong[0])] if wrong else []
-        notes += [t["sketch_awkward"]] if rude(found.get(n, []))[0] >= RUDE_NOTE else []
+        of_ten, what = rude(found.get(n, []))
+        if of_ten >= RUDE_NOTE or all_named_rude(found.get(n, [])):
+            notes.append(t["sketch_awkward"])
+            print(f"  {n} carries the rude label: {'; '.join(dict.fromkeys(what))}")
         if notes:
             d.text((x + 64, y + 9), " · ".join(notes), fill="#B3261E", font=f_text)
         y += head
@@ -608,8 +659,12 @@ def main() -> int:
     s = sub.add_parser("faults", help="which sketches go back once, from the readers' checks*.json")
     s.add_argument("--brand", default="logos/brand.json")
     s.add_argument("--out", default="out/sketches")
+    s = sub.add_parser("seen", help="what the readers saw in a number, for its story")
+    s.add_argument("numbers", nargs="+", type=int)
+    s.add_argument("--out", default="out/sketches")
     a = ap.parse_args()
-    return {"tries": cmd_tries, "check": cmd_check, "read": cmd_read, "faults": cmd_faults, "sheet": cmd_sheet}[a.cmd](a)
+    return {"tries": cmd_tries, "check": cmd_check, "read": cmd_read, "faults": cmd_faults, "sheet": cmd_sheet,
+            "seen": cmd_seen}[a.cmd](a)
 
 
 if __name__ == "__main__":

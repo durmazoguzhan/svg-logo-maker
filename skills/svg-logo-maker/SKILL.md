@@ -120,7 +120,8 @@ prints per folder what to FIX and what to LOOK at. Send each sketcher its lines
 once (SendMessage to the same agent, or a new one with the folder and the lines).
 Afterwards run `check` and `read` again and have two new checkers read the
 pictures again. One round; what is left is shown as it is, and the sheet says at its
-number when a name is still misread or when something rude still comes to mind.
+number when a name is still misread, or when something rude still comes to mind:
+on average to at least five of ten, or to every reader at all.
 Tell the person in plain words what it is: they decide, but they must know.
 
 ## 5. Choose
@@ -241,8 +242,16 @@ says, in the same language: the `idea` from `logos/concepts.json` in one
 sentence, then which part of the drawing says what and where it is (`show`).
 Take a part's meaning from the approved drawing, the sketcher's `notes.md` and
 what the person said; a part drawn for its form alone, or only in the manner's
-style, is left out, and a mark without an idea gets no `story`. Read it to the
-person with the final logo, so they can correct it.
+style, is left out, and a mark without an idea gets no `story`. Before writing
+it, read what strangers saw in the chosen sketch (two numbers for an emblem
+joined to another's lettering):
+
+    python3 ${CLAUDE_SKILL_DIR}/scripts/sketches.py seen <number> --out out/sketches
+
+A thing they saw that is still in the approved drawing either gets its meaning
+in the story, or you tell the person and, with their yes, change the drawing so
+it is gone. Never invent a meaning the drawing does not have. Read the story to
+the person with the final logo, so they can correct it.
 
 ## 7. Deliver
 

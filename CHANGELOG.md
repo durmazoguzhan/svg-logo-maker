@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.2 — a varnished card, GitHub's preview, the logo in the product
+## 0.1.3 — a varnished card, GitHub's preview, the logo in the product
 
 Three things a run did by hand now come with the kit.
 
@@ -20,6 +20,26 @@ Three things a run did by hand now come with the kit.
   the name written as text where a logo could stand, and the allowlists that
   decide what ships. It only reads. `references/product-repo.md` says which
   delivered file goes where and what stays outside the repository.
+||||||| d01883a
+
+## 0.1.2 — what the blind readers saw reaches the person
+
+In one run the owner struck out a sketch for a rude shape when it was turned.
+Both blind readers had already written that reading, but they gave it 1 and 5 of
+ten, and the sheet labels a number only from an average of five. In the same run
+all the readers saw an eye in the chosen mark, and its story did not mention one.
+
+- **Every reader is enough for the label.** The sheet also labels a number when
+  every reader named something embarrassing in it, whatever the scores, and
+  `sketches.py sheet` prints what they named. When a sketch goes back to its
+  sketcher is unchanged.
+- **The story is written beside the readers' notes.** `sketches.py seen <number>`
+  prints what each reader saw in it and in its empty space, and step 6 runs it
+  before the story: a thing they saw gets its meaning in the story, or the
+  drawing is changed, with the person's yes, so it is gone.
+- **Notes outlive the next readers.** `sketches.py read` first copies the
+  `checks*.json` already there into `out/sketches/earlier/`, so a number from an
+  earlier round is still found after a variation round.
 
 ## 0.1.1 — one-colour logos from the one-ink drawing
 
