@@ -45,9 +45,35 @@ has 'site/.dockerignore  [.dockerignore allowlist]' "an allowlist that decides w
 has 'Social preview' "the places outside the repository are not listed"
 if grep -q node_modules "$T/out.txt"; then fail "an ignored folder is read"; fi
 
+# A link to a file outside the repository is not followed, and the repository's own git config runs nothing.
+printf '%s\n' '<meta property="og:image" content="https://outside.example/secret.png">' > "$T/outside.html"
+ln -s "$T/outside.html" "$P/site/linked.html"
+mkdir -p "$T/linkdir" && cp "$T/outside.html" "$T/linkdir/page.html" && ln -s "$T/linkdir" "$P/site/linkdir"
+printf '#!/bin/sh\ntouch "%s/ran"\n' "$T" > "$T/hook.sh" && chmod +x "$T/hook.sh"
+git -C "$P" config core.fsmonitor "$T/hook.sh"
+python3 "$L" "$P" > "$T/out2.txt"
+if grep -q outside.example "$T/out2.txt"; then fail "a symlink out of the repository is read"; fi
+[ ! -e "$T/ran" ] || fail "the repository's git config ran a command"
+git -C "$P" config --unset core.fsmonitor
+# Neither listing walks into a linked folder today; read_text refuses a path through one on its own too.
+python3 - "$L" "$P" <<'PY'
+import importlib.util, sys
+from pathlib import Path
+spec = importlib.util.spec_from_file_location("logo_places", sys.argv[1]); lp = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(lp)
+root = Path(sys.argv[2]).resolve()
+if lp.read_text(root, root / "site/linkdir/page.html") is not None: sys.exit("FAIL a file through a linked folder is read")
+if lp.read_text(root, root / "site/index.html") is None: sys.exit("FAIL a plain file is refused")
+PY
+rm "$P/site/linked.html" "$P/site/linkdir"
+
 # Without git it walks the folder and still leaves build folders out.
 cp -r "$P" "$T/plain" && rm -rf "$T/plain/.git"
 python3 "$L" "$T/plain" --json > "$T/plain.json"
+mkfifo "$T/plain/site/pipe.html"
+python3 -c "print('<meta property=\"og:image\" content=\"big\">' + ' ' * 2100000)" > "$T/plain/site/big.html"
+timeout 30 python3 "$L" "$T/plain" --json > "$T/plain.json" || fail "a named pipe in the folder stops the lister"
+grep -q '"text": "<meta property=\\"og:image\\" content=\\"big' "$T/plain.json" && fail "a file over the size cap is read"
 python3 - "$T/plain.json" <<'PY'
 import json, sys
 d = json.load(open(sys.argv[1]))

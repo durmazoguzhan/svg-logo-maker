@@ -28,6 +28,7 @@ import argparse
 import json
 import os
 import re
+import stat
 import subprocess
 import sys
 from pathlib import Path
@@ -91,9 +92,12 @@ OUTSIDE = [
 
 def tracked(root: Path) -> list[str]:
     """Paths relative to root: git's tracked files when root is in a git work tree, else a walk without build folders."""
+    # A repository's own config can name commands git runs (core.fsmonitor, hooks): switch them off for this call.
+    cmd = ["git", "-c", "core.fsmonitor=false", "-c", f"core.hooksPath={os.devnull}", "-C", str(root),
+           "ls-files", "-z", "--cached", "--others", "--exclude-standard"]
     try:
-        out = subprocess.run(["git", "-C", str(root), "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
-                             capture_output=True, timeout=60, check=True).stdout
+        out = subprocess.run(cmd, capture_output=True, timeout=60, check=True,
+                             env=dict(os.environ, GIT_OPTIONAL_LOCKS="0")).stdout
         return sorted(p for p in out.decode("utf-8", "replace").split("\0") if p)
     except (OSError, subprocess.SubprocessError):
         pass
@@ -104,12 +108,16 @@ def tracked(root: Path) -> list[str]:
     return sorted(p.replace(os.sep, "/") for p in found)
 
 
-def read_text(path: Path) -> list[str] | None:
+def read_text(root: Path, path: Path) -> list[str] | None:
+    """The file's lines, or None for a link, a special file, a path that leads out of root, or a file over MAX_BYTES."""
     try:
-        if path.stat().st_size > MAX_BYTES:
+        if not stat.S_ISREG(os.lstat(path).st_mode) or not path.resolve().is_relative_to(root):
             return None
-        data = path.read_bytes()
+        with open(path, "rb") as f:
+            data = f.read(MAX_BYTES + 1)
     except OSError:
+        return None
+    if len(data) > MAX_BYTES:
         return None
     if b"\0" in data[:4096]:
         return None
@@ -135,7 +143,7 @@ def scan(root: Path, name: str | None) -> dict:
         base = rel.rsplit("/", 1)[-1]
         for kind, rx in FILE_KINDS:
             if rx.match(base) and not (kind == "web manifest" and base.lower() == "manifest.json"
-                                        and not _has_icons(root / rel)):
+                                        and not _has_icons(root, root / rel)):
                 if kind == "icon file" and re.search(r"(?:^|/)app/", rel):
                     kind = "Next.js app icon"
                 result["files"].append({"path": rel, "kind": kind})
@@ -146,7 +154,7 @@ def scan(root: Path, name: str | None) -> dict:
                     result["files"].append({"path": rel, "kind": kind})
                     break
         if base == ".dockerignore":
-            lines = read_text(root / rel) or []
+            lines = read_text(root, root / rel) or []
             allow = [ln.strip() for ln in lines if ln.strip().startswith("!")]
             if allow:
                 result["ship"].append({"path": rel, "line": 0, "kind": ".dockerignore allowlist",
@@ -155,7 +163,7 @@ def scan(root: Path, name: str | None) -> dict:
         ext = os.path.splitext(base)[1].lower()
         if ext not in TEXT_EXT:
             continue
-        lines = read_text(root / rel)
+        lines = read_text(root, root / rel)
         if lines is None:
             continue
         if base.lower().startswith("readme") and ext == ".md":
@@ -178,8 +186,8 @@ def scan(root: Path, name: str | None) -> dict:
     return result
 
 
-def _has_icons(path: Path) -> bool:
-    lines = read_text(path)
+def _has_icons(root: Path, path: Path) -> bool:
+    lines = read_text(root, path)
     return bool(lines) and any('"icons"' in ln for ln in lines)
 
 
