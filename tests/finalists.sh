@@ -67,6 +67,9 @@ inks = {g: {c.upper() for c in identity.svg_colours(identity.find_id(outlined.ro
 assert "#F5B324" in inks["icon"], f"FAIL the emblem keeps its yellow on near-black, not one ink: {inks}"
 assert "#17171C" not in inks["icon"], f"FAIL an emblem part lost on near-black takes the light ink: {inks}"
 assert {"#17171C", "#F5B324"} <= inks["wordmark"], f"FAIL the name keeps its drawn colours on near-black, outline included: {inks}"
+# a second colour of the emblem takes its own colour for dark grounds, as the first does
+second = f.Finalist("4:dark-mark2=#8562FF", {4: "../../s/final-4"}, f.Path("out/sketches"))
+assert second.palette(f.NIGHT)["mark2"] == "#8562FF", f"FAIL dark-mark2 sets the second emblem colour on dark: {second.palette(f.NIGHT)}"
 PY
 
 refuses 9 "no sketch 9" "a number that is not on the sheet"
