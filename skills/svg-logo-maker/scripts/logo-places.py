@@ -92,12 +92,14 @@ OUTSIDE = [
 
 def tracked(root: Path) -> list[str]:
     """Paths relative to root: git's tracked files when root is in a git work tree, else a walk without build folders."""
-    # A repository's own config can name commands git runs (core.fsmonitor, hooks): switch them off for this call.
+    # A repository's own config can name commands git runs (core.fsmonitor, hooks), and a partial clone can fetch
+    # missing objects from its remote: switch both off for this call.
     cmd = ["git", "-c", "core.fsmonitor=false", "-c", f"core.hooksPath={os.devnull}", "-C", str(root),
            "ls-files", "-z", "--cached", "--others", "--exclude-standard"]
     try:
         out = subprocess.run(cmd, capture_output=True, timeout=60, check=True,
-                             env=dict(os.environ, GIT_OPTIONAL_LOCKS="0")).stdout
+                             env=dict(os.environ, GIT_OPTIONAL_LOCKS="0", GIT_NO_LAZY_FETCH="1",
+                                      GIT_ALLOW_PROTOCOL="")).stdout
         return sorted(p for p in out.decode("utf-8", "replace").split("\0") if p)
     except (OSError, subprocess.SubprocessError):
         pass
