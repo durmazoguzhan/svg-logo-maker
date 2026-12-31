@@ -12,6 +12,12 @@ looked colourless everywhere, and the owner asked where the colour had gone.
 - **Every colour of a drawing can be named.** `finalists.py` takes `mark2`,
   `accent2` and further, with their `dark-` forms. A run had patched the script
   from outside to give an emblem's second colour a dark-ground colour.
+- **A part in the ground's colour is a hole.** A star drawn in the blue of its
+  own sheet now takes the colour of whatever ground the logo stands on: white on
+  white, near-black on near-black. A colour named for that part still wins.
+- **Brand colours hold on near-black down to 1.5:1.** A deep blue at 2.1:1 turned
+  light; a colour of the emblem with no `dark-` form now stays, and only what
+  would read as the ground takes the light ink.
 
 ## 0.1.1 — one-colour logos from the one-ink drawing
 

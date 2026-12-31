@@ -14,9 +14,11 @@ accent3... for further colours of the emblem and the name; dark-... for dark gro
 
 Writes places.png, grounds.png and, for each finalist, <name>.svg and <name>-ink.svg with the groups `icon` and
 `wordmark`: the files to clean once it is chosen. On white and pale grey every colour stays as drawn. On near-black
-the name keeps its drawn colours except its main ink, which turns light. Elsewhere, and in the emblem on near-black, a
-colour stays while it keeps 3:1; otherwise that part takes the colour of the name. The emblem turns into one ink only
-when none of its parts keeps its own colour. No shade is made up: the sheet shows only the brand's own colours.
+the name keeps its drawn colours except its main ink, which turns light. In the emblem on near-black, a colour with no
+dark- colour of its own stays while it keeps 1.5:1. Elsewhere a colour stays while it keeps 3:1. A part that does not
+stay takes the colour of the name. A part drawn in the colour of its own sketch's ground is a hole: it takes the colour
+of whatever ground it stands on, unless you name a colour for it. The emblem turns into one ink only when parts would
+melt together and none keeps its own colour; holes do not count. No shade is made up: the sheet shows only the brand's own colours.
 
 When a sketch stands on a coloured ground, places.png adds a column that shows every finalist on its own ground: one
 sketch as drawn; a joined or recoloured one by the rule above. Needs resvg (or rsvg-convert), a Chromium-family browser
@@ -49,6 +51,7 @@ from gallery import ASSETS, load_json, strings  # noqa: E402
 
 NS = identity.SVG_NS
 FLOOR = 3.0  # WCAG floor for a graphic
+NIGHT_FLOOR = 1.5  # on near-black, a part under this reads as the ground itself
 NIGHT, PAPER, INK = "#0D1117", "#F4F2EE", "#15181B"
 GROUNDS = ["#FFFFFF", "#F3EDE1", "#D5D9DF", "#FFC21A", "#F4C2C2", "#A9D4F5", "#808080", "#D93A1E", "#1F7A4D", "#2F5BEA",
            "#5B2A86", NIGHT]
@@ -172,9 +175,11 @@ class Finalist:
                 roots.append(identity.parse_svg(f))
             if kind == "sheet":
                 plates = [identity.find_id(r, "ground") for r in roots]
-                colours = [c for p in plates if p is not None for c in identity.svg_colours(p)]
+                colours = [next(iter(identity.svg_colours(p)), None) if p is not None else None for p in plates]
                 # a coloured ground wins over the other sketch's white: it is where a colour would be lost
-                self.ground = next((c for c in colours if not neutral(c)), colours[0] if colours else None)
+                found = [c for c in colours if c]
+                self.ground = next((c for c in found if not neutral(c)), found[0] if found else None)
+                self.plates = {"icon": colours[0], "wordmark": colours[-1]}  # each part's own sketch
             for i, ident in enumerate(("icon", "wordmark")[:len(nums)] if len(nums) == 2 else ("wordmark",)):
                 if identity.find_id(roots[min(i, len(roots) - 1)], ident) is None:
                     what = "emblem" if ident == "icon" else "lettering"
@@ -197,6 +202,9 @@ class Finalist:
                     self.light[role] = own.get(role, c)
                     if own.get(f"dark-{role}"):
                         self.dark[role] = own[f"dark-{role}"]
+        # role -> ident of the parts drawn in their own sketch's ground colour
+        self.holes = {role: ident for (ident, c), role in self.roles.items() if role != "text" and c == self.plates[ident]}
+        self.named = set(own)
         self.drawing = identity.Mark(self.root, self.title)
         self.one_ink = identity.Mark(self.ink, self.title)
 
@@ -214,12 +222,16 @@ class Finalist:
                 out[role] = c  # white or pale grey: the brand's own colour as drawn, also under 3:1
                 continue
             # a shade of the colour made here would be a colour the guide does not have: the ink takes its place
-            out[role] = next((t for t in tries if t and ratio(t, ground) >= FLOOR), text)
+            floor = NIGHT_FLOOR if not on_light and neutral(ground) and not self.dark.get(role) else FLOOR
+            out[role] = next((t for t in tries if t and ratio(t, ground) >= floor), text)
+        for role in self.holes:
+            if role not in self.named and (on_light or f"dark-{role}" not in self.named):
+                out[role] = ground
         return out
 
     def on(self, ground: str) -> identity.Mark:
         pal = self.palette(ground)
-        icon = [(c, pal[r]) for (g, c), r in self.roles.items() if g == "icon"]
+        icon = [(c, pal[r]) for (g, c), r in self.roles.items() if g == "icon" and r not in self.holes]
         melts = len({new for _, new in icon}) < len(icon)  # parts told apart by colour would melt together
         if melts and all(c != new for c, new in icon):  # one ink only when no part keeps its own colour
             return self.in_ink(pal["text"])
@@ -233,7 +245,7 @@ class Finalist:
             if ident == "wordmark" and dark_neutral:
                 # near-black: the name keeps its drawn colours; an outline as dark as the ground merges into it,
                 # while one turned light would ring a yellow letter in white and make it hard to read
-                swap = {c: (new if self.roles[("wordmark", c)] == "text" else c) for c, new in swap.items()}
+                swap = {c: (new if self.roles[("wordmark", c)] in {"text", *self.holes} else c) for c, new in swap.items()}
             new = identity.recolour(group, swap)
             group.attrib.update(new.attrib)
             group[:] = list(new)
@@ -256,11 +268,13 @@ class Finalist:
 
     def keeps(self) -> int:
         """On how many grounds the emblem shows a colour of its own."""
-        own = {self.light.get("mark", self.light["text"]), self.dark.get("mark")} - {None}
+        # the emblem's first colour that is not a hole: a hole shows the ground, not a colour of its own
+        mark = next((r for (g, _), r in self.roles.items() if g == "icon" and r not in self.holes), "text")
+        own = {self.light.get(mark, self.light["text"]), self.dark.get(mark)} - {None}
         n = 0
         for g in GROUNDS:
             pal = self.palette(g)
-            c = pal.get("mark", pal["text"])
+            c = pal.get(mark, pal["text"])
             n += c in own or (c != pal["text"])
         return n
 

@@ -39,7 +39,28 @@ for n, plate, ink in ((5, "#FFC61A", "#17171C"), (6, "#3500EA", "#FFFFFF")):
 G = '<rect id="ground" width="1200" height="800" fill="#FFFFFF"/>'
 sketch(7, '<g id="icon"><rect x="100" y="100" width="400" height="400" fill="#D93A1E"/><rect x="200" y="200" width="100" height="100" fill="#1D1A16"/></g>',
        '<g id="wordmark"><rect x="500" y="600" width="600" height="80" fill="#1D1A16"/></g>')
-Path("out/sketches/key.json").write_text(json.dumps({str(n): f"../../s/final-{n}" for n in range(1, 8)}))
+def rects(ident, *parts):
+    """Squares of falling size side by side, so the first colour covers most."""
+    out, x = "", 0
+    for colour, size in parts:
+        out += f'<rect x="{x}" y="{0 if ident == "icon" else 500}" width="{size}" height="{size}" fill="{colour}"/>'
+        x += size
+    return f'<g id="{ident}">{out}</g>'
+def plated(n, plate, icon, word):
+    global G
+    G = f'<rect id="ground" width="1200" height="800" fill="{plate}"/>'
+    sketch(n, rects("icon", *icon), rects("wordmark", *word))
+# 11: emblem colours at several contrasts against near-black.
+plated(11, "#EEEEEE", [("#F5B324", 400), ("#3500EA", 300), ("#17171C", 200), ("#D93A1E", 100)], [("#1D1A16", 200)])
+# 12: a blue plate, its colour again inside the emblem and the name, and a colour one step off it.
+plated(12, "#2A52C4", [("#F5B324", 400), ("#2A52C4", 200), ("#2B52C4", 100)], [("#1D1A16", 250), ("#2A52C4", 100)])
+# 13: a white plate, white and blue inside the name.
+plated(13, "#FFFFFF", [("#D93A1E", 400)], [("#1D1A16", 250), ("#FFFFFF", 150), ("#2A52C4", 100)])
+# 14: the name's main ink is the plate's colour.
+plated(14, "#FFFFFF", [("#D93A1E", 400)], [("#FFFFFF", 250), ("#1D1A16", 100)])
+# 15: two emblem colours that both give way on its blue plate, and a hole.
+plated(15, "#2A52C4", [("#D93A1E", 400), ("#1F7A4D", 300), ("#2A52C4", 100)], [("#1D1A16", 200)])
+Path("out/sketches/key.json").write_text(json.dumps({str(n): f"../../s/final-{n}" for n in (1, 2, 3, 4, 5, 6, 7, 11, 12, 13, 14, 15)}))
 Path("brand.json").write_text('{"schema": 1, "name": "Two <b>"}')
 PY
 
@@ -81,6 +102,47 @@ second = f.Finalist("4:dark-mark2=#8562FF", {4: "../../s/final-4"}, f.Path("out/
 assert second.palette(f.NIGHT)["mark2"] == "#8562FF", f"FAIL dark-mark2 sets the second emblem colour on dark: {second.palette(f.NIGHT)}"
 shared = f.Finalist("7:mark2=#00A056", {7: "../../s/final-7"}, f.Path("out/sketches")).palette("#FFFFFF")
 assert shared.get("mark2") == "#00A056", f"FAIL mark2 reaches a part drawn in the name's ink: {shared}"
+
+def fin(spec):
+    return f.Finalist(spec, {n: f"../../s/final-{n}" for n in (11, 12, 13, 14, 15)}, f.Path("out/sketches"))
+def inked(mark, ident):
+    return {c.upper() for c in identity.svg_colours(identity.find_id(mark.root, ident))}
+
+# near-black: a brand colour that still shows keeps itself, one that reads as the ground takes the light ink
+night = fin("11").palette(f.NIGHT)
+assert night["mark2"] == "#3500EA", f"FAIL a colour at 2.1:1 on near-black is kept: {night}"
+assert night["mark3"] == night["text"], f"FAIL an outline at 1.1:1 on near-black turns light: {night}"
+assert "#3500EA" in inked(fin("11").on(f.NIGHT), "icon"), "FAIL the drawing on near-black keeps the colour"
+for g in ("#FFC21A", "#5B2A86"):
+    pal = fin("11").palette(g)
+    assert 1.5 < f.ratio("#D93A1E", g) < 3 and pal["mark4"] == pal["text"], f"FAIL 3:1 still rules on {g}: {pal}"
+own_dark = fin("11:dark-mark2=#1A1030").palette(f.NIGHT)
+assert own_dark["mark2"] == own_dark["text"], f"FAIL a part with a dark colour of its own keeps the 3:1 rule: {own_dark}"
+floor, f.NIGHT_FLOOR = f.NIGHT_FLOOR, f.ratio("#3500EA", f.NIGHT)
+assert fin("11").palette(f.NIGHT)["mark2"] == "#3500EA", "FAIL a colour exactly on the floor is kept"
+f.NIGHT_FLOOR = floor
+assert f.NIGHT_FLOOR == 1.5, f"FAIL the floor on near-black: {f.NIGHT_FLOOR}"
+
+# a part in the sketch's own ground colour is a hole: it takes the colour of the ground it stands on
+for g in ("#FFFFFF", f.NIGHT, "#FFC21A"):
+    pal = fin("12").palette(g)
+    assert (pal["mark2"], pal["accent"]) == (g, g), f"FAIL a hole takes the ground {g}: {pal}"
+    assert pal["mark3"] != g, f"FAIL a colour one step off the ground is not a hole on {g}: {pal}"
+    for ident in ("icon", "wordmark"):
+        got = inked(fin("12").on(g), ident)
+        assert g in got and "#2A52C4" not in got, f"FAIL the {ident} drawing on {g} shows the ground in the hole: {got}"
+both = fin("12+13")
+pal = both.palette("#FFC21A")
+assert (pal["mark2"], pal["accent"]) == ("#FFC21A", "#FFC21A"), f"FAIL each part's hole is its own sketch's ground: {pal}"
+assert pal["accent2"] != "#FFC21A", f"FAIL the emblem sketch's ground makes no hole in the lettering: {pal}"
+assert fin("14").palette("#FFFFFF")["text"] != "#FFFFFF", "FAIL the name's main ink is never a hole"
+assert fin("12:mark2=#007A3D").palette("#FFFFFF")["mark2"] == "#007A3D", "FAIL a named colour fills a hole"
+lit = fin("12:dark-mark2=#8562FF")
+assert (lit.palette(f.NIGHT)["mark2"], lit.palette("#FFFFFF")["mark2"]) == ("#8562FF", "#FFFFFF"), "FAIL a dark- colour fills a hole on dark only"
+for spec, ground, one_ink in (("12", "#FFFFFF", False), ("15", "#808080", True), ("15", "#2A52C4", True)):
+    one = fin(spec)
+    one.in_ink = lambda colour: "one ink"
+    assert (one.on(ground) == "one ink") is one_ink, f"FAIL sketch {spec} on {ground}: a hole is not counted among the emblem's colours"
 
 # a logo whose colour is its sketch's ground is shown on that ground too, and then so is every other finalist
 key = {n: f"../../s/final-{n}" for n in range(1, 8)}
