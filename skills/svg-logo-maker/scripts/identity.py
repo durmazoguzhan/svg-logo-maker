@@ -174,6 +174,7 @@ def load_brand(path: Path) -> dict:
     for k in ("ink", "paper", "accent"):
         if k not in pal:
             raise SystemExit(f"brand.json palette.{k} is missing; ink, paper and accent are required")
+    b["palette"] = pal = clean_palette(pal)
     if not pal.get("accent2"):
         note("palette.accent2 missing: the guidelines show three colours, and secondary "
              "accents fall back to tints of the accent")
@@ -193,6 +194,7 @@ def load_brand(path: Path) -> dict:
     b["paper_standard"] = b.get("paper_standard", "iso") if b.get("paper_standard") in ("iso", "us") else "iso"
     b.setdefault("contact", {})
     b.setdefault("tagline", "")
+    check_secondary_taglines(b)
     b.setdefault("sector", "")
     b["_story"] = check_story(b.get("story"))
     b["_minimum"] = check_minimum(b.get("minimum"))
@@ -200,6 +202,26 @@ def load_brand(path: Path) -> dict:
     for msg in said:
         note(msg)
     return b
+
+
+def clean_palette(pal: dict) -> dict:
+    """Every colour as #RRGGBB: the values go into the CSS of pages a browser opens with file access."""
+    return {k: hexof(rgb(str(v))) for k, v in pal.items() if v}
+
+
+FAMILY_UNSAFE = set("\"'<>{};\\")
+
+
+def check_secondary_taglines(b: dict) -> None:
+    """`tagline` is the primary line every piece prints; `secondary_taglines` are the other kept lines."""
+    more = b.get("secondary_taglines")
+    if more is None:
+        return
+    if not isinstance(more, list) or not all(isinstance(x, dict) and isinstance(x.get("text"), str) and x["text"].strip()
+                                             for x in more):
+        raise SystemExit('brand.json secondary_taglines is a list of {"text": "...", "use": "..."}')
+    if not str(b.get("tagline") or "").strip():
+        raise SystemExit("brand.json has secondary_taglines but no tagline; name the primary one in tagline")
 
 
 # What one landscape page holds at the template's type sizes; the page would cut the rest off.
@@ -267,6 +289,9 @@ def font_setup(b: dict, html_dir: Path, embed_abs: bool = False) -> tuple[str, d
     for role in ("display", "text"):
         t = types.get(role) or types.get("text" if role == "display" else "display") or {}
         family = t.get("family") or ""
+        if FAMILY_UNSAFE & set(str(family)):
+            # the family name is written into the CSS of every page; these characters would end it
+            raise SystemExit(f"brand.json type.{role}.family {family!r} has a character a font name does not need")
         weight = int(t.get("weight") or (700 if role == "display" else 400))
         f = t.get("file")
         alias = f"Brand{role.title()}"

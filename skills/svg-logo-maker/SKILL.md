@@ -152,6 +152,22 @@ and why. Both answers work, and the reasons are worth the most. Then:
   emblem, which is often unreadable as an icon. Here you may say which one holds
   up best and why, from what the pictures show. A combination starts step 6 from
   `out/finalists/30+25.svg`.
+- **They like an emblem but not the letters beside it** ("16 with other
+  lettering"): show the emblem beside several letterings, chosen by eliminating
+  letters. Start with the sketch's own letters and six to ten typefaces of
+  different kinds (`references/typography.md`), each set by `fontpath.py`:
+
+      python3 ${CLAUDE_SKILL_DIR}/scripts/lettering.py start --emblem 16 --sketches out/sketches --brand logos/brand.json
+      python3 ${CLAUDE_SKILL_DIR}/scripts/lettering.py add --sketch 16 --note "<in their language>"
+      python3 ${CLAUDE_SKILL_DIR}/scripts/lettering.py add --font "<family>" --weight 700 --tracking -15
+      python3 ${CLAUDE_SKILL_DIR}/scripts/lettering.py sheet --lang <en|tr>
+
+  Open `out/lettering/sheet.png` for them and ask which letters to drop. Then
+  `drop H J`. A request about one option is a new option under the next letter,
+  with `--of`: a lighter weight is `--weight`, a capital or lower case is
+  `--text`, a hand-drawn change (a thinner stroke of the sketch's own letters) is
+  an SVG with `<g id="wordmark">` given by `--file`. Run `sheet` again after each
+  answer. When they choose, `pick M`; step 6 starts from `out/lettering/M.svg`.
 - **They like one but want to see more of it:** start one `logo-sketcher` with
   `Variation of: <the files of that number>` and their words instead of a
   manner, folder `logos/sketches/r2-<number>/`, and repeat steps 4 and 5 for
@@ -211,6 +227,25 @@ and "go back to iteration 3" is a copy of `iteration-3.svg`.
   the picked file, keeping every group id. Draw them yourself, one after the
   other; `references/craft.md` is the procedure.
 
+- **A colour note** ("a coloured negative space", "gradient versions", "the
+  emblem in colour and the name plain", "other palettes and grounds"): the
+  drawing stays and only colour changes, so show colourways of the picked file.
+  Give each reading of the note its own number, three to eight at a time:
+
+      python3 ${CLAUDE_SKILL_DIR}/scripts/colourways.py start --lockup logos/iterations/iteration-<N>.svg
+      python3 ${CLAUDE_SKILL_DIR}/scripts/colourways.py add "icon=#3124ED>#1CA1CF@135" "y=#1CA1CF" --note "<in their language>"
+      python3 ${CLAUDE_SKILL_DIR}/scripts/colourways.py sheet --lang <en|tr>
+
+  `--help` lists the parts and paints. A colour on a shape that is not in the
+  drawing yet (a coloured negative space, one part of a letter) needs that shape
+  drawn first, as the next iteration with its own id; give the round that file
+  with `--lockup`. Open `out/colourways/sheet.png`, ask which numbers to drop,
+  and pass on its LOOK lines. A variant of one number is `add --of 26`, which
+  makes 26a. With one to four left, show `grounds 22 26` too. Never make up a
+  shade for a dark or coloured ground: give `--dark` colours from the brand's
+  palette, or let the rule turn the part into the name's colour. When they
+  choose, `pick 26a`, and copy `out/colourways/26a.svg` in as the next iteration.
+
 Write each new file's one-sentence change into `logos/iterations/notes.json`
 (`references/brand-json.md`), fix `check.py` errors, then build the page. Every
 round stays on it, newest first:
@@ -253,6 +288,24 @@ A thing they saw that is still in the approved drawing either gets its meaning
 in the story, or you tell the person and, with their yes, change the drawing so
 it is gone. Never invent a meaning the drawing does not have. Read the story to
 the person with the final logo, so they can correct it.
+
+**The tagline.** Every identity piece and mockup prints `tagline`. When the
+person did not give one, or asks for another, offer a tagline round before step
+7. Write ten to sixteen lines from what the brand is and wants to become: the
+brief's vision and the person's own words about where it is going, not the
+narrowest reading of its sector (a platform that will predict many things is
+not "know when your customer churns"). Vary the kind of line: a promise, a
+question it answers, an image, a short claim, and the languages its customers
+read. Do not rank them.
+
+    python3 ${CLAUDE_SKILL_DIR}/scripts/taglines.py add "<line>" "<line>" ...
+    python3 ${CLAUDE_SKILL_DIR}/scripts/taglines.py sheet --brand logos/brand.json --lang <en|tr>
+
+Open `out/taglines/sheet.png` and ask which numbers to drop. Then `drop 1 2 3`,
+and add new lines when they ask; numbers go on counting. When they turn every
+line down, write all new ones from their reasons. A brand may keep several
+lines: `keep 34 17 30 --primary 34 --use 17="<where>"` writes the primary into
+`tagline` and the others into `secondary_taglines` (`references/brand-json.md`).
 
 ## 7. Deliver
 

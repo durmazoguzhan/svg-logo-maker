@@ -107,6 +107,9 @@ jobs:
       - name: The board's one-colour logos come from the one-ink drawing
         run: ./tests/gallery.sh
 
+      - name: The lettering, colour and tagline rounds keep their numbers and their rules
+        run: ./tests/rounds.sh
+
       - name: A wordmark comes out as paths from a real font
         run: |
           S=skills/svg-logo-maker/scripts

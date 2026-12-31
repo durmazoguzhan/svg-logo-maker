@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.1.5 — lettering, colour and tagline rounds
+
+The Churnify run needed three rounds the plugin did not have, and built each one
+by hand: the chosen emblem beside ten letterings, thirty colourways of the
+finished lockup on twelve grounds, and four rounds of taglines. The owner chose in
+each one by naming numbers to drop. All three are now scripts with the same shape:
+options keep their label for good, a dropped option is never reused, and nothing
+is ranked.
+
+- **`lettering.py`**: one emblem beside each lettering, at the same size against
+  the letters' body and the same gap. A lettering is a font set by `fontpath.py`,
+  a sketch's own letters, or a hand-drawn file. Options are lettered A, B, C.
+- **`colourways.py`**: one lockup painted part by part (`icon`, `wordmark`,
+  `all`, `#id`, a letter, a piece of a letter such as `i/1`), with colours or
+  gradients that run across the whole part. On dark and coloured grounds a
+  colour stays only while it keeps 3:1, and the name's ink follows the ground;
+  `--dark` names the brand's colours for near-black. `grounds` sets one to four
+  on twelve grounds and on their own colours. Variants of 26 are 26a, 26b.
+- **`taglines.py`**: each line large, beside the logo and as a page headline, in
+  the brand's type. `keep --primary` writes `tagline` and the new
+  `secondary_taglines` into `brand.json`; `identity.py` stops on secondary lines
+  without a primary.
+- `SKILL.md` offers each round where the run needed it: lettering in step 5,
+  colourways as a colour note in step 6, taglines before step 7.
+- **Brand text cannot end a page's style.** Palette values are read as colours
+  and written as `#RRGGBB`, and a font family with a quote, `<`, `>`, a brace,
+  `;` or a backslash is refused. This covers the tagline sheet and every
+  identity page, which put both into the CSS of pages the browser opens with
+  file access.
+
 ## 0.1.4 — colour that lived in the ground
 
 Two sketches of a run carried their colour in the sheet's ground, a yellow and a

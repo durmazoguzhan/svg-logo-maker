@@ -73,5 +73,12 @@
   "iter_count_many": "{n} varyasyon",
   "iter_tile_dark": "Markanın koyu renginde",
   "iter_tile_paper": "Kâğıt renginde",
-  "iter_footer": "Küçük boyutlar gerçek CSS pikselinde çizilir, büyütülmez."
+  "iter_footer": "Küçük boyutlar gerçek CSS pikselinde çizilir, büyütülmez.",
+  "round_lettering": "Aynı amblem, her harf seçeneğinin yanında. Elediğin harfleri söyle.",
+  "round_colourways": "Aynı logo, her renk düzeninde. Elediğin numaraları söyle.",
+  "round_own_colours": "Kendi renkleri",
+  "round_taglines": "Her slogan büyük, logonun yanında ve bir sayfada. Elediğin numaraları söyle.",
+  "round_tag_large": "Büyük",
+  "round_tag_beside": "Logonun yanında",
+  "round_tag_page": "Bir sayfada"
 }

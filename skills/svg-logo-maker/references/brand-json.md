@@ -16,6 +16,7 @@ approved. `identity.py` and `mockup.py` read it.
   "what": "a small coffee roastery in Istanbul",
   "customer": "Chosen by people who pick a small roaster over the chains",
   "tagline": "Small-batch coffee roasters",
+  "secondary_taglines": [{"text": "Roasted on Tuesday, in your cup by Friday.", "use": "packaging"}],
   "sector": "coffee",
   "paper_standard": "iso",
   "lang": "en",
@@ -54,6 +55,10 @@ approved. `identity.py` and `mockup.py` read it.
   a sample letter it would really send, its names for its colours
   (`colour_ink`, `colour_accent`). For a language without a file, write all of
   them here; `identity.py` says how many are still English.
+- `tagline` is the primary line: every identity piece and mockup prints it.
+  `secondary_taglines` is optional: the other lines the person kept, each with
+  `use`, where it is used. `taglines.py keep` writes both from the tagline
+  round; `identity.py` stops when there are secondary lines and no `tagline`.
 - `sector` is free text; the mockup scripts map it to their scene tags and fall
   back to a general set.
 - `type.*.file` is the path `fontpath.py` prints on its last line. Without it

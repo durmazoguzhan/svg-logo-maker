@@ -186,6 +186,20 @@ class Finalist:
                     die(f"sketch {nums[min(i, len(nums) - 1)]} has no {what} (<g id=\"{ident}\">)")
             return joined(*roots) if len(roots) == 2 else without_ground(roots[0])
         self.root, self.ink = load("sheet"), load("lockup")
+        self._roles(own)
+
+    @classmethod
+    def from_drawing(cls, root: ET.Element, ink: ET.Element, title: str, plate: str | None = None) -> "Finalist":
+        """A drawing made elsewhere (the lettering round), coloured by the same rule as a sketch. `plate` is the
+        ground colour of the emblem's sketch, so a part drawn in it stays a hole."""
+        self = cls.__new__(cls)
+        self.title, self.look, self.file = title, "", re.sub(r"[^A-Za-z0-9+]+", "-", title)
+        self.as_drawn, self.ground, self.plates = False, plate, {"icon": plate, "wordmark": None}
+        self.root, self.ink = without_ground(root), without_ground(ink)
+        self._roles({})
+        return self
+
+    def _roles(self, own: dict[str, str]) -> None:
         icon, word = colours_in(self.root, "icon"), colours_in(self.root, "wordmark")
         self.has_icon = bool(icon)
         # role -> colour on light; the sketch's ground may have been dark, so a pale name becomes ink
