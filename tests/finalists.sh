@@ -30,7 +30,16 @@ sketch(4, '<g id="icon"><rect x="100" y="100" width="420" height="420" fill="#17
           '<rect x="200" y="200" width="60" height="60" fill="#FFF1D4"/></g>',
        '<g id="wordmark"><rect x="500" y="620" width="600" height="120" fill="#FFF1D4"/>'
        '<rect x="500" y="520" width="300" height="90" fill="#17171C"/><rect x="510" y="530" width="280" height="70" fill="#F5B324"/></g>')
-Path("out/sketches/key.json").write_text(json.dumps({str(n): f"../../s/final-{n}" for n in (1, 2, 3, 4)}))
+# 5: a dark emblem on a yellow plate. 6: a white logo on a purple plate. There the ground carries the colour.
+for n, plate, ink in ((5, "#FFC61A", "#17171C"), (6, "#3500EA", "#FFFFFF")):
+    G = f'<rect id="ground" width="1200" height="800" fill="{plate}"/>'
+    sketch(n, f'<g id="icon"><rect x="100" y="100" width="400" height="400" fill="{ink}"/></g>',
+           f'<g id="wordmark"><rect x="500" y="600" width="600" height="80" fill="{ink}"/></g>')
+# 7: one ink for the emblem's first part and two for the rest, the second of them the name's ink.
+G = '<rect id="ground" width="1200" height="800" fill="#FFFFFF"/>'
+sketch(7, '<g id="icon"><rect x="100" y="100" width="400" height="400" fill="#D93A1E"/><rect x="200" y="200" width="100" height="100" fill="#1D1A16"/></g>',
+       '<g id="wordmark"><rect x="500" y="600" width="600" height="80" fill="#1D1A16"/></g>')
+Path("out/sketches/key.json").write_text(json.dumps({str(n): f"../../s/final-{n}" for n in range(1, 8)}))
 Path("brand.json").write_text('{"schema": 1, "name": "Two <b>"}')
 PY
 
@@ -70,9 +79,35 @@ assert {"#17171C", "#F5B324"} <= inks["wordmark"], f"FAIL the name keeps its dra
 # a second colour of the emblem takes its own colour for dark grounds, as the first does
 second = f.Finalist("4:dark-mark2=#8562FF", {4: "../../s/final-4"}, f.Path("out/sketches"))
 assert second.palette(f.NIGHT)["mark2"] == "#8562FF", f"FAIL dark-mark2 sets the second emblem colour on dark: {second.palette(f.NIGHT)}"
+shared = f.Finalist("7:mark2=#00A056", {7: "../../s/final-7"}, f.Path("out/sketches")).palette("#FFFFFF")
+assert shared.get("mark2") == "#00A056", f"FAIL mark2 reaches a part drawn in the name's ink: {shared}"
+
+# a logo whose colour is its sketch's ground is shown on that ground too, and then so is every other finalist
+key = {n: f"../../s/final-{n}" for n in range(1, 8)}
+def sheet(lang, *specs):
+    got = {}
+    f.shoot = lambda body, out, name, w, h: got.update(body=body, width=w)
+    f.places([f.Finalist(s, key, f.Path("out/sketches")) for s in specs], {"name": "x"}, f.strings(lang), f.Path("."))
+    return got
+for lang, title in (("en", "On its own ground"), ("tr", "Kendi zemininde")):
+    assert title in sheet(lang, "5")["body"], f"FAIL the {lang} sheet names the column: {title}"
+    assert title not in sheet(lang, "1", "3")["body"], f"FAIL no {lang} column when every ground is neutral"
+plain, own = sheet("en", "1", "3"), sheet("en", "1", "5", "6", "6+1", "5+1", "5:text=#5B2A86,mark=#5B2A86")
+assert own["width"] > plain["width"] + 300, f"FAIL the sheet widens for the column: {plain['width']} -> {own['width']}"
+tiles = own["body"].split('<div class="c own" style="background:')[1:]
+assert [t[:7] for t in tiles] == ["#EEEEEE", "#FFC61A", "#3500EA", "#3500EA", "#FFC61A", "#FFC61A"], f"FAIL each on its ground: {[t[:7] for t in tiles]}"
+tile = [t.split('<div class="k">')[0].upper() for t in tiles]
+assert "#D93A1E" in tile[0], "FAIL a neutral-ground finalist shows on its own ground too"
+assert "#FFFFFF\"" in tile[2].split(">", 1)[1], "FAIL a single sketch is shown as drawn, its white name white on purple"
+assert "#1D1A16" not in tile[3] and f.PAPER in tile[3], "FAIL a joined logo was never drawn on the plate: its dark name turns light there"
+assert "#5B2A86" in tile[5] and "#17171C" not in tile[5], "FAIL a named palette shows in the column"
 PY
+
+python3 "$S/finalists.py" 5 6 1 --brand brand.json --out own --lang tr > own.log
+python3 -c 'from PIL import Image; w = Image.open("own/places.png").width; assert w > 2700, f"FAIL places.png has the fifth column: {w}px"'
 
 refuses 9 "no sketch 9" "a number that is not on the sheet"
 refuses 2+1 "has no emblem" "an emblem that does not exist"
 refuses 1:colour=#000 "unknown colour" "a misspelt palette key"
+for k in mark1 accent0 dark-name dark-marks; do refuses "1:$k=#000" "unknown $k" "the misspelt key $k"; done
 echo "ok   the finalists"

@@ -7,7 +7,8 @@ is a number from the sketch sheet, or the emblem of one number beside the letter
 
     python3 finalists.py 19 30 30+25 --sketches out/sketches --brand logos/brand.json --out out/finalists --lang tr
 
-Colours come from the sketch. To compare palettes, name them (text, mark, accent; dark-... for dark grounds):
+Colours come from the sketch. To compare palettes, name them: text, mark, accent, mark2, mark3... and accent2,
+accent3... for further colours of the emblem and the name; dark-... for dark grounds (dark-text, dark-mark2):
 
     python3 finalists.py "30+25:name=navy,text=#0A1030,mark=#0A1030,accent=#00A056,dark-mark=#1FE08A" "30+25" ...
 
@@ -15,7 +16,11 @@ Writes places.png, grounds.png and, for each finalist, <name>.svg and <name>-ink
 `wordmark`: the files to clean once it is chosen. On white and pale grey every colour stays as drawn. On near-black
 the name keeps its drawn colours except its main ink, which turns light. Elsewhere, and in the emblem on near-black, a
 colour stays while it keeps 3:1; otherwise that part takes the colour of the name. The emblem turns into one ink only
-when none of its parts keeps its own colour. No shade is made up: the sheet shows only the brand's own colours. Needs resvg (or rsvg-convert), a Chromium-family browser and Pillow.
+when none of its parts keeps its own colour. No shade is made up: the sheet shows only the brand's own colours.
+
+When a sketch stands on a coloured ground, places.png adds a column that shows every finalist on its own ground: one
+sketch as drawn; a joined or recoloured one by the rule above. Needs resvg (or rsvg-convert), a Chromium-family browser
+and Pillow.
 """
 from __future__ import annotations
 
@@ -47,7 +52,7 @@ FLOOR = 3.0  # WCAG floor for a graphic
 NIGHT, PAPER, INK = "#0D1117", "#F4F2EE", "#15181B"
 GROUNDS = ["#FFFFFF", "#F3EDE1", "#D5D9DF", "#FFC21A", "#F4C2C2", "#A9D4F5", "#808080", "#D93A1E", "#1F7A4D", "#2F5BEA",
            "#5B2A86", NIGHT]
-KEYS = {"name", "text", "mark", "accent", "dark-text", "dark-mark", "dark-accent"}
+PALETTE_KEY = re.compile(r"name|(dark-)?(text|(mark|accent)([2-9]|[1-9]\d+)?)")  # the first mark and accent carry no number
 MAX_PLACES, MAX_GROUNDS = 6, 4
 
 
@@ -148,13 +153,15 @@ class Finalist:
             if n not in key:
                 die(f"there is no sketch {n}; {folder / 'key.json'} has {min(key)} to {max(key)}")
         own = dict(p.split("=", 1) for p in rest.split(",") if "=" in p)
-        bad = set(own) - KEYS
+        bad = sorted(k for k in own if not PALETTE_KEY.fullmatch(k))
         if bad:
-            die(f"{spec!r}: unknown {', '.join(sorted(bad))}; use {', '.join(sorted(KEYS))}")
+            die(f"{spec!r}: unknown {', '.join(bad)}; use name, text, mark, mark2..., accent, accent2..., "
+                "or dark- before a colour")
         self.title = " + ".join(map(str, nums))
         self.look = own.pop("name", "")
         self.file = "+".join(map(str, nums)) + (f"-{re.sub(r'[^A-Za-z0-9]+', '-', self.look)}" if self.look else "")
         own = {k: identity.hexof(identity.rgb(v)) for k, v in own.items()}
+        self.as_drawn = len(nums) == 1 and not own
 
         def load(kind: str) -> ET.Element:
             roots = []
@@ -163,6 +170,11 @@ class Finalist:
                 if not f.exists():
                     die(f"sketch {n}: {f} is missing")
                 roots.append(identity.parse_svg(f))
+            if kind == "sheet":
+                plates = [identity.find_id(r, "ground") for r in roots]
+                colours = [c for p in plates if p is not None for c in identity.svg_colours(p)]
+                # a coloured ground wins over the other sketch's white: it is where a colour would be lost
+                self.ground = next((c for c in colours if not neutral(c)), colours[0] if colours else None)
             for i, ident in enumerate(("icon", "wordmark")[:len(nums)] if len(nums) == 2 else ("wordmark",)):
                 if identity.find_id(roots[min(i, len(roots) - 1)], ident) is None:
                     what = "emblem" if ident == "icon" else "lettering"
@@ -178,7 +190,7 @@ class Finalist:
         for ident, cols, first in (("icon", icon, "mark"), ("wordmark", word[1:], "accent")):
             for i, c in enumerate(cols):
                 role = first if i == 0 else f"{first}{i + 1}"
-                if ident == "icon" and c == word[0] and first not in own:
+                if ident == "icon" and c == word[0] and first not in own and role not in own:
                     role = "text"  # emblem and name share one ink and change together
                 self.roles[(ident, c)] = role
                 if role != "text":
@@ -229,6 +241,10 @@ class Finalist:
 
     def in_ink(self, colour: str) -> identity.Mark:
         return self.one_ink.variant(identity._variants.monochrome(self.ink, colour), self.title)
+
+    def at_home(self) -> identity.Mark:
+        """On the sketch's own ground. A joined or recoloured logo was never drawn there, so it follows the rule."""
+        return self.drawing if self.as_drawn else self.on(self.ground or "#FFFFFF")
 
     def emblem(self, ground: str) -> identity.Mark:
         """The emblem alone, or the whole name when there is none."""
@@ -283,15 +299,19 @@ def label(f: Finalist) -> str:
 
 def places(items: list[Finalist], brand: dict, t: dict, out: Path) -> None:
     name = html.escape(str(brand.get("name") or ""))
-    rows = "<div></div>" + "".join(f'<div class="h">{html.escape(t[k])}</div>' for k in
-                                   ("final_light", "final_dark", "final_small", "final_ink"))
+    own = any(f.ground and not neutral(f.ground) for f in items)
+    heads = ("final_light", "final_dark", "final_small", "final_ink") + (("final_own",) if own else ())
+    rows = "<div></div>" + "".join(f'<div class="h">{html.escape(t[k])}</div>' for k in heads)
     for f in items:
         tiles = "".join(f'<div class="r"><i class="t" style="width:{n}px;height:{n}px;border-radius:{n * .2:g}px">'
                         f'{fitted(f.emblem("#FFFFFF"), n * .74, n * .74)}</i><span>{name}</span></div>' for n in (56, 32, 18))
         rows += (f'<div class="k">{label(f)}</div><div class="c">{fitted(f.on("#FFFFFF"), 300, 135)}</div>'
                  f'<div class="c" style="background:{NIGHT}">{fitted(f.on(NIGHT), 300, 135)}</div><div class="c l">{tiles}</div>'
                  f'<div class="c">{fitted(f.in_ink("#000000"), 300, 135)}</div>')
-    shoot(f'<div class="g" style="grid-template-columns:110px 1fr 1fr 240px 1fr">{rows}</div>', out, "places", 1500, 84 + 200 * len(items))
+        if own:
+            rows += f'<div class="c own" style="background:{f.ground or "#FFFFFF"}">{fitted(f.at_home(), 300, 135)}</div>'
+    shoot(f'<div class="g" style="grid-template-columns:110px 1fr 1fr 240px 1fr{" 1fr" if own else ""}">{rows}</div>',
+          out, "places", 1864 if own else 1500, 84 + 200 * len(items))
 
 
 def grounds(items: list[Finalist], t: dict, out: Path) -> None:

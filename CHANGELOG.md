@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.1.2 — colour that lived in the ground
+
+Two sketches of a run carried their colour in the sheet's ground, a yellow and a
+purple plate behind the logo. The finalists sheet removes the ground, so both
+looked colourless everywhere, and the owner asked where the colour had gone.
+
+- **On its own ground.** When a finalist's sketch stands on a coloured ground,
+  `places.png` adds a column that shows every finalist on its own ground: a
+  single sketch as drawn, a joined or recoloured one by the colour rule.
+- **Every colour of a drawing can be named.** `finalists.py` takes `mark2`,
+  `accent2` and further, with their `dark-` forms. A run had patched the script
+  from outside to give an emblem's second colour a dark-ground colour.
+
 ## 0.1.1 — one-colour logos from the one-ink drawing
 
 The concept board, the mockups and the identity painted the coloured logo one

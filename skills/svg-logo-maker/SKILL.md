@@ -144,7 +144,8 @@ and why. Both answers work, and the reasons are worth the most. Then:
       python3 ${CLAUDE_SKILL_DIR}/scripts/finalists.py 19 30 30+25 --sketches out/sketches --brand logos/brand.json --out out/finalists --lang <en|tr>
 
   Open `out/finalists/places.png` for them: on white, on near-black, small and in
-  one ink, with nothing but the logo changing. With two to four left, show
+  one ink, with nothing but the logo changing. A sketch on a coloured ground adds
+  a column that shows each one on its own ground. With two to four left, show
   `grounds.png` too: twelve grounds. The script's `--help` shows how to set one
   drawing in two palettes. Pass on what it prints, above all a logo without an
   emblem, which is often unreadable as an icon. Here you may say which one holds
