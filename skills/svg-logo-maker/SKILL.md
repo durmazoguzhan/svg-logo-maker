@@ -264,6 +264,11 @@ mark as a seamless pattern (mockups print it on bags and boxes):
 
     python3 ${CLAUDE_SKILL_DIR}/scripts/identity.py --brand logos/brand.json --out out/identity
 
+When the person asks for a lacquered, varnished or spot-UV card, add the optional back whose large mark is clear gloss:
+`--only spot-uv` writes the inks, the varnish separation for the printer, a picture of the card in light and
+`spot-uv/PRINTER.txt`. Pass on what `PRINTER.txt` says about the varnish at the edge and the share it covers;
+`references/identity.md` names what print shops ask for. Mention once at the handover that this back exists.
+
 **Mockups** matched to the sector (`references/mockups.md`), using the identity
 pieces on the paper surfaces. The photographic scenes are free PSD mockups
 (`references/mockups.md` lists the sources and their licences), downloaded onto
@@ -287,14 +292,23 @@ another shows the logo better in a tall crop:
 Look at the mockups, the identity PNGs, the five frames and, when there is a
 `story`, page 2 of `brand-guidelines.pdf` before handing over (is the coloured
 part the one its text names?); regenerate any that look wrong. Then tell the
-person what is where, in a short list.
+person what is where, in a short list. Where each social image is uploaded is in
+`social/UPLOAD.txt`; for a repository's link card it is GitHub's own setting, not a
+file in the repository.
 
-### Putting it in a repository
+### Putting it in a product's repository
 
-If the logo is for a repository: find the icon files the project already has
-(`public/favicon.*`, `apple-touch-icon.png`, `manifest.json`, `pwa-*.png`, the iOS
-`AppIcon.appiconset`) and replace only those. Do not add icon files a project
-does not use. Branch, commit, and open a pull request saying what was replaced.
+If the logo is for a product with a repository, list every place it shows:
+
+    python3 ${CLAUDE_SKILL_DIR}/scripts/logo-places.py <repo> --name "<Brand>"
+
+It only reads. It prints the icon files, the lines that point at icons and link previews, pages with no icon, README
+logos, the name written as text where a logo could stand, the lists that decide what ships, and the places outside
+the repository. `references/product-repo.md` says which delivered file goes where. Replace what exists, give a page
+without an icon the standard three links, and add no icon file a product does not use. Make the changes in a branch of
+that repository, never with the plugin's scripts. Open one pull request that says what was replaced, what was added and
+what is left outside the repository (a sign-in provider, GitHub's social preview, app stores). Merge and deploy only
+when the person asks.
 
 ---
 
@@ -311,6 +325,7 @@ does not use. Branch, commit, and open a pull request saying what was replaced.
 | `references/colour.md` | before acting on a contrast or gamut result |
 | `references/classics.md` | why some marks last, when the person asks or a refinement stalls |
 | `references/identity.md`, `references/mockups.md` | step 7 |
+| `references/product-repo.md` | step 7, putting the logo into a product's repository |
 | `references/print-handoff.md` | print deliverables and guidelines numbers |
 | `references/brand-json.md` | the shape of brand.json, concepts.json and the readers' checks |
 

@@ -5,7 +5,7 @@
     identity.py --brand logos/brand.json --out out/identity --only card,social --layout b
 
 Pieces (names for --only): card, letterhead, envelope, signature, pattern,
-social, guidelines, series.
+social, guidelines, series. Optional, only when named: spot-uv.
 
   business-card-front.{pdf,png}, business-card-back.{pdf,png}
       PDF: trim + bleed (3 mm iso, 0.125 in us) + crop marks, one side per file.
@@ -19,11 +19,18 @@ social, guidelines, series.
   email-signature.html          table layout, inline styles, hosted images.
   email-signature-logo.png, email-signature-icon.png, email-signature.png (preview)
   social/avatar.png, x-header.png, linkedin-cover.png, og-image.png,
-         instagram-post.png, slide-title.png
+         instagram-post.png, slide-title.png, github-preview.png
+  social/UPLOAD.txt             where each social image is uploaded
   pattern/pattern-{paper,ink,accent}.{svg,png}   one seamless tile each
   brand-guidelines.{html,pdf}
   social/series-1..5.png        five 4:5 frames to post as one carousel; the last
       one is a photo from ../mockups (or --series-photo), else the business card
+  spot-uv/                      (optional) a card back with a large mark in clear gloss
+      business-card-back-spot-uv.{pdf,png}           the inks
+      business-card-back-spot-uv-varnish.{pdf,png}   the varnish separation: black is varnish,
+          the same page, bleed and marks, converted to 100 % K by Ghostscript
+      business-card-back-spot-uv-gloss.png, -scene.jpg   the card in light
+      PRINTER.txt                   what to tell the print shop
 
 Layouts: `a` is restrained (paper grounds, the lockup carries the piece);
 `b` is bolder (full-bleed brand colour, a large cropped mark).
@@ -74,6 +81,7 @@ ET.register_namespace("", SVG_NS)
 ET.register_namespace("xlink", XLINK_NS)
 
 PIECES = ("card", "letterhead", "envelope", "signature", "pattern", "social", "guidelines", "series")
+OPTIONAL = ("spot-uv",)  # rendered only when --only names them
 MM_PER_IN = 25.4
 PX_PER_MM = 96 / MM_PER_IN
 
@@ -89,6 +97,7 @@ PAPER = {
 SOCIAL = {  # px; sources are cited in references/identity.md
     "avatar": (800, 800), "x-header": (1500, 500), "linkedin-cover": (1584, 396),
     "og-image": (1200, 630), "instagram-post": (1080, 1080), "slide-title": (1920, 1080),
+    "github-preview": (1280, 640),
 }
 SERIES = (1080, 1350)
 TILT, VERTICAL = -15, -90  # the two angles the guidelines allow besides upright, in SVG degrees
@@ -921,6 +930,133 @@ def do_card(r: Renderer, b: dict, m: dict, ctx: dict, marks: bool) -> None:
                 "business-card-back", 1200, ["base.css", "card.css"], marks)
 
 
+UV_MARK_HEIGHT = 1.33  # the varnished mark's height in card heights, so it runs off the top and the bottom
+UV_START = 0.28  # its left edge, in card widths, unless the printed logo pushes it further right
+UV_GAP_MM = 2.0  # bare card between the varnish and the printed logo
+UV_RAISED_CAP = 0.30  # shops that offer raised spot UV cap it at this share of a side (references/identity.md)
+
+
+def ghostscript() -> str | None:
+    return shutil.which("gs") or shutil.which("gswin64c") or shutil.which("gswin32c")
+
+
+def uv_left(shape: Mark, w: float, h: float, top: float, tw: float, keep: tuple) -> float:
+    """Left edge in trim mm for the varnished mark: UV_START, or further right until none of its drawing falls on
+    `keep`, the printed logo's box with its gap."""
+    start = tw * UV_START
+    try:
+        import io
+        import numpy as np
+        from PIL import Image
+    except ImportError:
+        np = None
+    data = _rasterise(standalone_svg(shape, 600), 600) if np is not None else None
+    if not data:
+        note("spot-uv: nothing could rasterise the mark, so the varnish starts right of the printed logo's box")
+        return max(start, keep[2])
+    drawn = np.asarray(Image.open(io.BytesIO(data)).convert("RGBA"))[..., 3] > 8
+    ph, pw = drawn.shape
+    x0, y0, x1, y1 = keep
+    rows = slice(max(0, int((y0 - top) / h * ph)), max(0, min(ph, math.ceil((y1 - top) / h * ph))))
+    left = start
+    while left < tw:
+        cols = slice(max(0, int((x0 - left) / w * pw)), max(0, min(pw, math.ceil((x1 - left) / w * pw))))
+        if not drawn[rows, cols].any():
+            return left
+        left += 0.5
+    return left
+
+
+def do_spot_uv(r: Renderer, b: dict, m: dict, ctx: dict, marks: bool, inset: float) -> None:
+    """A card back whose large mark is clear gloss varnish and no ink, and the small logo printed in a corner."""
+    std = PAPER[b["paper_standard"]]
+    tw, th = std["card"]
+    bleed = std["bleed"]
+    v = ctx
+    ground, logo = (v["ink"], m["lockup_rev"]) if v["layout"] == "a" else (v["accent"], m["lockup_on_accent"])
+    lw, lh = logo.fit(30, 7, area=110)
+    printed = f'<div style="position:absolute;left:6mm;bottom:6mm">{logo.svg(lw, lh)}</div>'
+
+    # the one-ink drawing: a hole that colour stood for stays a hole in the varnish
+    shape = tone(m["icon_mono_dark"], "#000000")
+    h = th * UV_MARK_HEIGHT
+    w = h * shape.aspect
+    top = (th - h) / 2
+    keep = (0.0, th - 6 - lh - UV_GAP_MM, 6 + lw + UV_GAP_MM, th)
+    left = uv_left(shape, w, h, top, tw, keep)
+    big = shape.svg(w, h, style=f"position:absolute;left:{left:.3f}mm;top:{top:.3f}mm")
+    if inset > 0:
+        big = (f'<div style="position:absolute;left:{inset:.3f}mm;top:{inset:.3f}mm;width:{tw - 2 * inset:.3f}mm;'
+               f'height:{th - 2 * inset:.3f}mm;overflow:hidden"><div style="position:absolute;left:{-inset:.3f}mm;'
+               f'top:{-inset:.3f}mm">{big}</div></div>')
+
+    (r.out / "spot-uv").mkdir(exist_ok=True)
+    (r.src / "spot-uv").mkdir(exist_ok=True)
+    art, mask = "spot-uv/business-card-back-spot-uv", "spot-uv/business-card-back-spot-uv-varnish"
+    piece_print(r, ctx, "card back", (tw, th), bleed, lambda mode: printed, ground, art, 1700,
+                ["base.css", "card.css"], marks)
+    piece_print(r, ctx, "card back", (tw, th), bleed, lambda mode: big, "#FFFFFF", mask, 1700, ["base.css"], marks)
+
+    # Chromium writes RGB black, which a printer's RIP splits over all four plates; the screen is made from K alone.
+    gs = ghostscript()
+    pdf = r.out / f"{mask}.pdf"
+    if gs:
+        rgb = pdf.with_name(pdf.stem + "-rgb.pdf")
+        pdf.rename(rgb)
+        subprocess.run([gs, "-q", "-dNOPAUSE", "-dBATCH", "-dSAFER", "-sDEVICE=pdfwrite",
+                        "-sColorConversionStrategy=Gray", "-dProcessColorModel=/DeviceGray",
+                        f"-sOutputFile={pdf}", str(rgb)], check=True, capture_output=True, timeout=120)
+        rgb.unlink()
+    else:
+        note("spot-uv: Ghostscript is not installed, so the varnish PDF is RGB black; ask the printer to read it "
+             "as 100 % K")
+
+    share, clear = None, None
+    try:
+        import spot_uv
+    except ImportError:
+        note("spot-uv: Pillow and numpy are missing, so there is no picture of the gloss (scripts/setup.sh)")
+    else:
+        t0 = time.time()
+        spot_uv.gloss(r.out / f"{art}.png", r.out / f"{mask}.png", r.out / f"{art}-gloss.png")
+        spot_uv.scene(r.out / f"{art}-gloss.png", r.out / f"{art}-scene.jpg")
+        share, clear = spot_uv.measure(r.out / f"{mask}.png", tw)
+        r.times.append(("spot-uv pictures", time.time() - t0))
+    (r.out / "spot-uv" / "PRINTER.txt").write_text(
+        printer_note(b, std, marks, bool(gs), share, clear, inset))
+
+
+def printer_note(b: dict, std: dict, marks: bool, k_only: bool, share, clear, inset: float) -> str:
+    lines = [
+        f"Spot UV business card back: {b['name']}",
+        "",
+        f"Trim {std['card_name']}, bleed {std['bleed']:g} mm on every side" + (", with crop marks." if marks else "."),
+        "",
+        "business-card-back-spot-uv.pdf           the inks, in RGB: separate them as usual.",
+        "business-card-back-spot-uv-varnish.pdf   the spot UV mask: black is varnish, white is none. Same page,",
+        "                                         bleed and crop marks as the inks, so the two overlay exactly.",
+        ("                                         The black is 100 % K (DeviceGray)." if k_only else
+         "                                         The black is RGB: read it as 100 % K."),
+        "",
+        "The large mark is clear varnish with no ink under it. It shows as gloss against the matte card around it,",
+        "so print the inks on a matte or soft-touch finish.",
+    ]
+    if share is not None:
+        lines += ["", f"The varnish covers {share * 100:.0f} % of this side."]
+        if share > UV_RAISED_CAP:
+            lines.append(f"Raised (3D) spot UV: shops that offer it cap it at {UV_RAISED_CAP * 100:.0f} % of a side, "
+                         "so this side is for flat spot UV.")
+        if inset > 0:
+            lines.append(f"The varnish keeps {inset:g} mm clear of the trim on every side.")
+        elif clear is not None and clear < 0.5:
+            lines.append("The varnish reaches the trim and runs into the bleed. Some shops want a bare margin, because "
+                         "varnish at the edge can peel: one asks for 5 mm. Re-run identity.py with --only spot-uv "
+                         "--uv-inset 5 if yours does.")
+        elif clear is not None:
+            lines.append(f"The varnish keeps {clear:.1f} mm clear of the trim.")
+    return "\n".join(lines) + "\n"
+
+
 def do_letterhead(r: Renderer, b: dict, m: dict, ctx: dict, marks: bool) -> None:
     std = PAPER[b["paper_standard"]]
     tw, th = std["letter"]
@@ -992,18 +1128,23 @@ def do_envelope(r: Renderer, b: dict, m: dict, ctx: dict, marks: bool) -> None:
                                      body_class="flat envelope"), "envelope.png", w, h)
 
 
-def raster_logo(mark: Mark, png: Path, width_px: int, ground: str | None = None) -> None:
-    """A PNG for e-mail. Transparent when a rasteriser can, because mail
-    clients paint their own background, dark mode included."""
+def standalone_svg(mark: Mark, width_px: int) -> str:
+    """The mark as an SVG file of its own, width_px wide, cropped to its visible bounds."""
     svg = mark.svg(w=width_px, unit="px")
     svg = svg.replace("<svg ", f'<svg xmlns="{SVG_NS}" ', 1) if "xmlns=" not in svg.split(">")[0] else svg
     m = re.search(r"width:([\d.]+)px;height:([\d.]+)px", svg)
-    svg = re.sub(r'style="[^"]*"', f'width="{m.group(1)}" height="{m.group(2)}"', svg, count=1)
+    return re.sub(r'style="[^"]*"', f'width="{m.group(1)}" height="{m.group(2)}"', svg, count=1)
+
+
+def raster_logo(mark: Mark, png: Path, width_px: int, ground: str | None = None) -> None:
+    """A PNG for e-mail. Transparent when a rasteriser can, because mail
+    clients paint their own background, dark mode included."""
+    svg = standalone_svg(mark, width_px)
     data = _rasterise(svg, width_px)
     if data:
         png.write_bytes(data)
         return
-    h = round(float(m.group(2)))
+    h = round(float(re.search(r'height="([\d.]+)"', svg).group(1)))
     tmp = png.with_suffix(".html")
     tmp.write_text(f'<!doctype html><head>{CSP_META}</head><body style="margin:0;background:{ground or "#fff"}">{svg}</body>')
     browser.screenshot(tmp, png, width_px, h)
@@ -1059,7 +1200,7 @@ def do_social(r: Renderer, b: dict, m: dict, ctx: dict) -> None:
             parts["logo"] = (m["lockup_rev"] if lay == "b" else m["lockup"]).svg(lw, lh, unit="px", cls="logo")
             big = tone(m["icon"], v["accent"] if lay == "b" else v["tone_paper"])
             parts["big"] = big.svg(h=h * 1.7, unit="px", cls="big")
-        elif key == "og-image":
+        elif key in ("og-image", "github-preview"):
             if lay == "a":
                 lw, lh = m["lockup"].fit(w * 0.56, h * 0.26, area=w * h * 0.07)
                 parts["logo"] = m["lockup"].svg(lw, lh, unit="px", cls="logo")
@@ -1081,12 +1222,33 @@ def do_social(r: Renderer, b: dict, m: dict, ctx: dict) -> None:
             parts["big"] = (tone(m["icon"], v["accent"]).svg(h=h * 1.2, unit="px", cls="big")
                             if lay == "b" else
                             tone(m["icon"], v["tone_paper"]).svg(h=h * 0.9, unit="px", cls="big"))
-        body = tpl(f"social-{key}.html").substitute(parts)
+        # GitHub's 2:1 card is the link preview at another size, so it shares its template
+        body = tpl(f"social-{'og-image' if key == 'github-preview' else key}.html").substitute(parts)
         doc = page(key, ["base.css", "social.css"], body, ctx,
                    extra_css=f"html,body{{width:{w}px;height:{h}px;overflow:hidden}}",
                    body_class=f"social {key}")
         r.png(f"social-{key}.html", doc, f"social/{key}.png", w, h)
     _ = ink_ground
+    gh = r.out / "social" / "github-preview.png"
+    if gh.stat().st_size >= GITHUB_PREVIEW_MAX:
+        note(f"social/github-preview.png is {gh.stat().st_size // 1024} KB; GitHub takes images under 1 MB")
+    (r.out / "social" / "UPLOAD.txt").write_text(UPLOAD_NOTES)
+
+
+GITHUB_PREVIEW_MAX = 1_000_000  # bytes; GitHub's limit for a repository's social preview
+UPLOAD_NOTES = """Where each image goes. Sizes and sources: references/identity.md in the svg-logo-maker skill.
+
+avatar.png           profile photo: X, LinkedIn page logo, GitHub organisation, Slack
+x-header.png         X profile header
+linkedin-cover.png   LinkedIn profile or page cover
+og-image.png         the website's link preview: <meta property="og:image"> with an absolute URL
+instagram-post.png   a first Instagram post
+slide-title.png      the title slide of a deck
+github-preview.png   GitHub repository > Settings > General > Social preview > Edit > Upload an image.
+                     Needs the Maintain or Admin role on the repository. A private repository takes an
+                     image only if it had one before, and the image shows only from a public repository.
+series-1..5.png      one Instagram or LinkedIn carousel, posted in order
+"""
 
 
 # ---------------------------------------------------------------- pattern
@@ -1481,7 +1643,7 @@ def do_guidelines(r: Renderer, b: dict, m: dict, ctx: dict, fam: dict, out: Path
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0],
-                                 epilog="Pieces: " + ", ".join(PIECES))
+                                 epilog="Pieces: " + ", ".join(PIECES) + ". Only when named: " + ", ".join(OPTIONAL))
     ap.add_argument("--brand", required=True, type=Path, help="path to brand.json")
     ap.add_argument("--out", required=True, type=Path, help="output folder, e.g. out/identity")
     ap.add_argument("--only", default="", help="comma list of pieces to render (default: all)")
@@ -1491,12 +1653,19 @@ def main() -> int:
                     help="the photo on the series' last frame (default: the first mockup in ../mockups)")
     ap.add_argument("--no-marks", action="store_true",
                     help="print PDFs with bleed but without crop marks (most online printers want this)")
+    ap.add_argument("--uv-inset", type=float, default=0.0, metavar="MM",
+                    help="spot-uv: keep the varnish this far inside the trim, for a printer that wants a bare edge")
     a = ap.parse_args()
 
     only = [p.strip() for p in a.only.split(",") if p.strip()] or list(PIECES)
-    bad = [p for p in only if p not in PIECES]
+    bad = [p for p in only if p not in PIECES + OPTIONAL]
     if bad:
-        ap.error(f"unknown piece(s) {', '.join(bad)}; choose from {', '.join(PIECES)}")
+        ap.error(f"unknown piece(s) {', '.join(bad)}; choose from {', '.join(PIECES + OPTIONAL)}")
+    if not 0 <= a.uv_inset < 20:
+        ap.error("--uv-inset is in millimetres, from 0 to under 20")
+    if "spot-uv" in only:
+        from pyenv import ensure
+        ensure("numpy", "PIL")
     if a.series_photo and not a.series_photo.is_file():
         ap.error(f"--series-photo {a.series_photo} does not exist")
     if not browser.find_browser():
@@ -1532,6 +1701,8 @@ def main() -> int:
             do_social(r, b, marks_, ctx)
         if "guidelines" in only:
             do_guidelines(r, b, marks_, ctx, fam, out)
+        if "spot-uv" in only:
+            do_spot_uv(r, b, marks_, ctx, marks, a.uv_inset)
         if "series" in only:
             do_series(r, b, marks_, ctx, a.series_photo.resolve() if a.series_photo else None)
     except RuntimeError as e:

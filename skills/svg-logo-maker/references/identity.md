@@ -22,10 +22,11 @@ what the logo means and shows one drawing per part, that part in colour and the 
 | Letterhead | `letterhead.pdf` (blank, page 1 and continuation), `letterhead-print.pdf`, `letterhead.png`, `letterhead-continuation.png` | A4 / US Letter | office printing (trim-size PDF) or a print shop (bleed PDF) |
 | Envelope | `envelope.{pdf,png}` | DL 220 x 110 mm / #10 9.5 x 4.125 in | return address on made-up envelopes |
 | E-mail signature | `email-signature.html`, `-logo.png`, `-icon.png`, `email-signature.png` (preview) | 64 px mark or a 2x lockup | paste into Gmail, Outlook, Apple Mail |
-| Social | `social/avatar.png` 800x800, `x-header.png` 1500x500, `linkedin-cover.png` 1584x396, `og-image.png` 1200x630, `instagram-post.png` 1080x1080, `slide-title.png` 1920x1080 | px | profiles, link previews, a first post, a deck |
+| Social | `social/avatar.png` 800x800, `x-header.png` 1500x500, `linkedin-cover.png` 1584x396, `og-image.png` 1200x630, `instagram-post.png` 1080x1080, `slide-title.png` 1920x1080, `github-preview.png` 1280x640; `UPLOAD.txt` says where each goes | px | profiles, link previews, a GitHub repository, a first post, a deck |
 | Pattern | `pattern/pattern-{paper,ink,accent}.{svg,png}` | one seamless tile each | wrapping paper, a box lining, the side of a bag, a fabric print |
 | Carousel | `social/series-1.png` to `series-5.png` | 1080 x 1350 px (4:5) | one swipe post that launches the logo |
 | Guidelines | `brand-guidelines.{html,pdf}` | A4 / Letter landscape | the rules, for whoever uses the logo next |
+| Spot-UV back (optional) | `spot-uv/business-card-back-spot-uv.{pdf,png}`, `-varnish.{pdf,png}`, `-gloss.png`, `-scene.jpg`, `PRINTER.txt` | the card's size | a card back whose large mark is clear gloss on a matte ground |
 
 The flat PNGs have the piece's own aspect ratio without bleed. The card PNG is 1200 px wide (about 360 dpi), the
 letterhead 1700 px and the envelope 1600 px. The mockup compositor prints these onto paper surfaces. The letterhead PNG
@@ -38,6 +39,49 @@ carries a sample letter because a blank sheet looks unreal in a photo; the PDFs 
 Every word on the pieces comes from `assets/identity/strings/<lang>.json`; `lang` in brand.json picks the file and
 `texts` replaces single entries (`brand-json.md`). The mockup screens use the same file. Never copy or patch the scripts
 to translate a piece.
+
+## Spot-UV card back
+
+Only `--only spot-uv` makes it; the default run leaves it out. SKILL.md step 7 says when to render it.
+
+The back carries the small logo in the lower left, printed, and the icon at 1.33 times the card's height in clear
+varnish with no ink, so it shows only as gloss against the matte ground and runs off the top, the bottom and the right.
+The large mark starts at 28 % of the card's width, or further right until none of it falls within 2 mm of the printed
+logo. It is drawn from the one-ink icon (`icon_mono`), so a hole that colour stood for stays a hole in the varnish. The
+ground is ink in layout `a` and the accent in layout `b`.
+
+A printer needs the varnish as a separation of its own. The script writes it as a second PDF with the same page,
+bleed and crop marks as the inks, black where the varnish goes and white elsewhere, and converts it to DeviceGray with
+Ghostscript, so the black separates to the K plate alone. Chromium's RGB black separates to all four plates (Ghostscript's
+`inkcov` device reads the same coverage on C, M, Y and K), and a shop that makes its screen from K would get a partial
+one. Without Ghostscript the PDF stays RGB and `PRINTER.txt` asks the printer to read it as 100 % K.
+
+What print shops ask for in that file, read on 2026-12-31:
+
+- A separate file, 100 % K, the same alignment and bleed: "All Spot UV areas must be set to 100% black (C: 0%, M: 0%,
+  Y: 0%, K: 100%). Provide the SPOT UV file as a separate PDF file containing only SPOT UV elements. Ensure perfect
+  alignment between the SPOT UV file and the main artwork. Include a 0.125-inch (3mm) bleed".
+  https://axiomprint.com/pages/file-preparation-guide
+- Black and white only: "Use exactly 100% K (C:0 M:0 Y:0 K:100) to indicate where you would like the foil or uv added.
+  White will indicate no UV. Spot UV or foil mask files are always uploaded as a separate file."
+  https://vermillionsilkcards.com/pages/file-preparation
+- The same crop marks: "This second file must register with the first one (same crop marks). [...] No half-tones, no
+  gradients. Only 100% black is admissible." https://www.colorcopiesusa.com/raised-print-spot-uv-business-cards
+- A limit for raised spot UV: "Raised Spot UV should not fill more than 30% of the business card surface or there is
+  potential for your cards to stick together." (Vermillion Silk, above); "Do not apply spot UV on more than 30% of the
+  area on the side." (ColorCopiesUSA, above, for raised UV on velvet cards).
+- A bare edge at some shops: "Leave at least a 5mm (approximately 0.20″) varnish-free area around the edges. Extending
+  the varnish to the edge of the card creates a high possibility of the varnish peeling off."
+  https://businessnow.ca/instructions-for-spot-uv-business-cards
+
+Shops differ on the edge: Axiom asks for the varnish to bleed, Business Now for 5 mm without it. The design runs off
+the card as it was chosen; `--uv-inset 5` keeps the varnish 5 mm inside the trim for a shop that wants that.
+`PRINTER.txt` gives the share of the side under varnish, says when it is over the 30 % raised-UV limit, and says
+whether the varnish reaches the trim.
+
+The gloss picture lights the flat print and the separation together: matte stock spreads the light, the varnish
+mirrors bright bands and has a thin edge. The scene lays that card on a grey desk. Neither is a photographic template,
+so they never stand in for one in `out/mockups/`.
 
 ## Pattern and carousel
 
@@ -64,8 +108,18 @@ tagline. Without a mockup the last frame shows the business card and `NOTES.txt`
   square and the carousel's 4:5 are inside that range. https://help.instagram.com/1631821640426723
 - The avatar is 800x800, twice X's 400x400. It also covers LinkedIn's 400x400 Page logo.
 - The slide is 1920x1080, a 16:9 deck at full HD. No platform defines it.
+- GitHub social preview 1280x640: "Your image should be a PNG, JPG, or GIF file under 1 MB in size. For the best quality
+  rendering, we recommend a size of at least 640 by 320 pixels (1280 by 640 pixels for best display)." Where: "Under
+  your repository name, click Settings [...] Under "Social preview", click Edit." Which repositories: "You can upload an
+  image to a public repository, or to a private repository to which you have previously uploaded an image. Your image
+  can only be shared from a public repository." The page also says "If you aren't sure, we recommend using an image with
+  a solid background", so the image is opaque.
+  https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/customizing-your-repositorys-social-media-preview
+  Who: the repository roles table gives "Create and edit repository social cards" to Maintain and Admin only.
+  https://docs.github.com/en/organizations/managing-user-access-to-your-organizations-repositories/managing-repository-roles/repository-roles-for-an-organization
+  The image uses the link preview's layout at GitHub's 2:1 size; `og-image.png` (1.91:1) is not the file for it.
 
-Pages read on 2026-12-14. Sizes change: read the pages again before you trust these numbers for a launch.
+Pages read on 2026-12-14; GitHub's two pages on 2026-12-31. Sizes change: read the pages again before you trust these numbers for a launch.
 
 ## Layout rules the templates follow
 

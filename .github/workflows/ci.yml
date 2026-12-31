@@ -95,6 +95,12 @@ jobs:
       - name: The identity pieces speak the brand's language and keep its logo whole
         run: ./tests/identity.sh
 
+      - name: The spot-UV card back and the GitHub social preview
+        run: ./tests/delivery.sh
+
+      - name: The logo lister finds a product's icon places and changes nothing
+        run: ./tests/logo-places.sh
+
       - name: The finalists stand side by side, joined and recoloured by the rule
         run: ./tests/finalists.sh
 
@@ -119,6 +125,8 @@ jobs:
           # Print sizes are the point of a print file: 85 x 55 mm plus 3 mm bleed and crop marks.
           pdfinfo "$out/identity/business-card-front.pdf" | grep -q 'Page size: *292.* x 206.*'
           test -s "$out/identity/letterhead.pdf" && test -s "$out/identity/brand-guidelines.pdf"
+          # The spot-UV back is optional: only --only spot-uv makes it.
+          test ! -e "$out/identity/spot-uv"
           python3 $S/mockup.py --brand tests/fixtures/demo-brand/brand.json \
             --identity-dir "$out/identity" --out "$out/mockups" --count 4
           test "$(ls "$out"/mockups/*.jpg | wc -l)" -ge 1
