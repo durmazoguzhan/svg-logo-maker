@@ -138,6 +138,61 @@ has "$out" "about 4 of 10 people will think of a bare bottom, upside down" "a ru
 hasnt "$out" "a cannon" "one reader's far-fetched idea is not passed on"
 rm out/sketches/checks-*.json
 
+# The sheet also labels what every reader named, however low the scores, and says in words what it was.
+awkward() {  # $1: reader; $2: JSON of number -> [what, of_ten]
+  python3 - "$1" "$2" <<'PY'
+import json, sys
+seen = json.loads(sys.argv[2])
+c = {str(n): {"reading": "Facts of Play", "awkward": [{"what": seen[str(n)][0], "of_ten": seen[str(n)][1]}] if str(n) in seen else []}
+     for n in range(1, 5)}
+json.dump(c, open(f"out/sketches/checks-{sys.argv[1]}.json", "w"))
+PY
+}
+sheet() { python3 "$S/sketches.py" sheet logos/sketches/r1-* --brand logos/brand.json --out out/sketches --no-product; }
+label_red() { python3 -c 'from PIL import Image; print(sum(p == (179, 38, 30) for p in Image.open("out/sketches/sheet.png").convert("RGB").getdata()))'; }
+awkward 1 '{"3": ["a cannon", 4]}'; awkward 2 '{}'
+out=$(sheet); hasnt "$out" "rude label" "one reader's low score alone puts nothing on the sheet"
+[ "$(label_red)" -eq 0 ] || fail "nothing is written in red beside a number"
+awkward 1 '{"2": ["a bare bottom", 1]}'; awkward 2 '{"2": ["a peach", 2]}'
+out=$(sheet); has "$out" "2 carries the rude label: a bare bottom; a peach" "what every reader named is labelled, whatever the scores"
+[ "$(label_red)" -gt 0 ] || fail "the label is on the sheet itself"
+hasnt "$(python3 "$S/sketches.py" faults --brand logos/brand.json --out out/sketches)" "a peach" "low scores still send nothing back"
+awkward 1 '{"3": ["a cannon", 10]}'; awkward 2 '{}'
+out=$(sheet); has "$out" "3 carries the rude label: a cannon" "a high enough average is still labelled"
+rm out/sketches/checks-*.json
+
+# What the readers saw in one number, for whoever writes its story; a later round does not lose it.
+notes() {  # $1: reader; $2: first number; $3: what is seen
+  python3 - "$@" <<'PY'
+import json, sys
+k, first, what = sys.argv[1], int(sys.argv[2]), sys.argv[3]
+c = {str(n): {"reading": "Facts of Play", "sees": [f"{what} {n}"], "gaps": [f"gap of {what} {n}"]} for n in range(first, first + 4)}
+json.dump(c, open(f"out/sketches/checks-{k}.json", "w"))
+PY
+}
+seen() { python3 "$S/sketches.py" seen "$@" --out out/sketches; }
+notes 1 1 eye; notes 2 1 hook
+out=$(seen 2)
+has "$out" "checks-1.json sees: eye 2" "the first reader's things are printed"
+has "$out" "checks-2.json gaps: gap of hook 2" "and the second reader's gaps"
+hasnt "$out" "eye 3" "only the number asked for"
+python3 "$S/sketches.py" read logos/sketches/r1-bold --out out/sketches >/dev/null
+notes 1 5 moon; notes 2 5 sun
+out=$(seen 2 5)
+has "$out" "checks-1.json sees: eye 2" "an earlier round's notes outlive the next readers"
+has "$out" "checks-2.json sees: sun 5" "several numbers, as for an emblem joined to other lettering"
+python3 "$S/sketches.py" read "$A" --out out/sketches >/dev/null
+notes 1 1 key; notes 2 1 lock
+out=$(seen 2)
+has "$out" "sees: key 2" "a number read again shows the newest notes"
+hasnt "$out" "eye 2" "not those of the drawing before"
+python3 "$S/sketches.py" read logos/sketches/r1-bold --out out/sketches >/dev/null
+notes 1 5 star; notes 2 5 kite
+has "$(seen 2)" "sees: key 2" "of two earlier rounds, the later one is shown"
+if out=$(seen 99 2>&1); then fail "a number nobody read must not pass"; fi
+has "$out" "no reader's notes for 99" "it is named"
+rm -r out/sketches/checks-*.json
+
 out=$(python3 "$S/sketches.py" sheet logos/sketches/r1-* --brand logos/brand.json --out out/sketches --no-product)
 has "$out" "8 sketches: 1, 2, 3, 4, 5, 6, 7, 8" "every sketch is on the sheet, flagged or not"
 [ -s out/sketches/sheet.png ] || fail "the sheet is written"

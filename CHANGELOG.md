@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.2 — colour that lived in the ground
+## 0.1.3 — colour that lived in the ground
 
 Two sketches of a run carried their colour in the sheet's ground, a yellow and a
 purple plate behind the logo. The finalists sheet removes the ground, so both
@@ -18,6 +18,25 @@ looked colourless everywhere, and the owner asked where the colour had gone.
 - **Brand colours hold on near-black down to 1.5:1.** A deep blue at 2.1:1 turned
   light; a colour of the emblem with no `dark-` form now stays, and only what
   would read as the ground takes the light ink.
+
+## 0.1.2 — what the blind readers saw reaches the person
+
+In one run the owner struck out a sketch for a rude shape when it was turned.
+Both blind readers had already written that reading, but they gave it 1 and 5 of
+ten, and the sheet labels a number only from an average of five. In the same run
+all the readers saw an eye in the chosen mark, and its story did not mention one.
+
+- **Every reader is enough for the label.** The sheet also labels a number when
+  every reader named something embarrassing in it, whatever the scores, and
+  `sketches.py sheet` prints what they named. When a sketch goes back to its
+  sketcher is unchanged.
+- **The story is written beside the readers' notes.** `sketches.py seen <number>`
+  prints what each reader saw in it and in its empty space, and step 6 runs it
+  before the story: a thing they saw gets its meaning in the story, or the
+  drawing is changed, with the person's yes, so it is gone.
+- **Notes outlive the next readers.** `sketches.py read` first copies the
+  `checks*.json` already there into `out/sketches/earlier/`, so a number from an
+  earlier round is still found after a variation round.
 
 ## 0.1.1 — one-colour logos from the one-ink drawing
 
