@@ -31,6 +31,7 @@ approved. `identity.py` and `mockup.py` read it.
     "lockup_reversed": "../out/digital/final-outlined-mono-light.svg",
     "icon": "../out/digital/icon.svg",
     "icon_reversed": "...",
+    "lockup_flat": "...",
     "mono_dark": "concepts/17-mono.svg",
     "icon_mono": "concepts/17-icon-mono.svg",
     "mono_light": "..."
@@ -96,6 +97,12 @@ approved. `identity.py` and `mockup.py` read it.
   `legibility.sh`, then set the sizes and name that part in `why`.
 - Optional keys may be missing (`accent2`, `icon_reversed`, `mono_*`); scripts
   derive what they need and say what they derived.
+- `lockup_flat` and `icon_flat` are the lockup and the icon without gradients,
+  for print. A logo with a gradient is for screens; the business card, the
+  letterhead, the envelope and the print files use the flat master. Without
+  these keys `identity.py` derives them: each gradient part takes the one stop
+  of its own gradient that reads best on paper, and it says so.
+  `colourways.py` writes `<number>-flat.svg` the same way.
 - `mono_dark` and `icon_mono` are the lockup and the icon in one ink, with real
   holes where the colours told parts apart (a star on a card, a fill inside its
   outline, letters inside a thick contour). Every one-colour version is painted

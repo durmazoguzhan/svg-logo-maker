@@ -107,6 +107,9 @@ $C add --of 3 "icon/1=#00A056" --dark "icon/1=#7CFFB2" > add.log       # 3a
 grep -q '^3a ' add.log || fail "a variant of 3 is 3a (got: $(cat add.log))"
 $C add "y=#FFC21A" > add.log
 grep -q '^5 ' add.log || fail "after 4 and 3a the next number is 5 (got: $(cat add.log))"
+$C add "y=#3500EA>#12C4B8" > /dev/null                                # 6: the teal end fails 3:1 on yellow
+$C add "y=#3500EA>#12C4B8>#0B7A55" > /dev/null                        # 7: two of three stops keep 3:1 on yellow
+$C add "y=#12C4B8>#FFD84D" > /dev/null                                # 8: no stop keeps 3:1 on yellow
 refuses "no element #nope" "a part that is not in the lockup" $C add "#nope=#000000"
 refuses "draw that shape" "a negative space with no shape drawn for it" $C add "#space=#000000"
 refuses "a paint is" "a misspelt paint" $C add "icon=blue"
@@ -153,8 +156,52 @@ tops = [e.get("fill") for e in identity.find_id(dark3a, "icon").iter() if cw.loc
 assert tops[0] == "#7CFFB2", f"FAIL --dark gives the colour on near-black: {tops}"
 yellow, _ = way("5").on("#FFFFFF")
 assert fill(yellow, "glyph-2-y") == "#FFC21A", "FAIL on white a colour stays as drawn, even under 3:1"
+# A gradient on a coloured ground: only a stop under 3:1 changes, to the nearest colour of the colourway (or the ink)
+# that keeps 3:1, so the part keeps the brand's colour where it can. Every stop failing gives the name's ink.
+def paint(root, ident):
+    el = identity.find_id(root, ident)
+    f = cw.own_fill(el, {c: p for p in root.iter() for c in p})
+    ref = cw.re.match(r"url\(#([^)]+)\)", f)
+    if not ref:
+        return [f.upper()]
+    return [s.get("stop-color").upper() for s in identity.find_id(root, ref.group(1)).iter() if cw.local(s) == "stop"]
+two, _ = way("6").on("#FFC21A")
+assert set(paint(two, "glyph-2-y")) == {"#3500EA"}, f"FAIL the failing stop takes the passing brand colour: {paint(two, 'glyph-2-y')}"
+three, _ = way("7").on("#FFC21A")
+assert paint(three, "glyph-2-y") == ["#3500EA", "#0B7A55", "#0B7A55"], \
+    f"FAIL the passing stops stay and the failing one takes the nearest passing colour: {paint(three, 'glyph-2-y')}"
+none, _ = way("8").on("#FFC21A")
+assert paint(none, "glyph-2-y") == ["#0C1523"], f"FAIL a gradient with no stop keeping 3:1 takes the name's ink: {paint(none, 'glyph-2-y')}"
+drawn, _ = way("7").on("#FFFFFF")
+assert paint(drawn, "glyph-2-y") == ["#3500EA", "#12C4B8", "#0B7A55"], f"FAIL white keeps the stops as drawn: {paint(drawn, 'glyph-2-y')}"
+# A gradient colourway gets a flat master beside it, for print: each gradient part takes the one stop of its own
+# gradient that reads best on white. A colourway without a gradient needs none.
+flat = identity.parse_svg(Path("out/colourways/4-flat.svg"))
+assert "url(#" not in identity.tostring(flat), "FAIL the flat master carries no gradient"
+assert {paint(flat, i)[0] for i in ("glyph-0-C", "glyph-2-y")} == {"#0000FF"}, \
+    f"FAIL each part takes its stop that reads best on white (blue, not green): {paint(flat, 'glyph-2-y')}"
+assert not Path("out/colourways/1-flat.svg").exists(), "FAIL a colourway with no gradient gets no flat master"
 pale, _ = way("5").on("#A9D4F5")
 assert fill(pale, "glyph-2-y") == "#0C1523", "FAIL on a coloured ground a colour under 3:1 takes the name's ink"
+PY
+
+# The paper pieces come from the flat master; the screen pieces keep the gradient.
+python3 -c "
+import json; b = json.load(open('brand.json')); b['logo'] = {'lockup': 'out/colourways/4.svg'}
+json.dump(b, open('gradient.json', 'w'))"
+python3 "$S/identity.py" --brand gradient.json --out out/gradient --only card,social > gradient.log 2>&1 || fail "identity with a gradient logo ($(tail -3 gradient.log))"
+grep -q "lockup_flat missing" gradient.log || fail "the derived flat master is said (got: $(cat gradient.log))"
+if grep -q "linearGradient" out/gradient/source/business-card-front.html; then fail "the business card is printed from the flat master"; fi
+grep -q "linearGradient" out/gradient/source/social-og-image.html || fail "a screen piece keeps the gradient"
+python3 - "$S" <<'PY'
+import sys
+sys.path.insert(0, sys.argv[1])
+from pathlib import Path
+import identity
+b = identity.load_brand(Path("gradient.json"))
+b["_logo"]["lockup_flat"] = Path("out/colourways/1.svg").resolve()
+given = identity.svg_colours(identity.build_marks(b)["lockup_flat"].root)
+assert "#3500EA" in given and "#0000FF" not in given, f"FAIL a given lockup_flat is used, not derived: {given}"
 PY
 
 # ---------------------------------------------------------------- taglines

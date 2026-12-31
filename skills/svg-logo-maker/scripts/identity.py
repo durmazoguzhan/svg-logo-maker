@@ -582,6 +582,58 @@ def svg_colours(root: ET.Element) -> set[str]:
     return found
 
 
+GRADIENTS = {"lineargradient", "radialgradient"}
+URL = re.compile(r"url\(\s*#([^)\s]+)\s*\)")
+
+
+def gradient_stops(root: ET.Element) -> dict[str, list[str]]:
+    """Each gradient's stop colours, following href to the gradient that holds the stops (as Inkscape writes them)."""
+    grads = {el.get("id"): el for el in root.iter() if el.tag.split("}")[-1].lower() in GRADIENTS and el.get("id")}
+
+    def stops(g, seen=()):
+        own = []
+        for st in g:
+            if st.tag.split("}")[-1].lower() == "stop":
+                m = re.search(r"stop-color\s*:\s*([^;]+)", st.get("style") or "")
+                c = _contrast.parse_colour(m.group(1) if m else st.get("stop-color") or "#000000")
+                if c:
+                    own.append(hexof(c))
+        ref = (g.get(f"{{{XLINK_NS}}}href") or g.get("href") or "").lstrip("#")
+        if not own and ref in grads and ref not in seen:
+            return stops(grads[ref], (*seen, ref))
+        return own
+    return {k: stops(g) for k, g in grads.items()}
+
+
+def has_gradient(root: ET.Element) -> bool:
+    used = gradient_stops(root)
+    return any(m in used for el in root.iter() for v in (el.get("fill"), el.get("stroke"), el.get("style"))
+               if v for m in URL.findall(v))
+
+
+def flat(root: ET.Element, ground: str = "#FFFFFF") -> ET.Element:
+    """The drawing without gradients, for print: each gradient part takes the one stop of its own gradient that reads
+    best on `ground`, so the flat master shows only colours the person chose."""
+    out = copy.deepcopy(root)
+    stops = gradient_stops(out)
+
+    def pick(v: str) -> str:
+        def one(m):
+            cols = stops.get(m.group(1))
+            return max(cols, key=lambda c: ratio(c, ground)) if cols else m.group(0)
+        return URL.sub(one, v)
+    for el in out.iter():
+        for a in ("fill", "stroke", "style"):
+            if el.get(a) and "url(" in el.get(a):
+                el.set(a, pick(el.get(a)))
+    used = {m for el in out.iter() for v in el.attrib.values() for m in URL.findall(v)}
+    for parent in list(out.iter()):
+        for child in list(parent):
+            if child.tag.split("}")[-1].lower() in GRADIENTS and child.get("id") not in used:
+                parent.remove(child)  # a gradient nothing paints with any more would still be shipped
+    return out
+
+
 class Mark:
     """One logo drawing plus its measured visible bounds."""
 
@@ -736,7 +788,21 @@ def build_marks(b: dict) -> dict:
     on_accent = paper if ratio("#FFFFFF", accent) >= ratio(ink, accent) else ink
     if on_accent == paper and ratio(paper, accent) < 4.5 <= ratio("#FFFFFF", accent):
         on_accent = "#FFFFFF"
+    def flat_of(mark: Mark, key: str | None, what: str, ground: str) -> Mark:
+        """The mark for paper: a given flat file, or each gradient part in its stop that reads best on the ground."""
+        if key and key in L:
+            return given(key, mark)
+        if not has_gradient(mark.root):
+            return mark
+        if key:
+            note(f"logo.{key} missing: the {what} on paper takes, for each gradient part, its stop that reads best on paper")
+        return mark.variant(flat(mark.root, ground), b["name"])
+
     m = {
+        "lockup_flat": flat_of(lockup, "lockup_flat", "lockup", paper),
+        "icon_flat": flat_of(icon, "icon_flat", "icon", paper),
+        "lockup_rev_flat": flat_of(lockup_rev, None, "reversed lockup", ink),
+        "icon_rev_flat": flat_of(icon_rev, None, "reversed icon", ink),
         "lockup": lockup, "lockup_rev": lockup_rev, "icon": icon, "icon_rev": icon_rev,
         "mono_dark": lock_one if "mono_dark" in L else painted(lock_one, ink),
         "mono_light": given("mono_light", lockup) if "mono_light" in L else painted(lock_one, paper),
@@ -1711,13 +1777,16 @@ def main() -> int:
     r = Renderer(out, src)
     print(f"  {b['name']}: {b['paper_standard']} paper, layout {a.layout} -> {out}")
     marks = not a.no_marks
+    # print cannot carry a gradient: the paper pieces take the flat master, the screen pieces keep the drawing
+    paper_marks = {**marks_, "lockup": marks_["lockup_flat"], "icon": marks_["icon_flat"],
+                   "lockup_rev": marks_["lockup_rev_flat"], "icon_rev": marks_["icon_rev_flat"]}
     try:
         if "card" in only:
-            do_card(r, b, marks_, ctx, marks)
+            do_card(r, b, paper_marks, ctx, marks)
         if "letterhead" in only:
-            do_letterhead(r, b, marks_, ctx, marks)
+            do_letterhead(r, b, paper_marks, ctx, marks)
         if "envelope" in only:
-            do_envelope(r, b, marks_, ctx, marks)
+            do_envelope(r, b, paper_marks, ctx, marks)
         if "signature" in only:
             do_signature(r, b, marks_, ctx)
         if "pattern" in only:
@@ -1727,7 +1796,7 @@ def main() -> int:
         if "guidelines" in only:
             do_guidelines(r, b, marks_, ctx, fam, out)
         if "spot-uv" in only:
-            do_spot_uv(r, b, marks_, ctx, marks, a.uv_inset)
+            do_spot_uv(r, b, paper_marks, ctx, marks, a.uv_inset)
         if "series" in only:
             do_series(r, b, marks_, ctx, a.series_photo.resolve() if a.series_photo else None)
     except RuntimeError as e:

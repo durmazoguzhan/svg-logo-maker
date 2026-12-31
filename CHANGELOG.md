@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.1.6 — gradients keep the brand's colour, and print gets a flat master
+
+On cream, yellow, pink or light blue one end of a light gradient falls under
+3:1, and `colourways.py` turned the whole part into the name's ink: the Churnify
+blue emblem came out black on four of twelve grounds. The owner saw both rules
+side by side and chose to keep what still reads.
+
+- **Only the failing stops change.** Each stop under 3:1 takes the nearest
+  colour that keeps 3:1, from the colourway's own colours and the ink. Stops
+  that read stay. A two-stop gradient with one failing end becomes the flat
+  brand colour of the other end; a part with no stop left takes the name's ink
+  as before. No shade is made up.
+- White and pale grey still keep every colour as drawn.
+- **A gradient logo gets a flat master for print.** The owner chose "gradient
+  on screen, flat in print". Each gradient part of the flat master takes the one
+  stop of its own gradient that reads best on paper, so it shows only colours the
+  person chose. `colourways.py` writes `<number>-flat.svg`; `brand.json` takes
+  it as `logo.lockup_flat` and `logo.icon_flat`, and `identity.py` derives them
+  when they are missing. The business card, letterhead, envelope and spot-UV
+  plate come from the flat master; the social images and the signature keep the
+  gradient.
+
 ## 0.1.5 — lettering, colour and tagline rounds
 
 The Churnify run needed three rounds the plugin did not have, and built each one
