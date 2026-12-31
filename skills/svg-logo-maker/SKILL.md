@@ -243,8 +243,12 @@ and "go back to iteration 3" is a copy of `iteration-3.svg`.
   and pass on its LOOK lines. A variant of one number is `add --of 26`, which
   makes 26a. With one to four left, show `grounds 22 26` too. Never make up a
   shade for a dark or coloured ground: give `--dark` colours from the brand's
-  palette, or let the rule turn the part into the name's colour. When they
+  palette, or let the rule turn the part into the name's colour (a gradient
+  keeps its stops that still read and swaps the others for its own colours). When they
   choose, `pick 26a`, and copy `out/colourways/26a.svg` in as the next iteration.
+  A gradient is for screens: `26a-flat.svg` beside it is the flat master for
+  print (each gradient part in its stop that reads best on white). Show it to
+  the person, and list it as `logo.lockup_flat` in `brand.json`.
 
 Write each new file's one-sentence change into `logos/iterations/notes.json`
 (`references/brand-json.md`), fix `check.py` errors, then build the page. Every
@@ -318,6 +322,8 @@ lines: `keep 34 17 30 --primary 34 --use 17="<where>"` writes the primary into
     bash    ${CLAUDE_SKILL_DIR}/scripts/ico.sh       out/digital/icon.svg out/digital/favicon.ico
     bash    ${CLAUDE_SKILL_DIR}/scripts/print.sh     logos/final.svg out/print/
 
+When the logo has a gradient, give `print.sh` its flat master
+(`logo.lockup_flat`) instead of `final.svg`: print cannot carry a gradient.
 Read what `print.sh` prints at the end and pass it on: colour separation, spot
 colours and rich black stay manual, because SVG has no CMYK.
 
