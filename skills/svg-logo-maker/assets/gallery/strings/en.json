@@ -73,5 +73,12 @@
   "iter_count_many": "{n} variations",
   "iter_tile_dark": "On the brand's dark",
   "iter_tile_paper": "On paper",
-  "iter_footer": "Small sizes are drawn at true CSS pixels and are not scaled up."
+  "iter_footer": "Small sizes are drawn at true CSS pixels and are not scaled up.",
+  "round_lettering": "The same emblem beside each lettering. Name the letters to drop.",
+  "round_colourways": "The same logo in each colourway. Name the numbers to drop.",
+  "round_own_colours": "Its own colours",
+  "round_taglines": "Each line large, beside the logo and on a page. Name the numbers to drop.",
+  "round_tag_large": "Large",
+  "round_tag_beside": "Beside the logo",
+  "round_tag_page": "On a page"
 }
