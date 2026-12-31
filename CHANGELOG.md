@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.1.4 — colour that lived in the ground
+
+Two sketches of a run carried their colour in the sheet's ground, a yellow and a
+purple plate behind the logo. The finalists sheet removes the ground, so both
+looked colourless everywhere, and the owner asked where the colour had gone.
+
+- **On its own ground.** When a finalist's sketch stands on a coloured ground,
+  `places.png` adds a column that shows every finalist on its own ground: a
+  single sketch as drawn, a joined or recoloured one by the colour rule.
+- **Every colour of a drawing can be named.** `finalists.py` takes `mark2`,
+  `accent2` and further, with their `dark-` forms. A run had patched the script
+  from outside to give an emblem's second colour a dark-ground colour.
+- **A part in the ground's colour is a hole.** A star drawn in the blue of its
+  own sheet now takes the colour of whatever ground the logo stands on: white on
+  white, near-black on near-black. A colour named for that part still wins.
+- **Brand colours hold on near-black down to 1.5:1.** A deep blue at 2.1:1 turned
+  light; a colour of the emblem with no `dark-` form now stays, and only what
+  would read as the ground takes the light ink.
+
 ## 0.1.3 — a varnished card, GitHub's preview, the logo in the product
 
 Three things a run did by hand now come with the kit.
@@ -20,7 +39,6 @@ Three things a run did by hand now come with the kit.
   the name written as text where a logo could stand, and the allowlists that
   decide what ships. It only reads. `references/product-repo.md` says which
   delivered file goes where and what stays outside the repository.
-||||||| d01883a
 
 ## 0.1.2 — what the blind readers saw reaches the person
 

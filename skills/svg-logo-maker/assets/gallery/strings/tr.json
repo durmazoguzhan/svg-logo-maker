@@ -55,6 +55,7 @@
   "final_dark": "Siyaha yakın zeminde",
   "final_small": "Küçük boyda",
   "final_ink": "Tek renk",
+  "final_own": "Kendi zemininde",
   "final_grounds": ["Beyaz", "Krem", "Açık gri", "Sarı", "Pembe", "Açık mavi", "Orta gri", "Kırmızı", "Yeşil", "Mavi", "Mor",
                     "Siyaha yakın"],
   "sketch_legend": "Soldan sağa: amblem tek başına, isimle birlikte, ürün üzerinde ve küçük boyda.",

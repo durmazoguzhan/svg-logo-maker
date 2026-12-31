@@ -55,6 +55,7 @@
   "final_dark": "On near-black",
   "final_small": "Small",
   "final_ink": "One ink",
+  "final_own": "On its own ground",
   "final_grounds": ["White", "Cream", "Light grey", "Yellow", "Pink", "Light blue", "Mid grey", "Red", "Green", "Blue",
                     "Purple", "Near-black"],
   "sketch_legend": "Left to right: the emblem alone, with the name, on a product, and small.",
