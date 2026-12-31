@@ -39,6 +39,15 @@ body.guidelines{counter-reset:sec pg}
   font-size:7.5pt;letter-spacing:0.06em;color:var(--muted-on-ink)}
 .cover .cover-rev{position:absolute;left:18mm;top:18mm}
 
+/* taglines: the primary line large on the ink, each secondary line beside it with where it is used */
+.tl{display:grid;grid-template-columns:1.75fr 1fr;gap:9mm;align-items:start}
+.tl figure{margin:0}.tl-side{display:flex;flex-direction:column;gap:6mm}
+.tl-card{border-radius:1.5mm;display:flex;flex-direction:column;justify-content:space-between;box-shadow:inset 0 0 0 0.4pt var(--rule)}
+.tl-card p{line-height:1.08;letter-spacing:-0.01em;text-wrap:balance}
+.tl-card.ink{background:var(--ink);color:var(--paper);height:104mm;padding:12mm}.tl-card.ink p{font-size:34pt}
+.tl-card.paper{background:var(--paper);color:var(--ink);height:44mm;padding:6mm}.tl-card.paper p{font-size:16pt}
+.tl figcaption{margin-top:3mm;font-size:9pt;line-height:1.5}.tl figcaption b{display:block}
+.tl-rule{position:absolute;left:18mm;bottom:20mm;width:180mm;font-size:8pt;color:var(--muted)}
 /* story: one drawing per part, the part in colour and the rest of the logo faded */
 .story-idea{font-size:18pt;line-height:1.2;letter-spacing:-0.01em;max-width:210mm;text-wrap:balance;margin-bottom:7mm}
 .story-parts{display:grid;grid-template-columns:repeat(3,1fr);gap:6mm}

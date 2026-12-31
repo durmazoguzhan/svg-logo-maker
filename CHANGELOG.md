@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.1.6 — the guidelines show every kept tagline
+
+The tagline round lets a brand keep a primary line and up to three others, but
+the guidelines printed only the primary. The Churnify run added that page by
+hand, and the owner asked for it in the plugin.
+
+- **A tagline page** follows the typography page when `brand.json` has
+  `secondary_taglines`: the primary line large on the ink with the reversed
+  logo, each secondary line on paper beside it, captioned with its `use`, and
+  one rule under them. English and Turkish texts.
+- No page without secondary lines. `identity.py` stops at a fourth secondary
+  line, which the page cannot hold.
+
 ## 0.1.5 — lettering, colour and tagline rounds
 
 The Churnify run needed three rounds the plugin did not have, and built each one

@@ -59,6 +59,9 @@ approved. `identity.py` and `mockup.py` read it.
   `secondary_taglines` is optional: the other lines the person kept, each with
   `use`, where it is used. `taglines.py keep` writes both from the tagline
   round; `identity.py` stops when there are secondary lines and no `tagline`.
+  With secondary lines the guidelines get a tagline page: the primary large on
+  the ink, each secondary line beside it with its `use` as the caption. The
+  page holds three; `identity.py` stops at a fourth.
 - `sector` is free text; the mockup scripts map it to their scene tags and fall
   back to a general set.
 - `type.*.file` is the path `fontpath.py` prints on its last line. Without it

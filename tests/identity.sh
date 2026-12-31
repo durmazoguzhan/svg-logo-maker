@@ -153,6 +153,31 @@ PY
 python3 "$T/seams.py" "$T/tr" "$S"
 grep -q 'shows the business card' "$T/series.log" || fail "a carousel without a mockup does not say what its last frame is"
 
+# The kept taglines: a guidelines page with the primary line large and each secondary line with where it is used.
+# It adds one page, only when there are secondary lines, and the texts are escaped.
+brand tr '{}'
+python3 - "$T" <<'PY'
+import json, sys
+t = sys.argv[1]
+b = json.load(open(f"{t}/brand.json"))
+b["tagline"] = "Ekmek <her sabah>."
+b["secondary_taglines"] = [{"text": "Fırından sofraya.", "use": "Vitrinde & menüde"}, {"text": "Sıcak kalsın.", "use": "Paket"}]
+json.dump(b, open(f"{t}/tagged.json", "w"))
+b["secondary_taglines"] = [{"text": f"Satır {i}"} for i in range(4)]
+json.dump(b, open(f"{t}/crowded.json", "w"))
+PY
+python3 "$S/identity.py" --brand "$T/tagged.json" --out "$T/tagged" --only guidelines > "$T/tagged.log"
+python3 "$S/identity.py" --brand "$T/brand.json" --out "$T/plain" --only guidelines > "$T/plain.log"
+TG="$T/tagged/brand-guidelines.html"
+grep -q 'class="gpage taglines"' "$TG" || fail "secondary taglines get a guidelines page"
+grep -q 'Ekmek &lt;her sabah&gt;.' "$TG" || fail "the primary tagline is on the page, escaped"
+grep -q 'Fırından sofraya.' "$TG" && grep -q 'Vitrinde &amp; menüde' "$TG" || fail "a secondary line is on the page with its use, escaped"
+grep -q 'Sloganlar' "$TG" || fail "the tagline page speaks the brand's language"
+if grep -q 'gpage taglines' "$T/plain/brand-guidelines.html"; then fail "a brand with one tagline gets no tagline page"; fi
+[ "$(pages "$T/tagged/brand-guidelines.pdf")" -eq "$(( $(pages "$T/plain/brand-guidelines.pdf") + 1 ))" ] || fail "the tagline page adds one page"
+if python3 "$S/identity.py" --brand "$T/crowded.json" --out "$T/x" --only guidelines > "$T/x.log" 2>&1; then fail "more secondary taglines than the page holds are accepted"; fi
+grep -q 'holds three' "$T/x.log" || fail "too many secondary taglines says why (got: $(cat "$T/x.log"))"
+
 brand de '{}'
 python3 "$S/identity.py" --brand "$T/brand.json" --out "$T/de" --only letterhead > "$T/de.log"
 grep -q 'texts stay English' "$T/de.log" || fail "a language without texts is not reported"
