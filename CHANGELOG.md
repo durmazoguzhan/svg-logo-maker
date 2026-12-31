@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.1.3 — a varnished card, GitHub's preview, the logo in the product
+
+Three things a run did by hand now come with the kit.
+
+- **Spot-UV card back.** `identity.py --only spot-uv` writes a card back whose
+  large mark is clear gloss on a matte ground, the small logo printed in a
+  corner. The varnish is a separate PDF with the same page, bleed and crop
+  marks, converted to 100 % K with Ghostscript: Chromium's RGB black separates
+  to all four plates. A picture shows the card in light, and `PRINTER.txt`
+  gives the share under varnish and whether it reaches the trim. `--uv-inset`
+  keeps a bare edge for shops that ask for one. It stays optional.
+- **GitHub social preview.** `social/github-preview.png` is 1280 x 640, GitHub's
+  size, and `social/UPLOAD.txt` says where each social image goes: GitHub's is
+  set under the repository's Settings, by Maintain or Admin, and only for a
+  public repository or one that had an image before.
+- **The logo in the product.** `logo-places.py` lists a repository's favicons,
+  touch icons, manifests, link-preview tags, pages with no icon, README logos,
+  the name written as text where a logo could stand, and the allowlists that
+  decide what ships. It only reads. `references/product-repo.md` says which
+  delivered file goes where and what stays outside the repository.
+||||||| d01883a
+
 ## 0.1.2 — what the blind readers saw reaches the person
 
 In one run the owner struck out a sketch for a rude shape when it was turned.
