@@ -212,6 +212,9 @@ def clean_palette(pal: dict) -> dict:
 FAMILY_UNSAFE = set("\"'<>{};\\")
 
 
+TAGLINES_MAX = 3  # secondary lines the guidelines' tagline page holds beside the primary
+
+
 def check_secondary_taglines(b: dict) -> None:
     """`tagline` is the primary line every piece prints; `secondary_taglines` are the other kept lines."""
     more = b.get("secondary_taglines")
@@ -222,6 +225,8 @@ def check_secondary_taglines(b: dict) -> None:
         raise SystemExit('brand.json secondary_taglines is a list of {"text": "...", "use": "..."}')
     if not str(b.get("tagline") or "").strip():
         raise SystemExit("brand.json has secondary_taglines but no tagline; name the primary one in tagline")
+    if len(more) > TAGLINES_MAX:
+        raise SystemExit(f"brand.json has {len(more)} secondary_taglines; the guidelines page holds three")
 
 
 # What one landscape page holds at the template's type sizes; the page would cut the rest off.
@@ -1701,13 +1706,24 @@ def do_guidelines(r: Renderer, b: dict, m: dict, ctx: dict, fam: dict, out: Path
         story = tpl("g-story.html").substitute(v, idea=esc(b["_story"]["idea"]), count=len(figs), parts="".join(
             f'<figure><div class="ground">{g}</div><figcaption>{c}</figcaption></figure>' for g, c in figs))
 
+    taglines = ""
+    if b.get("secondary_taglines"):
+        rev = m["lockup_rev"]
+        side = "".join(
+            f'<figure><div class="tl-card paper"><p class="display">{esc(x["text"])}</p>'
+            f'<div class="tl-logo">{lock.svg(*lock.fit(30, 6))}</div></div>'
+            + (f'<figcaption><b class="display">{esc(x["use"])}</b></figcaption>' if x.get("use") else "") + "</figure>"
+            for x in b["secondary_taglines"])
+        taglines = tpl("g-taglines.html").substitute(v, primary=esc(b["tagline"]), logo_rev=rev.svg(*rev.fit(48, 10)),
+                                                     secondary=side)
+
     each = (gw - 2 * 18 - 2 * 6) / 3  # three columns between the page margins
     pattern = {f"pattern_{k}": pattern_sheet(mark, ground, each / 100, 3.4)
                for k, (mark, ground) in pattern_grounds(m, v).items()}
 
     cw, ch = lock.fit(150, 40)
     body = tpl("guidelines.html").substitute(
-        v, **pattern, story=story, cover_logo=lock.svg(cw, ch), cover_logo_rev=m["lockup_rev"].svg(cw * 0.5, ch * 0.5),
+        v, **pattern, story=story, taglines=taglines, cover_logo=lock.svg(cw, ch), cover_logo_rev=m["lockup_rev"].svg(cw * 0.5, ch * 0.5),
         cover_icon=tone(m["icon"], v["tone_ink"]).svg(h=gh * 1.3, cls="cover-big"),
         variants=var_html, clear=clear, swatches="".join(sw), pairs="".join(prow), cmyk_note=html.escape(cmyk_note),
         display_family=html.escape(dfam), text_family=html.escape(tfam),

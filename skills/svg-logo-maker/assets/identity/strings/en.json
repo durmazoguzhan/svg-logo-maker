@@ -108,5 +108,9 @@
   "apps_link": "Link preview",
   "apps_avatar": "Avatar",
   "apps_empty": "Render the other pieces first; they appear here when they exist.",
-  "scenes_h": "In use"
+  "scenes_h": "In use",
+  "taglines_h": "Taglines",
+  "taglines_primary": "Primary tagline",
+  "taglines_primary_use": "It stands beside the logo on the envelope, the social images and a cover.",
+  "taglines_rule": "Use one tagline on a surface. Keep its punctuation."
 }

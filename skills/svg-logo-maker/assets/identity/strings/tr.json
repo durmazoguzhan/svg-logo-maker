@@ -108,5 +108,9 @@
   "apps_link": "Bağlantı önizlemesi",
   "apps_avatar": "Profil resmi",
   "apps_empty": "Önce diğer parçaları üretin; hazır olan parçalar burada görünür.",
-  "scenes_h": "Kullanımda"
+  "scenes_h": "Kullanımda",
+  "taglines_h": "Sloganlar",
+  "taglines_primary": "Ana slogan",
+  "taglines_primary_use": "Logonun yanında, zarfta, sosyal medya görsellerinde ve kapakta bu slogan durur.",
+  "taglines_rule": "Bir yüzeyde tek slogan kullanın. Noktalamasını koruyun."
 }
